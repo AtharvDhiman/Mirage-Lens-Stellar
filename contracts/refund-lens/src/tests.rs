@@ -230,6 +230,15 @@ impl Case {
         let merchant = &self.merchant;
         let asset = &self.asset;
         let id = self.buy(1);
+        // SDK 17.5.0 ScVal.scvVec with Ed25519 payloads [1; 32], [2; 32]
+        // and nonce [1; 32]. Catch a changed domain, order or encoding.
+        assert_eq!(
+            id.to_array(),
+            [
+                81, 36, 128, 5, 148, 205, 234, 174, 242, 159, 127, 154, 231, 3, 92, 8, 39, 163, 14,
+                67, 89, 43, 85, 115, 20, 87, 233, 57, 162, 34, 10, 179
+            ]
+        );
         self.verify_auth(
             buyer,
             merchant,
