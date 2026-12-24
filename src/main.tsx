@@ -16,7 +16,14 @@ import {
   ArrowDownLeft,
   ArrowUpRight as Purchase,
   ShieldCheck,
-  BookOpen,
+  ImageUp,
+  TriangleAlert,
+  Maximize2,
+  ScanEye,
+  FileSearch,
+  ChartNoAxesColumn,
+  Scan as FocusFrame,
+  CircleCheck,
   Layers2,
   Printer,
   Activity,
@@ -26,7 +33,7 @@ import {
   Ban,
 } from 'lucide-react'
 import '@fontsource-variable/manrope/wght.css'
-import '@fontsource-variable/ibm-plex-sans/wght.css'
+import '@fontsource-variable/inter/wght.css'
 import { CONTRACT, DEMO, XLM, ISSUER, formatAmount as fmt, validParty, isId } from './chain'
 import {
   byHash,
@@ -40,6 +47,7 @@ import {
 } from './verify'
 import { download, short, pack } from './pack'
 import raw from '../evidence/testnet/bundle.json'
+import OpticalStack from './OpticalStack'
 import './style.css'
 
 const Scan = lazy(() => import('./scan/Scan')),
@@ -101,26 +109,44 @@ function App() {
     <>
       <header className="site">
         <div className="frame bar">
-          <a href="#/demo/partial" className="brand">
+          <a href="#/demo/partial" className="brand" aria-label="Mirage Lens">
             <img src="./lens.svg" alt="" />
-            Mirage Lens <small>Stellar Edition</small>
+            Mirage
           </a>
           <nav aria-label="Workspace">
             {[
-              ['demo', 'Replay'],
-              ['verify', 'Verify on Testnet'],
-              ['customer', 'Create an order'],
-              ['merchant', 'Merchant'],
-            ].map(([key, label]) => (
-              <a key={key} aria-current={key === active ? 'page' : undefined} href={'#/' + key}>
+              ['demo', 'Lens', 'Lens replay'],
+              ['verify', 'Verify', 'Verify on Testnet'],
+              ['customer', 'Customer', 'Customer · Create an order'],
+              ['merchant', 'Merchant', 'Merchant'],
+            ].map(([key, label, name]) => (
+              <a
+                key={key}
+                aria-label={name}
+                aria-current={key === (active === 'scan' ? 'demo' : active) ? 'page' : undefined}
+                href={'#/' + key}
+              >
                 {label}
               </a>
             ))}
+            <a
+              className="github"
+              href="https://github.com/AtharvDhiman/Mirage-Lens-Stellar"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="View Stellar source on GitHub"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="1.45"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path d="M9 22v-4.5q.1-1.6 1-2C4 15 2 11 4 6Q3.3 4 4.1 2q2 .2 4 1.6a17 17 0 0 1 7.8 0Q18 2.2 20 2q.7 2 0 4c2 5 0 9-6 9.5q1 .5 1 2V22M9 19c-5 1.5-4-3-7-3" />
+              </svg>
+            </a>
           </nav>
-          <span className="net">
-            <i />
-            Stellar Testnet
-          </span>
         </div>
       </header>
       <main className="frame" key={route}>
@@ -159,38 +185,21 @@ function Demo({ arg }: { arg?: string }) {
   const c = bundle.cases[step]
   return (
     <>
-      <div className="casebar">
-        <div className="toggle">
-          <a href="#/demo/partial" aria-current={step === 0}>
-            Partial case
-          </a>
-          <a href="#/demo/complete" aria-current={step > 0}>
-            Completed case
-          </a>
+      <section className="intro">
+        <div>
+          <div className="kicker">
+            <ScanLine /> Refund review <i /> Stellar Testnet
+          </div>
+          <h1>
+            Mirage <em>Lens</em>
+          </h1>
+          <p>
+            Did the full refund reach your wallet? Compare a receipt with the payments on Stellar and
+            trace each amount to its transaction.
+          </p>
         </div>
-        <span className="stamp">
-          <Clock3 size={15} />
-          Replay · order state {utc(c.at)}
-        </span>
-        <a className="mine" href="#/verify">
-          <Search size={17} />
-          Check my refund
-        </a>
-      </div>
-      {step > 0 && (
-        <section className="steps">
-          <strong>Completed order history</strong>
-          {['Approval', 'First payout', 'Final payout'].map((s, i) => (
-            <a
-              key={s}
-              aria-current={step === i + 1}
-              href={'#/demo/' + ['approved', 'interim', 'complete'][i]}
-            >
-              {i + 1}. {s}
-            </a>
-          ))}
-        </section>
-      )}
+        <OpticalStack />
+      </section>
       <Case report={reports[step]} at={c.at} ledger={c.state.latestLedger} step={step} />
     </>
   )
@@ -282,7 +291,7 @@ function Lookup({ initial }: { initial?: string }) {
             </select>
             <input
               aria-label="Public reference"
-              placeholder="Order ID, receipt link or transaction hash"
+              placeholder={kind === 'Order ID' ? 'Order ID or receipt link' : 'Transaction hash'}
               value={ref}
               onChange={(e) => {
                 clear()
@@ -417,10 +426,16 @@ function Case({
       if (!c.signal.aborted) setBusy(false)
     }
   }
+  useEffect(() => {
+    if (scan) document.getElementById('scanner')?.focus()
+  }, [scan])
+  useEffect(() => {
+    if (fresh) document.querySelector<HTMLElement>('.livebar')?.focus()
+  }, [fresh])
   if (fresh)
     return (
       <>
-        <div className="livebar">
+        <div className="livebar" tabIndex={-1} role="status">
           <button
             onClick={() => {
               ctrl.current?.abort()
@@ -454,10 +469,10 @@ function Case({
         check={recheck ?? refresh}
         busy={busy}
         error={error}
-        toggleScan={() => setScan(!scan)}
+        openScan={() => (scan ? document.getElementById('scanner')?.focus() : setScan(true))}
       />
       {scan && (
-        <section className="panel" id="scanner">
+        <section className="panel" id="scanner" tabIndex={-1}>
           <div className="sectionhead">
             <h2>Local receipt review</h2>
             <button onClick={() => setScan(false)}>
@@ -479,6 +494,94 @@ function Case({
     </>
   )
 }
+function Sample() {
+  const viewer = useRef<HTMLDialogElement>(null)
+  const open = () => viewer.current?.showModal()
+  const description = 'Fictional Clay & Pine receipt claiming 40 XLM refunded for a 100 XLM purchase'
+  return (
+    <div className="source">
+      <div className="sectionhead">
+        <div className="kicker">
+          <ScanEye />
+          Fictional example
+        </div>
+        <a href="./receipt.png" download>
+          Save image <Download />
+        </a>
+      </div>
+      <button className="matte" onClick={open} aria-label="Open example receipt">
+        <img alt={description} src="./receipt.png" width="1220" height="1000" />
+      </button>
+      <div className="sectionhead">
+        <button className="flat" onClick={open}>
+          <Maximize2 />
+          Enlarge
+        </button>
+        <button className="flat" onClick={() => document.getElementById('claim')?.focus()}>
+          <FocusFrame />
+          Compare claim
+        </button>
+      </div>
+      <dialog ref={viewer} aria-label="Example receipt">
+        <div className="sectionhead">
+          <span>Fictional example</span>
+          <button onClick={() => viewer.current?.close()}>
+            <X />
+            Close
+          </button>
+        </div>
+        <img alt={description} src="./receipt.png" />
+      </dialog>
+    </div>
+  )
+}
+function LedgerSlip({ report: r, unit, archived }: { report: Report; unit: string; archived: boolean }) {
+  const o = r.order
+  return (
+    <div className="source">
+      <div className="sectionhead">
+        <div className="kicker">
+          <ScanEye />
+          Order record
+        </div>
+        <span>{archived ? 'Replay' : 'Testnet lookup'}</span>
+      </div>
+      <div className="matte">
+        <div className="paper">
+          <div className="sectionhead">
+            Stellar Testnet <span>{short(o.id)}</span>
+          </div>
+          <h2>Refund history</h2>
+          <div>
+            Purchase{' '}
+            <b>
+              {fmt(o.amount)} {unit}
+            </b>
+          </div>
+          <div>
+            Approved{' '}
+            <b>
+              {fmt(o.approved)} {unit}
+            </b>
+          </div>
+          {r.rows
+            .filter((d) => d.status === 'Included' && d.proof)
+            .map((d, i) => (
+              <div key={i}>
+                Payout {i + 1}
+                <b>
+                  {fmt(d.proof!.amount)} {unit}
+                </b>
+              </div>
+            ))}
+          <div>
+            Returned <b>{r.returned === null ? 'Needs review' : fmt(r.returned) + ' ' + unit}</b>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
 function Investigation({
   report: r,
   at,
@@ -487,7 +590,7 @@ function Investigation({
   check,
   busy,
   error,
-  toggleScan,
+  openScan,
 }: {
   report: Report
   at: string
@@ -496,7 +599,7 @@ function Investigation({
   check: () => void
   busy: boolean
   error: string
-  toggleScan: () => void
+  openScan: () => void
 }) {
   const o = r.order,
     unit = o.asset === XLM ? 'XLM' : 'USDC',
@@ -506,7 +609,7 @@ function Investigation({
     rows.push(
       {
         status: 'Pending',
-        reason: 'The synthetic receipt says initiated. No second payout is recorded.',
+        reason: 'A separate synthetic example says initiated. No second payout is recorded.',
       },
       {
         status: 'Claim',
@@ -525,75 +628,164 @@ function Investigation({
   const row = rows[selected] ?? rows[0]
   const value = (d: Decision) => (d.proof ? fmt(d.proof.amount) : d.status === 'Claim' ? '40' : '15')
   const resolved = r.remaining === 0n
+  const status =
+    r.remaining === null
+      ? o.approved === 0n && !r.errors.length
+        ? 'Awaiting approval'
+        : 'Needs review'
+      : resolved
+        ? 'Fully refunded'
+        : fmt(r.remaining) + ' ' + unit + ' still outstanding'
+  const jump = (id: string) => document.getElementById(id)?.focus()
+  const Verdict = resolved ? CircleCheck : TriangleAlert
   return (
     <>
-      <section className="summary">
-        <div className="lead">
-          <div className="kicker">
-            <BookOpen /> {archived ? 'EXAMPLE ORDER' : 'TESTNET LOOKUP'} <span> / </span>
-            {short(o.id)}
+      <div className="casebar">
+        {archived && (
+          <div className="toggle">
+            <a href="#/demo/partial" aria-current={step === 0}>
+              Partial case
+            </a>
+            <a href="#/demo/complete" aria-current={step > 0}>
+              Completed case
+            </a>
           </div>
-          <h1>
-            {r.remaining === null ? (
-              o.approved === 0n && !r.errors.length ? (
-                'Awaiting approval'
+        )}
+        <div className="shortcuts">
+          {step === 0 ? (
+            <a href="#/demo/complete">
+              <ArrowRight />
+              Try the completed case
+            </a>
+          ) : (
+            <a href="#/demo/partial">
+              <ArrowRight />
+              Partial replay
+            </a>
+          )}
+          {archived && (
+            <a className="action" href="#/verify">
+              <Search /> Check my refund
+            </a>
+          )}
+          <button className="upload" onClick={openScan}>
+            <ImageUp /> Scan receipt
+          </button>
+        </div>
+      </div>
+      {archived && step > 0 && (
+        <section className="steps">
+          <strong>Completed order history</strong>
+          {['Approval', 'First payout', 'Final payout'].map((s, i) => (
+            <a
+              key={s}
+              aria-current={step === i + 1}
+              href={'#/demo/' + ['approved', 'interim', 'complete'][i]}
+            >
+              {i + 1}. {s}
+            </a>
+          ))}
+        </section>
+      )}
+      <div className="context">
+        <span className="stamp">
+          <Clock3 />
+          {archived ? 'Replay' : 'Testnet lookup'} · {utc(at)}
+        </span>
+        <div className="jumps">
+          <button className="flat" onClick={() => jump('evidence')}>
+            <ChartNoAxesColumn />
+            Evidence timeline
+          </button>
+          <button className="pill" onClick={() => jump('report')}>
+            <FileText />
+            Dispute pack
+          </button>
+        </div>
+      </div>
+      <button className="mobile-result" onClick={() => jump('review')}>
+        <span>{archived ? 'Testnet replay' : 'Order only'}</span>
+        <strong>{status}</strong>
+        <ChevronRight />
+      </button>
+      <section className="summary">
+        {step === 0 ? <Sample /> : <LedgerSlip report={r} unit={unit} archived={archived} />}
+        <div className="lead" id="review" tabIndex={-1}>
+          <div className="sectionhead">
+            <div className="kicker">
+              <FileSearch />
+              {archived ? 'Testnet · Replay' : 'Testnet · Lookup'}
+            </div>
+            <button
+              className="order-link"
+              onClick={() => {
+                const details = document.querySelector<HTMLDetailsElement>('#parties')
+                if (details) {
+                  details.open = true
+                  details.querySelector('summary')?.focus()
+                }
+              }}
+            >
+              Order · {short(o.id)} <ChevronRight />
+            </button>
+          </div>
+          <div className={resolved ? 'verdict resolved' : 'verdict'}>
+            <h2>
+              <Verdict />
+              {status}
+            </h2>
+            <p>
+              <strong>
+                Original purchase · {fmt(o.amount)} {unit}
+              </strong>
+            </p>
+            <p>
+              {r.returned === null ? (
+                'A complete payout history could not be confirmed.'
               ) : (
-                'Needs review'
-              )
-            ) : resolved ? (
-              'Fully refunded'
-            ) : (
-              <>
-                <em>
-                  {fmt(r.remaining)} {unit}
-                </em>{' '}
-                still outstanding
-              </>
-            )}
-          </h1>
-          <p>
-            Original purchase{' '}
-            <b>
-              {fmt(o.amount)} {unit}
-            </b>{' '}
-            <span>·</span> {archived ? 'Archived Testnet evidence' : utc(at)} <span>·</span> Ledger{' '}
-            {ledger.toLocaleString('en-US')}
-          </p>
+                <>
+                  The merchant approved {fmt(o.approved)} {unit}. The buyer received {fmt(r.returned)}{' '}
+                  {unit} through this order.{step === 0 && ' The receipt claims the full refund.'}
+                </>
+              )}
+            </p>
+          </div>
           <div className="actions">
             <button className="primary" disabled={busy} onClick={check}>
               <RefreshCw />
               {busy ? 'Checking Testnet…' : archived ? 'Check on Testnet' : 'Recheck on Testnet'}
             </button>
-            {step === 0 ? (
-              <a href="#/demo/complete">
-                Try the completed case <ArrowRight />
-              </a>
-            ) : (
-              <a href="#/demo/partial">
-                Partial replay <ArrowRight />
-              </a>
-            )}
+            <button className="flat" onClick={() => jump('detail')}>
+              <ScanEye />
+              Inspect evidence
+            </button>
           </div>
           {error && <p role="alert">{error}</p>}
-        </div>
-        <div className="slip">
-          <div className="sliphead">
-            Refund ledger <small>{unit}</small>
-          </div>
-          {['Approved', 'Returned', 'Remaining'].map((label, i) => {
-            const n = [o.approved, r.returned, r.remaining][i]
-            return (
-              <div className={'amount a' + i} key={label}>
-                <span>{label}</span>
-                <b>{n === null ? '—' : fmt(n)}</b>
+          <div className="ledger">
+            <h3>Review the figures</h3>
+            <p>
+              {archived ? 'Archived Testnet evidence' : 'Stellar Testnet'} · Ledger{' '}
+              {ledger.toLocaleString('en-US')}
+            </p>
+            {['Approved', 'Returned', 'Remaining'].map((label, i) => {
+              const n = [o.approved, r.returned, r.remaining][i]
+              return (
+                <div className={'amount a' + i} key={label}>
+                  <span>
+                    <FocusFrame />
+                    {label}
+                  </span>
+                  <b>{n === null ? '—' : fmt(n)}</b>
+                  <span>{unit}</span>
+                </div>
+              )
+            })}
+            {r.remaining !== null && o.approved > 0n && (
+              <div className="track">
+                <div style={{ width: String(Number((r.checked * 10000n) / o.approved) / 100) + '%' }} />
               </div>
-            )
-          })}
-          {r.remaining !== null && (
-            <div className="track">
-              <div style={{ width: String(Number((r.checked * 10000n) / o.approved) / 100) + '%' }} />
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </section>
       {r.errors.length > 0 && (
@@ -602,34 +794,9 @@ function Investigation({
           {r.errors.join(' · ')}. Missing history does not mean a payment failed.
         </div>
       )}
-      <div className="tools">
-        <h2>Evidence timeline</h2>
-        <div>
-          <button
-            onClick={() => {
-              toggleScan()
-              setTimeout(
-                () => document.getElementById('scanner')?.scrollIntoView({ block: 'start' }),
-                200,
-              )
-            }}
-          >
-            <ScanLine />
-            Scan receipt
-          </button>
-          <a
-            className="action"
-            href="#report"
-            onClick={(e) => {
-              e.preventDefault()
-              document.getElementById('report')?.scrollIntoView()
-            }}
-          >
-            <FileText />
-            Dispute pack
-          </a>
-        </div>
-      </div>
+      <h2 id="evidence" tabIndex={-1}>
+        Evidence timeline
+      </h2>
       <div className="split">
         <div className="timeline panel">
           {rows.map((d, i) => {
@@ -650,7 +817,7 @@ function Investigation({
                 aria-pressed={selected === i}
                 onClick={() => {
                   setSelected(i)
-                  if (matchMedia('(max-width: 800px)').matches)
+                  if (matchMedia('(max-width: 859px)').matches)
                     document.getElementById('detail')?.scrollIntoView()
                 }}
               >
@@ -680,7 +847,7 @@ function Investigation({
         </div>
         {row && <Detail row={row} amount={value(row)} unit={unit} order={o} archived={archived} />}
       </div>
-      <details className="panel more">
+      <details id="parties" className="panel more">
         <summary>Order, parties &amp; asset details</summary>
         <Ref name="Order" id={o.id} />
         <Ref name="Buyer" id={o.buyer} />
@@ -692,7 +859,7 @@ function Investigation({
       </details>
       {step === 0 && (
         <>
-          <section className="panel difference">
+          <section className="panel difference" tabIndex={-1} id="claim">
             <div>
               <div className="kicker">
                 <Layers2 /> CLAIM COMPARISON
@@ -745,7 +912,7 @@ function Detail({
   const p = row.proof,
     ok = ['Included', 'Purchase', 'Approved'].includes(row.status)
   return (
-    <aside id="detail" className="panel proof" aria-live="polite">
+    <aside tabIndex={-1} id="detail" className="panel proof" aria-live="polite">
       <div className="sectionhead">
         <div className="kicker">
           {ok ? <ShieldCheck /> : <CircleAlert />} {ok ? 'EVIDENCE DETAIL' : 'EXCLUDED EVIDENCE'}
@@ -814,7 +981,7 @@ function Detail({
 function ReportPanel({ report, at, archived }: { report: Report; at: string; archived: boolean }) {
   const data = pack(report, utc(at), archived ? 'Archived replay' : 'Testnet lookup')
   return (
-    <section className="panel report" id="report">
+    <section tabIndex={-1} className="panel report" id="report">
       <div className="kicker">
         <FileText /> SUPPORT REPORT
       </div>

@@ -2,7 +2,7 @@
 
 ## Reviewer
 
-Run `npm ci`, then `npm run demo`. No private inputs are used. The production preview is on port 4173 under /Mirage-Lens-Stellar/. For the network-free path, install the locked packages and build while online, then use the preview and select Replay. Do not open index.html with a file URL.
+Run `npm ci`, then `npm run demo`. No private inputs are used. The production preview is on port 4173 under /Mirage-Lens-Stellar/. For the network-free path, install the locked packages and build while online, then open **Lens** in the preview and select **Partial case** or **Completed case**. Do not open index.html with a file URL.
 
 Use `npm run verify:testnet` for the public manifest. A missing receipt, unavailable address, changed ledger state or RPC timeout requires review. Check the dated snapshots and retain the order ID. Retry the same query later. Never infer that an absent receipt indicates a rejected transfer.
 

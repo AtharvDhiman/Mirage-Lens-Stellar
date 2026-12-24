@@ -4,7 +4,7 @@ The examples, proof lookup and merchant order inspection require no wallet. Use 
 
 ## Customer
 
-1. In **Create an order**, enter the merchant’s entire G address, a positive amount with up to seven decimal places and the asset. Use two distinct funded G accounts. The client generates a 32-byte purchase nonce.
+1. Under **Customer**, enter the merchant’s entire G address, a positive amount with up to seven decimal places and the asset. Use two distinct funded G accounts. The client generates a 32-byte purchase nonce.
 2. Connect Varial and choose **Review purchase**. Verify the full merchant address independently. Compare asset, issuer, amount, contract, order ID, maximum fee and network before requesting the signature.
 3. Sign only if Varial shows the intended Testnet action. Save the resulting order link and transaction hash. Anyone with the link can look up amounts and parties. It contains only the public order ID.
 

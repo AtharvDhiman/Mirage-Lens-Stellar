@@ -1,0 +1,160 @@
+import { useEffect, useRef } from 'react'
+
+// Each element has two curved surfaces. The three cool elements focus the
+// light from the warm pair onto a single point just inside the final glass.
+const elements = [
+  [125, 126, 37, 71, 6],
+  [184, 117, 42, 81, 17],
+  [251, 105, 34, 68, 5],
+  [313, 95, 43, 82, 13],
+  [375, 86, 36, 69, 5],
+]
+function draw(ctx: CanvasRenderingContext2D, shift: number) {
+  ctx.clearRect(0, 0, 500, 210)
+  function stroke(x: number, y: number, endX: number, endY: number) {
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(endX, endY)
+    ctx.stroke()
+  }
+  function rays(intensity: number) {
+    const beam = ctx.createLinearGradient(0, 0, 490, 0)
+    beam.addColorStop(0, '#ffbc7c')
+    beam.addColorStop(0.4, '#ffc789')
+    beam.addColorStop(0.63, '#d1e4fc')
+    beam.addColorStop(1, '#a5d5f4')
+    ctx.strokeStyle = beam
+    const focalX = 366 + shift
+    for (let i = -10; i <= 10; i++) {
+      ctx.globalAlpha = intensity * (i === 0 ? 2.5 : 1)
+      ctx.lineWidth = i === 0 ? 0.95 : 0.68
+      ctx.beginPath()
+      ctx.moveTo(12 + i * 0.9, 145 + i * 5.55)
+      ctx.lineTo(120 + i * 0.9, 127 + i * 5.55)
+      ctx.lineTo(190 + i * 0.75, 116 + i * 4.1)
+      ctx.lineTo(focalX, 87 - shift * 0.16)
+      ctx.lineTo(488 + i * 0.48, 67 + i * 3)
+      ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+  }
+  rays(0.19)
+  elements.forEach(([origin, y, w, h, gap], index) => {
+    const warm = index < 2
+    const offset = (index - 2) * shift * 0.35
+    ctx.save()
+    ctx.translate(origin + offset, y - offset * 0.16)
+    ctx.rotate(-0.16)
+    const edge = warm ? '#ffcc9e' : '#b6e0ff'
+    const rim = ctx.createLinearGradient(-w, -h, w, h)
+    for (const [stop, color] of [
+      [0, edge],
+      [0.13, '#ffffff'],
+      [0.37, edge + '58'],
+      [0.58, '#d4ebff28'],
+      [0.82, edge],
+      [1, '#ffffff'],
+    ] as const)
+      rim.addColorStop(stop, color)
+    function lens(x: number, r: number, front: boolean) {
+      ctx.save()
+      ctx.translate(x, 0)
+      ctx.scale(w * r, h * r)
+      const glass = ctx.createRadialGradient(-0.35, -0.3, 0.01, -0.03, 0.01, 1.01)
+      const colors = warm
+        ? ['#ffdcb995', '#b7784673', '#241e21c9', '#ecaa6a92']
+        : ['#ceebff84', '#6893b680', '#141920dd', '#98cdefb3']
+      for (const [i, a] of [0, 0.46, 0.8, 1].entries()) glass.addColorStop(a, colors[i])
+      ctx.globalAlpha = front ? 0.88 : 0.52
+      ctx.fillStyle = glass
+      ctx.beginPath()
+      ctx.arc(0, 0, 1, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
+      ctx.beginPath()
+      ctx.ellipse(x, 0, w * r, h * r, 0, 0, Math.PI * 2)
+      ctx.strokeStyle = rim
+      ctx.lineWidth = front ? 1.25 : 0.85
+      ctx.stroke()
+    }
+    lens(-gap / 2, 1, false)
+    lens(gap / 2, 1, true)
+    ctx.lineWidth = 0.5
+    for (const dx of [-gap / 2 + 2, gap / 2 - 1.8, gap / 2 - 4.5]) {
+      ctx.beginPath()
+      ctx.ellipse(dx, 0, w - 1, h - 3, 0, 0, Math.PI * 2)
+      ctx.stroke()
+    }
+    ctx.strokeStyle = edge + '7a'
+    if (index === 1 || index >= 3) {
+      for (let tick = -32; tick <= 32; tick++) {
+        const a = (tick * Math.PI) / 64,
+          x = Math.cos(a),
+          t = Math.sin(a)
+        const length = tick % 8 === 0 ? 9 : 4
+        stroke(gap / 2 + x * (w + 1), t * (h + 1), gap / 2 + x * (w + length), t * (h + length))
+      }
+    }
+    ctx.lineWidth = 1.3
+    ctx.strokeStyle = '#ffffffe0'
+    ctx.beginPath()
+    ctx.ellipse(gap / 2, 0, w - 1, h - 1, 0, 3.65, 4.94)
+    ctx.stroke()
+    ctx.restore()
+  })
+  rays(0.16)
+  ctx.lineWidth = 0.65
+  ctx.strokeStyle = '#ffdbb4ab'
+  stroke(9, 145.5, 496, 66)
+  for (let j = 0; j < 83; j++) {
+    const x = 14 + j * 5.75
+    stroke(x, 146 - 0.163 * (x - 9), x - 0.45, 145 - 0.163 * (x - 9) - (j % 5 === 0 ? 4 : 1.8))
+  }
+}
+
+export default function OpticalStack() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const canvas = ref.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
+    const hero = canvas.parentElement!
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0,
+      current = 0,
+      target = 0
+    // Limit downsampling on small screens so the fine rays stay continuous.
+    const resize = new ResizeObserver(() => {
+      const width = Math.round(canvas.clientWidth * Math.max(2, window.devicePixelRatio))
+      if (!width) return
+      canvas.width = width
+      canvas.height = Math.round(width * 0.42)
+      ctx.setTransform(width / 500, 0, 0, canvas.height / 210, 0, 0)
+      draw(ctx, current)
+    })
+    resize.observe(canvas)
+    function paint() {
+      frame = 0
+      current += (target - current) * 0.13
+      if (Math.abs(target - current) > 0.04) frame = requestAnimationFrame(paint)
+      else current = target
+      draw(ctx!, current)
+    }
+    function move(event: PointerEvent) {
+      if (event.pointerType !== 'mouse' || reduced.matches) return
+      const bounds = hero.getBoundingClientRect()
+      target =
+        event.type === 'pointerleave' ? 0 : ((event.clientX - bounds.left) / bounds.width - 0.5) * 22
+      if (!frame) frame = requestAnimationFrame(paint)
+    }
+    hero.addEventListener('pointermove', move)
+    hero.addEventListener('pointerleave', move)
+    return () => {
+      resize.disconnect()
+      cancelAnimationFrame(frame)
+      hero.removeEventListener('pointermove', move)
+      hero.removeEventListener('pointerleave', move)
+    }
+  }, [])
+  return <canvas className="optics" width={1500} height={630} ref={ref} aria-hidden="true" />
+}

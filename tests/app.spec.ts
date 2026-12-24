@@ -87,7 +87,7 @@ test('receipt scan, local editing and undo never change returned funds', async (
   expect(errors).toEqual([])
 })
 test('responsive pages', async ({ page }) => {
-  for (const width of [360, 390, 768, 1440]) {
+  for (const width of [360, 390, 768, 860, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     for (const route of ['demo/partial', 'demo/complete', 'verify', 'merchant', 'customer', 'scan']) {
       await page.goto('#/' + route)
@@ -100,6 +100,46 @@ test('responsive pages', async ({ page }) => {
       ).toBeLessThanOrEqual(width)
     }
   }
+})
+test('investigator layout, keyboard zoom, receipt download and mobile result shortcut', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1440, height: 1024 })
+  await page.goto('#/demo')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mirage Lens')
+  await expect(page.locator('nav [aria-current]')).toHaveText('Lens')
+  await expect(page.locator('.optics')).toBeVisible()
+  const source = page.locator('.source')
+  const verdict = page.locator('#review')
+  const left = await source.boundingBox()
+  const right = await verdict.boundingBox()
+  expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x + 1)
+  const open = page.getByRole('button', { name: 'Enlarge' })
+  await open.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(open).toBeFocused()
+  const image = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Save image' }).click()
+  expect(readFileSync(await (await image).path()).equals(readFileSync('public/receipt.png'))).toBe(true)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const mobile = page.getByRole('button', { name: /Testnet replay.*15 XLM/ })
+  await mobile.click()
+  await expect(verdict).toBeFocused()
+  await expect(verdict).toBeInViewport()
+  await page.getByRole('button', { name: 'Inspect evidence' }).click()
+  await expect(page.locator('#detail')).toBeFocused()
+  await page.getByRole('button', { name: 'Dispute pack' }).click()
+  await expect(page.locator('#report')).toBeFocused()
+  await page.getByRole('link', { name: /Customer/ }).click()
+  await expect(page.locator('main h1')).toHaveText('Create a Testnet order')
+  await page.getByRole('link', { name: 'Merchant', exact: true }).click()
+  await expect(page.locator('main h1')).toHaveText('Merchant refunds')
+  await page.getByRole('link', { name: 'Verify on Testnet' }).click()
+  await expect(page.locator('main h1')).toHaveText('Check my refund')
 })
 if (live)
   test('fresh RPC from public origin, both orders and hash lookup', async ({ page }) => {

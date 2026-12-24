@@ -1,6 +1,6 @@
 # Local receipt checks
 
-From the partial case select **Scan receipt**, download the synthetic example, then choose the image. A receipt that says 40 XLM does not change the checked 25 XLM. Inspect the original line, the returned total and the order and recipient fields. Use **Correct this line** and **Undo edits** for transcription errors.
+In the partial case select **Save image** on the fictional receipt, then **Scan receipt** and **Choose images**. A receipt that says 40 XLM does not change the checked 25 XLM. Inspect the original line, the returned total and the order and recipient fields. Use **Correct this line** and **Undo edits** for transcription errors.
 
 The comparison covers one printed line at a time. It is never added to the verifier's sum. A smaller line might be a single installment. A number that happens to match the sum is insufficient to establish who received it. OCR can misread long references. Compare every character against an independent purchase record. A clipped order reference or different destination needs review.
 

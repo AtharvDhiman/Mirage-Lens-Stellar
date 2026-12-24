@@ -20,7 +20,9 @@ try {
     await p.goto(base + '#/' + route)
     await p.locator('main h1').first().waitFor({ timeout: 10000 })
     if (exclude) await p.getByRole('button', { name: /Transfer to another wallet/ }).click()
-    if (name === 'excluded') await p.evaluate(() => window.scrollTo(0, 255))
+    if (exclude) await p.mouse.move(1, 1)
+    if (name === 'excluded')
+      await p.locator('#evidence').evaluate((el) => el.scrollIntoView({ block: 'start' }))
     await p.evaluate(() => document.fonts.ready)
     await p.waitForTimeout(350)
     console.log(

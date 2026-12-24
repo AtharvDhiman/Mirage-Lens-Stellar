@@ -37,7 +37,7 @@
   "homepage": "https://github.com/AtharvDhiman/Mirage-Lens-Stellar#readme",
   "private": true,
   "dependencies": {
-    "@fontsource-variable/ibm-plex-sans": "5.3.1",
+    "@fontsource-variable/inter": "5.3.2",
     "@fontsource-variable/manrope": "5.3.2",
     "@stellar/stellar-sdk": "17.5.0",
     "@stellar/varial-sdk": "7.0.0",

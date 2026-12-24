@@ -4,14 +4,20 @@ The public orders are Testnet transactions. Synthetic mutations, browser adapter
 
 | Check | Observed result |
 | --- | --- |
-| `npm ci`, `npm run check` | Node 22.19.0 on Windows. 87 unit tests passed in three files, including 25 OCR and 19 wallet tests. TypeScript, ESLint, Prettier and production build passed. 39 emitted files passed the static allowlist. npm audit reported zero known vulnerabilities. |
+| `npm ci`, `npm run check` | Node 22.19.0 on Windows. 87 unit tests passed in three files, including 25 OCR and 19 wallet tests. TypeScript, ESLint, Prettier and production build passed. 40 emitted files passed the static allowlist. npm audit reported zero known vulnerabilities. |
 | Contract | [13 passing Rust tests](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/actions/runs/51538293554). Authorization trees, two distinct parties, insufficient funds, rollback, replay protection, stale calls, cap and final-slot rules, storage, restoration, reset and compiled Wasm. Native and synthetic credit-asset tests used real SAC utilities. |
 | Build identity | The optimized 9,881-byte Wasm from Linux CI and the independent WSL CLI build matched. The executable and fetched code were checked against the [deployment digest](../deployments/testnet.json). |
 | Testnet reads | `npm run verify:testnet` confirmed all 12 indexed hashes. At ledgers 6415058 and 6415059 the verifier found 25/15 and 40/0 XLM returned/remaining. Operation-level account balance changes matched the SAC events, excluding network fees. Net buyer transfers were −75 and −60. |
 | Testnet simulation | Duplicate installment and overpayment returned contract errors 8 and 9. Read-back stayed at 25. These failures were simulated. [Captured observations](../evidence/testnet/bundle.json). |
 | Public release | [CI and Pages](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/actions/runs/51539392274) passed. Fresh public clone at 4496206 passed locked install, typecheck, lint, format, 84 tests and build. Three later regression tests cover balance changes, instance pinning and incomplete event pagination. |
-| Browser suite | 14 deterministic tests plus two opt-in live checks passed on the nested preview and the Pages URL. Chromium 161.0.8219.4 and WebKit 27.2, new contexts, widths 360, 390, 768 and 1440. Viewports are emulated. No physical-device claim. |
+| Initial browser suite | 14 deterministic tests plus two opt-in live checks passed on the nested preview and the Pages URL. Chromium 161.0.8219.4 and WebKit 27.2, new contexts, widths 360, 390, 768 and 1440. Viewports are emulated. No physical-device claim. |
 | Public links | Stellar Expert rendered the expected Testnet contract and all 12 transaction summaries with successful status. The downloaded sample PNG matched the repository file byte for byte. Local OCR found its 40 XLM claim and a 15 XLM discrepancy. |
+
+## Stellar interface update
+
+The updated production preview passed all 18 browser tests, including two live RPC checks. Six viewport widths were tested in Chromium and WebKit at 360, 390, 768, 860, 1024 and 1440 pixels. New checks cover keyboard zoom and dismissal, byte-for-byte PNG download, the side-by-side review, the mobile result shortcut, evidence and report navigation, and all workspace links. The new fictional receipt produced the expected 40 XLM claim in both browsers. Its decorative stripe can introduce noise in raw OCR. Inspect the original image before relying on text recognition.
+
+The separate nine-file benchmark passed 9/9 per browser in 5.554 seconds on Chromium and 7.342 seconds on WebKit in this preview. A fresh Testnet read at ledgers 6418386 and 6418387 confirmed the partial and complete amounts and all 12 transaction references. The contract and recorded orders are unchanged.
 
 ## Reconciliation scorecard
 
