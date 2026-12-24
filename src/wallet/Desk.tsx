@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, ChevronRight, Copy, RefreshCw, WalletCards } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowUpRight, Check, ChevronRight, Copy, Download, RefreshCw, WalletCards } from 'lucide-react'
 import {
   CONTRACT,
   ISSUER,
@@ -22,18 +22,8 @@ import {
   type Review,
   type Wallet,
 } from './flow'
-import {
-  available,
-  hex,
-  max,
-  newId,
-  orderId,
-  recent,
-  status,
-  unit,
-  type Funds,
-  type Window,
-} from './ledger'
+import { available, hex, max, newId, orderId, recent, unit, type Funds, type Window } from './ledger'
+import { isVarial, maskedQueueCsv, observed, queue, varialExample, type Seen } from './queue'
 import './desk.css'
 
 type Props = {
@@ -42,7 +32,6 @@ type Props = {
   onOpen: (id: string) => void
   examples?: Order[]
 }
-type Seen = { order: Order; at?: string }
 type Connected = { api: Wallet; account: string }
 type Active = () => boolean
 const session = new Map<string, Seen>()
@@ -58,6 +47,95 @@ const actionLabel = {
   approve_refund: 'Approve refund',
   pay_part: 'Send installment',
   trust: 'Open USDC trustline',
+}
+
+function QueueSummary({
+  view,
+  archived,
+  disabled,
+  filtered,
+  changeFilter,
+}: {
+  view: ReturnType<typeof queue>
+  archived: boolean
+  disabled: boolean
+  filtered: boolean
+  changeFilter: (filter: string) => void
+}) {
+  const [notice, setNotice] = useState('')
+  function exportCsv() {
+    try {
+      const csv = maskedQueueCsv(view.rows)
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = archived ? 'refund-examples-masked.csv' : 'refund-session-masked.csv'
+      try {
+        link.click()
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 2000)
+      }
+      setNotice('Masked report prepared. Only the orders shown are included.')
+    } catch {
+      setNotice('Export unavailable. Check the order records and try again.')
+    }
+  }
+  if (!view.rows.length) return null
+  return (
+    <section className="dw-queue" aria-label="Refund queue">
+      <small aria-live="polite">
+        {archived ? 'Archived examples' : 'Session reads'} · {view.rows.length}{' '}
+        {view.rows.length === 1 ? 'order' : 'orders'} · {view.merchants}{' '}
+        {view.merchants === 1 ? 'merchant' : 'merchants'}
+      </small>
+      {!!view.totals.length && (
+        <table aria-label="Contract totals by asset for shown orders">
+          <thead>
+            <tr>
+              <th scope="col">Asset</th>
+              <th scope="col">Approved</th>
+              <th scope="col">Paid</th>
+              <th scope="col">Due</th>
+            </tr>
+          </thead>
+          <tbody>
+            {view.totals.map((t) => (
+              <tr key={t.asset}>
+                <th scope="row">{unit(t.asset)}</th>
+                <td>{fmt(t.approved)}</td>
+                <td>{fmt(t.paid)}</td>
+                <td className={t.due ? 'dw-due' : ''}>{fmt(t.due)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {!!view.review && (
+        <small role="alert">
+          Excluded from totals · {view.review} need review. Refresh before exporting.
+        </small>
+      )}
+      <div className="dw-actions">
+        {filtered ? (
+          <button type="button" disabled={disabled} onClick={() => changeFilter('All')}>
+            Show all
+          </button>
+        ) : (
+          view.open > 0 && (
+            <button type="button" disabled={disabled} onClick={() => changeFilter('Unpaid')}>
+              {view.open} unpaid · View
+            </button>
+          )
+        )}
+        {!view.review && (
+          <button type="button" disabled={disabled} onClick={exportCsv}>
+            <Download /> Masked CSV
+          </button>
+        )}
+      </div>
+      {notice && <small role="status">{notice}</small>}
+    </section>
+  )
 }
 
 function Receipt({ id, onOpen }: { id: string; onOpen: Props['onOpen'] }) {
@@ -229,6 +307,7 @@ function Workspace({ mode, orderId: initial, onOpen, examples = [] }: Props) {
   const [funds, setFunds] = useState<Funds>()
   const [balanceError, setBalanceError] = useState(false)
   const [rows, setRows] = useState(() => [...session.values()].reverse())
+  const [archived, setArchived] = useState(!rows.length)
   const [selected, setSelected] = useState(initial ?? rows[0]?.order.id ?? examples[0]?.id ?? '')
   const [lookup, setLookup] = useState(initial ?? '')
   const [filter, setFilter] = useState('All')
@@ -246,11 +325,30 @@ function Workspace({ mode, orderId: initial, onOpen, examples = [] }: Props) {
   const generation = useRef(0)
   const locked = useRef(false)
   const panel = useRef<HTMLDivElement>(null)
-  const list: Seen[] = [
-    ...rows,
-    ...examples.filter((o) => !rows.some((x) => x.order.id === o.id)).map((order) => ({ order })),
-  ]
-  const visible = list.filter(({ order }) => filter === 'All' || status(order) === filter)
+  const orderPanel = useRef<HTMLElement>(null)
+  const extension = useMemo(() => {
+    if (buying) return
+    try {
+      return varialExample()
+    } catch {
+      return undefined
+    }
+  }, [buying])
+  const view = useMemo(() => {
+    if (buying) return queue([], filter)
+    if (!archived) return queue(rows, filter)
+    const supplied = extension ? [...examples, extension] : examples
+    return queue(
+      supplied.map((order) => ({ order })),
+      filter,
+    )
+  }, [archived, buying, examples, extension, filter, rows])
+  const visible = view.rows
+  function changeFilter(value: string) {
+    setFilter(value)
+    setAmount('')
+    setReceipt(undefined)
+  }
   const selectedRow = visible.find(({ order }) => order.id === selected) ?? visible[0]
   const order = selectedRow?.order
   const approved = !!order?.approved
@@ -330,6 +428,7 @@ function Workspace({ mode, orderId: initial, onOpen, examples = [] }: Props) {
       session.set(item.id, dated(item))
     }
     setRows([...session.values()].reverse())
+    if (items.length) setArchived(false)
   }
 
   async function updateFunds(address: string, active: Active) {
@@ -707,40 +806,97 @@ function Workspace({ mode, orderId: initial, onOpen, examples = [] }: Props) {
                     aria-label="Filter orders by status"
                     disabled={blocked}
                     value={filter}
-                    onChange={(e) => {
-                      setFilter(e.target.value)
-                      setAmount('')
-                    }}
+                    onChange={(e) => changeFilter(e.target.value)}
                   >
-                    {['All', 'Purchased', 'Approved', 'Partial', 'Refunded'].map((f) => (
+                    {[
+                      'All',
+                      'Unpaid',
+                      'Purchased',
+                      'Approved',
+                      'Partial',
+                      'Refunded',
+                      'Needs review',
+                    ].map((f) => (
                       <option key={f}>{f}</option>
                     ))}
                   </select>
                 </div>
-                {visible.map(({ order: item, at }) => (
-                  <button
-                    type="button"
-                    className="dw-row"
-                    key={item.id}
-                    disabled={blocked}
-                    aria-pressed={item.id === order?.id}
-                    onClick={() => {
-                      setSelected(item.id)
-                      setAmount('')
-                      setReceipt(undefined)
-                    }}
-                  >
-                    <span>
-                      {fmt(item.amount)} {unit(item.asset)} <small>{short(item.id)}</small>
-                    </span>
-                    <span>
-                      {status(item)} <small>{at ? 'Session' : 'Replay'}</small>
-                    </span>
-                  </button>
-                ))}
-                {!visible.length && <p>No matching orders. Try another filter or load an ID.</p>}
+                {!!rows.length && (
+                  <div className="dw-scope" role="group" aria-label="Order source">
+                    {[false, true].map((example) => (
+                      <button
+                        key={String(example)}
+                        type="button"
+                        aria-pressed={archived === example}
+                        disabled={blocked}
+                        onClick={() => {
+                          setArchived(example)
+                          changeFilter('All')
+                        }}
+                      >
+                        {example ? 'Examples' : 'This tab'}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {archived && !extension && (
+                  <small role="alert">
+                    The Varial archive could not be checked. That example is excluded.
+                  </small>
+                )}
+                <QueueSummary
+                  key={String(archived) + filter + rows.length}
+                  view={view}
+                  disabled={blocked}
+                  archived={archived}
+                  filtered={filter !== 'All'}
+                  changeFilter={changeFilter}
+                />
+                <div className="dw-orders">
+                  {visible.map(({ order: item, at, state }) => (
+                    <button
+                      type="button"
+                      className="dw-row"
+                      key={item.id}
+                      disabled={blocked}
+                      aria-pressed={item.id === order?.id}
+                      onClick={() => {
+                        setSelected(item.id)
+                        setAmount('')
+                        setReceipt(undefined)
+                        if (matchMedia('(max-width:820px)').matches)
+                          requestAnimationFrame(() => orderPanel.current?.focus())
+                      }}
+                    >
+                      <span>
+                        {state === 'Needs review'
+                          ? 'Check order'
+                          : fmt(item.amount) + ' ' + unit(item.asset)}{' '}
+                        <small>{short(item.id)}</small>
+                      </span>
+                      <span>
+                        {state}{' '}
+                        <small>
+                          {state === 'Partial' || state === 'Approved'
+                            ? fmt(item.approved - item.paid) + ' ' + unit(item.asset) + ' due'
+                            : at
+                              ? 'Session'
+                              : isVarial(item.id)
+                                ? 'Varial'
+                                : 'Replay'}
+                        </small>
+                      </span>
+                    </button>
+                  ))}
+                  {!visible.length && <p>No matching orders. Try another filter or load an ID.</p>}
+                </div>
               </aside>
-              <section className="dw-card dw-order">
+              <section
+                className="dw-card dw-order"
+                ref={orderPanel}
+                tabIndex={-1}
+                aria-label="Selected order"
+              >
                 {!order ? (
                   <h2>Select a purchase to inspect</h2>
                 ) : (
@@ -748,111 +904,129 @@ function Workspace({ mode, orderId: initial, onOpen, examples = [] }: Props) {
                     <div className="dw-head">
                       <span className="dw-caption">
                         {selectedRow.at
-                          ? 'Contract read · ' + selectedRow.at
-                          : 'Replay · read-only example'}
+                          ? 'Contract read'
+                          : isVarial(order.id)
+                            ? 'Varial replay'
+                            : 'Replay'}{' '}
+                        · {observed(selectedRow) || 'Archived example'}
                       </span>
                       <button type="button" disabled={blocked} onClick={() => load(order.id)}>
                         <RefreshCw /> Refresh
                       </button>
                     </div>
-                    <h2>
-                      {approved
-                        ? fmt(limit) + ' ' + unit(order.asset) + ' remaining'
-                        : 'Awaiting approval'}
-                    </h2>
-                    <div className="dw-numbers">
-                      {(
-                        [
-                          ['Purchase', order.amount],
-                          ['Approved', order.approved],
-                          ['Paid', order.paid],
-                        ] as const
-                      ).map(([title, value]) => (
-                        <span key={title}>
-                          {title}
-                          <strong>
-                            {fmt(value)} {unit(order.asset)}
-                          </strong>
-                        </span>
-                      ))}
-                    </div>
-                    <dl>
-                      <dt>Order ID</dt>
-                      <dd>
-                        <code>{order.id}</code>
-                      </dd>
-                      <dt>Original buyer</dt>
-                      <dd>
-                        <code>{order.buyer}</code>
-                      </dd>
-                      <dt>Merchant</dt>
-                      <dd>
-                        <code>{order.merchant}</code>
-                      </dd>
-                    </dl>
-                    <h3>Installments · {order.parts.length}</h3>
-                    {order.parts.map((part) => (
-                      <details key={part.id}>
-                        <summary>
-                          {fmt(part.amount)} {unit(order.asset)} · ledger {part.ledger}
-                        </summary>
-                        <code>{part.id}</code>
-                      </details>
-                    ))}
-                    {!order.parts.length && <p>No recorded payouts.</p>}
-                    {limit > 0n && (
-                      <div className="dw-payment">
-                        <h3>{approved ? 'Send a refund' : 'Approve an amount'}</h3>
-                        {wrong ? (
-                          <p role="alert">The connected account is not the original merchant.</p>
-                        ) : !wallet ? (
-                          <p>
-                            Only the original merchant can{' '}
-                            {approved ? 'send funds to this buyer' : 'approve a refund'}. Connect Varial
-                            to continue.
-                          </p>
-                        ) : !selectedRow.at ? (
-                          <p>Refresh this replay to read Testnet before signing.</p>
-                        ) : (
-                          <form
-                            onSubmit={(e) => {
-                              e.preventDefault()
-                              preview()
-                            }}
-                          >
-                            <label>
-                              {approved ? 'Installment' : 'Approval'} in {unit(order.asset)}
-                              <input
-                                required
-                                disabled={blocked}
-                                inputMode="decimal"
-                                placeholder={'Up to ' + fmt(limit)}
-                                value={amount}
-                                onChange={(e) => setAmount(e.target.value)}
-                              />
-                            </label>
-                            <div className="dw-actions">
-                              <button
-                                type="button"
-                                disabled={blocked}
-                                onClick={() => setAmount(fmt(limit))}
+                    {selectedRow.state === 'Needs review' ? (
+                      <p role="alert">
+                        Installment records conflict with the contract totals. Refresh this order before
+                        taking action.
+                      </p>
+                    ) : (
+                      <>
+                        <h2>
+                          {approved
+                            ? fmt(limit) + ' ' + unit(order.asset) + ' remaining'
+                            : 'Awaiting approval'}
+                        </h2>
+                        <div className="dw-numbers">
+                          {(
+                            [
+                              ['Purchase', order.amount],
+                              ['Approved', order.approved],
+                              ['Paid', order.paid],
+                            ] as const
+                          ).map(([title, value]) => (
+                            <span key={title}>
+                              {title}
+                              <strong>
+                                {fmt(value)} {unit(order.asset)}
+                              </strong>
+                            </span>
+                          ))}
+                        </div>
+                        <dl>
+                          <dt>Order ID</dt>
+                          <dd>
+                            <code>{order.id}</code>
+                          </dd>
+                          <dt>Original buyer</dt>
+                          <dd>
+                            <code>{order.buyer}</code>
+                          </dd>
+                          <dt>Merchant</dt>
+                          <dd>
+                            <code>{order.merchant}</code>
+                          </dd>
+                        </dl>
+                        <h3>Installments · {order.parts.length}</h3>
+                        {order.parts.map((part) => (
+                          <details key={part.id}>
+                            <summary>
+                              {fmt(part.amount)} {unit(order.asset)} · ledger {part.ledger}
+                            </summary>
+                            <code>{part.id}</code>
+                          </details>
+                        ))}
+                        {!order.parts.length && <p>No recorded payouts.</p>}
+                        {limit > 0n && (
+                          <div className="dw-payment">
+                            <h3>{approved ? 'Send a refund' : 'Approve an amount'}</h3>
+                            {wrong ? (
+                              <p role="alert">The connected account is not the original merchant.</p>
+                            ) : !wallet ? (
+                              <p>
+                                Only the original merchant can{' '}
+                                {approved ? 'send funds to this buyer' : 'approve a refund'}. Connect
+                                Varial to continue.
+                              </p>
+                            ) : !selectedRow.at ? (
+                              <p>Refresh this replay to read Testnet before signing.</p>
+                            ) : (
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault()
+                                  preview()
+                                }}
                               >
-                                {approved ? 'Fill remaining' : 'Full amount'}
-                              </button>
-                              <button type="submit" disabled={blocked} className="dw-solid">
-                                {approved ? 'Review payout' : 'Review approval'}
-                              </button>
-                            </div>
-                          </form>
+                                <label>
+                                  {approved ? 'Installment' : 'Approval'} in {unit(order.asset)}
+                                  <input
+                                    required
+                                    disabled={blocked}
+                                    inputMode="decimal"
+                                    placeholder={'Up to ' + fmt(limit)}
+                                    value={amount}
+                                    onChange={(e) => setAmount(e.target.value)}
+                                  />
+                                </label>
+                                <div className="dw-actions">
+                                  <button
+                                    type="button"
+                                    disabled={blocked}
+                                    onClick={() => setAmount(fmt(limit))}
+                                  >
+                                    {approved ? 'Fill remaining' : 'Full amount'}
+                                  </button>
+                                  <button type="submit" disabled={blocked} className="dw-solid">
+                                    {approved ? 'Review payout' : 'Review approval'}
+                                  </button>
+                                </div>
+                              </form>
+                            )}
+                            {!approved && (
+                              <p>
+                                Approval records a promise once. It moves no money and guarantees no
+                                funding.
+                              </p>
+                            )}
+                          </div>
                         )}
-                        {!approved && (
-                          <p>
-                            Approval records a promise once. It moves no money and guarantees no funding.
-                          </p>
-                        )}
-                      </div>
+                      </>
                     )}
-                    <Receipt id={order.id} onOpen={onOpen} />
+                    <small className="dw-scope-note">
+                      {selectedRow.at
+                        ? 'Last contract read. Inspect proof to check each transfer.'
+                        : 'Archived example. Refresh for current contract totals.'}
+                    </small>
+                    <Receipt key={order.id} id={order.id} onOpen={onOpen} />
                   </>
                 )}
               </section>

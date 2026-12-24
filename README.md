@@ -6,6 +6,8 @@
 
 The first order shows **25 XLM returned and 15 outstanding**. Open the included installment, then the unrelated 15 XLM transfer. **Check on Testnet** reads the current order and checks each movement. A merchant's approval moves no money. A screenshot can flag a discrepancy without changing a payment.
 
+[Scan a sample receipt](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/scan) with **Try sample receipt** to compare a 40 XLM claim with the 25 XLM returned. In the [merchant queue](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/merchant), choose **1 unpaid · View** to isolate the open order and export a masked CSV.
+
 [Contract](https://stellar.expert/explorer/testnet/contract/CAS35GAJGNVMCLHMC6VJJRQ6L2YSKT54WQGCJDLRCITVYBLVSQ3RX63B) · [25 XLM payout](https://stellar.expert/explorer/testnet/tx/3d672fd7584b101edf0bd86bd5c312aa594acc8e49ce960f1307fc4cf94cb409) · [Final 15 on the second order](https://stellar.expert/explorer/testnet/tx/e13f486cc9fce399d1e4e75f316f819ce610a36f6a2c2323abde127d7a68dd1e) · [All hashes and ledgers](evidence/testnet/README.md)
 
 | Additional Testnet order | Purchase | Approved | Paid back | Outstanding |
@@ -34,6 +36,7 @@ Visit [the local app](http://127.0.0.1:4173/Mirage-Lens-Stellar/). If port 4173 
 | Strict typecheck, lint, formatting, unit tests and static build | `npm run check` |
 | Browser tests after build | `npx playwright install chromium webkit` then `npm run test:e2e` |
 | Nine real OCR comparisons while the preview runs | `npm run test:ocr` |
+| Score 72 synthetic status lines as text or as images | `npm run test:status` or `npm run test:status:ocr` with a preview |
 | Optional paired AI benchmark with a 358 MB download | `npm run test:ai -- --allow-download` |
 | Rebuild and exercise the contract | `npm run test:contracts` |
 | Combined check including live reads | `npm run check:release` |
@@ -44,6 +47,6 @@ Contract developers need Rustup with a native linker, the pinned Rust 1.100.1 to
 
 This edition tracks purchases, one capped approval and multiple authorized payouts through a noncustodial Soroban contract. The browser checks the configured executable, ledger entries, transaction invocation, successful result, contract event and matching Stellar Asset Contract movement. Confirm the order and buyer against a separate purchase record. A link alone cannot establish ownership. Unrelated transfers are outside this protocol. Missing history or conflicting evidence requires review. No escrow or guaranteed payout.
 
-The verifier checks XLM account balances and Circle Testnet USDC trustline changes with seven-place arithmetic. It checks the issuer and both parties against the payment evidence. Testnet resets can erase history. Screenshots stay local. Optional VisionPsy2 downloads model assets only on request. The scanner, contract, proof verifier, wallet flows and UI are new. The earlier Mirage Lens row-review workflow inspired this work.
+The verifier checks XLM account balances and Circle Testnet USDC trustline changes with seven-place arithmetic. It checks the issuer and both parties against the payment evidence. Testnet resets can erase history. Screenshots stay local. Optional wording review uses a small local classifier. VisionPsy2 downloads model assets only on request. Both can misread documents. [Status evaluation](docs/STATUS-EVALUATION.md) · [Balance and event checks](docs/VERIFICATION.md). The scanner, contract, proof verifier, wallet flows and UI are new. The earlier Mirage Lens row-review workflow inspired this work.
 
 [Judge guide](submission/JUDGE-GUIDE.md) · [Screenshots](submission/screenshots) · [Architecture and privacy](docs/ARCHITECTURE.md) · [OCR](docs/OCR.md) · [Test results](docs/TEST-RESULTS.md) · [Source boundary](PROVENANCE.md) · [License](LICENSE)

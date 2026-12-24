@@ -13,12 +13,27 @@ if (!testingLocal && !process.argv.includes('--allow-download'))
   throw Error(
     'Use --allow-download to fetch 358 MB from Hugging Face or --local-weights for pinned files.',
   )
-const inputs = [
+const baseline = [
   ['Refund request   15 XLM', 'Unclear'],
   ['Refund denied   15 XLM', 'Failed'],
   ['Refund in progress   15 XLM', 'Initiated'],
   ['Refund settled   15 XLM', 'Paid'],
 ]
+// Freeze secondary examples separately. Their labels stay in this Node evaluator.
+const heldOut = [
+  ['Return rejected   8 XLM', 'Failed'],
+  ['Credit processing   2 USDC', 'Initiated'],
+  ['Refund authorized   65 XLM', 'Approved'],
+  ['Payment reversed   30 XLM', 'Reversed'],
+  ['Amount credited   7.50 USDC', 'Paid'],
+  ['Your refund:   19 XLM', 'Unclear'],
+]
+const heldOutOnly = process.argv.includes('--held-out-only')
+const inputs = heldOutOnly
+  ? heldOut
+  : process.argv.includes('--baseline-only')
+    ? baseline
+    : [...baseline, ...heldOut]
 function image(line) {
   const canvas = createCanvas(840, 190)
   const c = canvas.getContext('2d')
@@ -44,9 +59,22 @@ const server = await createServer({
       name: 'paired-status',
       enforce: 'pre',
       transform(code, id) {
+        // Ask for a second opinion on the same fixed lines even when the updated
+        // OCR parser is confident. The normal application eligibility gate stays intact.
+        if (id.split('?')[0].endsWith('/src/scan/Assist.tsx')) {
+          const predicate = "const unclear = row.claim.status === 'Unclear' || row.confidence < 85"
+          if (!code.includes(predicate)) throw Error('Eligibility check changed')
+          return code.replace(predicate, 'const unclear = true')
+        }
         if (!id.split('?')[0].endsWith('/src/scan/vision.worker.ts')) return
         if (!code.includes(source)) throw Error('Model source changed')
-        return code.replace(source, new URL('/local-model/', base).href)
+        // Observe generated words before normalization on synthetic inputs only.
+        return code
+          .replace(source, new URL('/local-model/', base).href)
+          .replace(
+            'self.postMessage(feedback)',
+            'self.postMessage({...feedback, measuredWords:response.choices[0].message.content})',
+          )
       },
       configureServer(s) {
         s.middlewares.use(async (req, res, next) => {
@@ -96,9 +124,22 @@ try {
     unexpected.push('unexpected external request')
     return route.abort()
   })
+  await page.addInitScript(() => {
+    window.Worker = class extends Worker {
+      constructor(...args) {
+        super(...args)
+        this.addEventListener('message', ({ data }) => {
+          if (data.measuredWords) window.measuredWords = data.measuredWords
+        })
+      }
+    }
+  })
   await page.goto(base + '#/scan')
   for (const [index, [line, expected]] of inputs.entries()) {
     allowed = false
+    await page.evaluate(() => {
+      window.measuredWords = null
+    })
     const started = Date.now()
     await page
       .getByTestId('receipt-input')
@@ -112,7 +153,7 @@ try {
     const original = await page.getByTestId('ocr-text').innerText()
     const comparison = await page.getByTestId('scan-comparison').innerText()
     const ai = page.locator('.scan-ai')
-    let suggestion = ocr
+    let suggestion = null
     let aiMs = 0
     if (await ai.count()) {
       await ai.locator('summary').click()
@@ -137,9 +178,14 @@ try {
     assert.equal(await page.getByTestId('ocr-text').innerText(), original)
     assert.equal(await page.getByTestId('scan-comparison').innerText(), comparison)
     assert.deepEqual(unexpected, [])
+    const words = await page.evaluate(() => window.measuredWords)
+    assert.equal(typeof words, 'string')
+    assert.match(words, /^[a-z ]{1,40}$/)
     const row = {
       sample: index + 1,
+      group: !heldOutOnly && index < baseline.length ? 'baseline' : 'held-out',
       expected,
+      words,
       ocr,
       modelLabel: suggestion === 'Manual review' ? 'Paid' : suggestion,
       suggestion,
@@ -160,16 +206,24 @@ try {
     rows.every((r) => r.suggestion !== 'Rejected'),
     'At least one model call failed validation',
   )
-  console.log(
-    'OCR matches',
-    rows.filter((r) => r.ocr === r.expected).length,
-    'Model matches',
-    rows.filter((r) => r.modelLabel === r.expected).length,
-    'Manual holds',
-    rows.filter((r) => r.suggestion === 'Manual review').length,
-    'of',
-    rows.length,
-  )
+  for (const group of new Set(rows.map((r) => r.group))) {
+    const subset = rows.filter((r) => r.group === group)
+    const count = (predicate) => subset.filter(predicate).length
+    console.log(
+      JSON.stringify({
+        group,
+        samples: subset.length,
+        ocrExact: count((r) => r.ocr === r.expected),
+        modelExact: count((r) => r.modelLabel === r.expected),
+        expectedUnclear: count((r) => r.expected === 'Unclear'),
+        wrongPositive: count((r) => r.modelLabel === 'Paid' && r.expected !== 'Paid'),
+        guardHolds: count((r) => r.suggestion === 'Manual review'),
+        shownWrongDefinitive: count(
+          (r) => !['Manual review', 'Unclear'].includes(r.suggestion) && r.suggestion !== r.expected,
+        ),
+      }),
+    )
+  }
 } finally {
   await browser?.close()
   await server.close()

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { test, expect, type Page } from '@playwright/test'
 import { Keypair, Networks } from '@stellar/stellar-sdk'
 
@@ -43,7 +44,33 @@ async function mockExtension(page: Page, result: 'cancel' | 'network' | 'connect
   })
 }
 
-test('merchant inspects both archived orders, invalid IDs and a 360px screen without wallet prompts', async ({
+test('merchant filters the queue, downloads masked rows and inspects each asset', async ({ page }) => {
+  await page.route('https://soroban-testnet.stellar.org/**', (route) => route.abort())
+  await page.goto('#/merchant')
+  const desk = page.locator('.desk')
+  const queue = desk.getByRole('region', { name: 'Refund queue' })
+  await expect(queue).toContainText('Archived examples · 4 orders · 2 merchants')
+  await expect(queue.getByRole('cell')).toHaveText(['180', '165', '15', '2', '2', '0'])
+  await queue.getByRole('button', { name: '1 unpaid · View' }).click()
+  await expect(desk.locator('.dw-row')).toHaveCount(1)
+  await expect(queue.getByRole('cell')).toHaveText(['40', '25', '15'])
+  const download = page.waitForEvent('download')
+  await queue.getByRole('button', { name: 'Masked CSV' }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('refund-examples-masked.csv')
+  const csv = await readFile(await file.path(), 'utf8')
+  expect(csv.trim().split('\r\n')).toHaveLength(2)
+  expect(csv).toContain(',Partial,XLM,100,40,25,15,1')
+  expect(csv).not.toMatch(/USDC|[a-f0-9]{64}|G[A-Z2-7]{55}/)
+  await queue.getByRole('button', { name: 'Show all' }).click()
+  await desk.locator('.dw-row').filter({ hasText: '3 USDC' }).click()
+  await expect(desk.getByRole('heading', { name: '0 USDC remaining' })).toBeVisible()
+  await desk.locator('.dw-row').filter({ hasText: 'Varial' }).click()
+  await expect(desk.getByRole('heading', { name: '0 XLM remaining' })).toBeVisible()
+  await expect(desk.locator('.dw-order')).toContainText('Installments · 2')
+})
+
+test('merchant inspects archived XLM orders, invalid IDs and a 360px screen without wallet prompts', async ({
   page,
 }) => {
   const issues: string[] = []

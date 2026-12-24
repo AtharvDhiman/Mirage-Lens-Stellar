@@ -48,7 +48,7 @@ export function Assist({ row, crop }: { row: Row; crop: () => HTMLCanvasElement 
         if (active.current === w) stop('AI unavailable here. Check this line manually.')
       }
       const bytes = await pixels(canvas)
-      if (active.current === w) w.postMessage(bytes.buffer, [bytes.buffer])
+      if (active.current === w) w.postMessage({ image: bytes.buffer, line: row.raw }, [bytes.buffer])
     } catch {
       stop('Could not review this image. Use the original crop.')
     }
@@ -57,8 +57,8 @@ export function Assist({ row, crop }: { row: Row; crop: () => HTMLCanvasElement 
     <details className="scan-ai">
       <summary>Ask QVAC VisionPsy2 about this status</summary>
       <p>
-        Optional second opinion for uncertain rows. This asks about the printed status only. The crop
-        stays on this device.
+        VisionPsy2 uses the crop and original OCR text to read a status phrase on your device. This
+        second reading can be wrong and never changes any payment amount.
       </p>
       <p>
         Allow a 358 MB download from Hugging Face plus up to 17 MB from this site. Use Wi-Fi, a recent

@@ -54,3 +54,9 @@ Replay uses four dated XLM snapshots and three Circle USDC snapshots across thre
 The [support pack](../src/pack.ts) includes shortened references and amounts. Disable browser print headers and footers to keep the page URL out of a PDF. Even masked amounts and times may identify a case. Full proof exports and receipt links allow public correlation. The app never sends a support message.
 
 For XLM, the verifier also decodes the account balances immediately before and after the operation. Sender and recipient deltas must match the token transfer exactly. Network fees occur outside these deltas. For Circle USDC, the issuer, asset contract, operation transfer and both trustline balance changes must agree. The separate [Varial archive](../evidence/varial/) contains a fourth order and has its own signature and balance checker.
+
+## Additional cross-checks
+
+- The [execution check](VERIFICATION.md) binds each successful host invocation to its ordered events and return value. The ledger reader checks installment IDs, ledgers and running totals before exposing an order to the wallet.
+- [Local status review](STATUS-EVALUATION.md) uses an optional worker. The small classifier and VisionPsy2 have separate activation controls. No classification changes a payment. The scanner never looks up an OCR-derived hash on the network.
+- The [merchant queue](WALLET.md) separates archived examples from session reads. It aggregates remaining approvals by asset for the selected rows. A masked CSV omits buyer addresses and installment IDs. Observation times and amounts remain linkable.

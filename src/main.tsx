@@ -34,7 +34,7 @@ import {
 } from 'lucide-react'
 import '@fontsource-variable/manrope/wght.css'
 import '@fontsource-variable/inter/wght.css'
-import { CONTRACT, DEMO, XLM, ISSUER, formatAmount as fmt, validParty, isId } from './chain'
+import { CONTRACT, XLM, ISSUER, formatAmount as fmt, validParty, isId } from './chain'
 import {
   byHash,
   contractLink,
@@ -55,6 +55,20 @@ import './style.css'
 
 const Scan = lazy(() => import('./scan/Scan')),
   Desk = lazy(() => import('./wallet/Desk'))
+function scanInfo(report: Report) {
+  const { order, returned } = report
+  return {
+    asset: order.asset === XLM ? 'XLM' : 'USDC',
+    returned: returned === null ? null : fmt(returned),
+    orderId: order.id,
+    buyer: order.buyer,
+    payouts: report.rows.flatMap(({ status, proof }) =>
+      status === 'Included' && proof
+        ? [{ hash: proof.hash, part: proof.part, ledger: proof.ledger, amount: fmt(proof.amount) }]
+        : [],
+    ),
+  }
+}
 function prepareReplay(text: string) {
   const source = validateBundle(text)
   const cases = source.cases.map((_, i) => replay(source, i))
@@ -171,7 +185,7 @@ function App() {
             <Desk
               mode={active}
               orderId={arg}
-              examples={[reports[0].order, reports[3].order]}
+              examples={[reports[0].order, reports[3].order, usdcReplay.cases[2].order]}
               onOpen={(id) => to('verify/' + id)}
             />
           ) : active === 'verify' ? (
@@ -179,7 +193,7 @@ function App() {
           ) : active === 'scan' ? (
             <>
               <h1>Scan a receipt</h1>
-              <Scan asset="XLM" returned="25" orderId={DEMO} buyer={reports[0].order.buyer} />
+              <Scan {...scanInfo(reports[0])} />
             </>
           ) : (
             <Demo arg={arg} />
@@ -519,12 +533,7 @@ function Case({
             </button>
           </div>
           <Suspense fallback={<p>Loading local tools…</p>}>
-            <Scan
-              asset={r.order.asset === XLM ? 'XLM' : 'USDC'}
-              returned={r.returned === null ? null : fmt(r.returned)}
-              orderId={r.order.id}
-              buyer={r.order.buyer}
-            />
+            <Scan {...scanInfo(r)} />
           </Suspense>
         </section>
       )}
@@ -792,6 +801,13 @@ function Investigation({
                 <>
                   The merchant approved {fmt(o.approved)} {unit}. The buyer received {fmt(r.returned)}{' '}
                   {unit} through this order.{step === 0 && ' The receipt claims the full refund.'}
+                  {resolved && o.approved < o.amount && (
+                    <>
+                      {' '}
+                      The approval is settled. Net purchase cost before fees ·{' '}
+                      {fmt(o.amount - o.approved)} {unit}.
+                    </>
+                  )}
                 </>
               )}
             </p>

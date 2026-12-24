@@ -488,3 +488,83 @@
     transition: none;
   }
 }
+.desk .dw-scope {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--dw-field);
+}
+.desk .dw-scope button {
+  border-color: transparent;
+  color: var(--soft);
+  background: transparent;
+}
+.desk .dw-scope button[aria-pressed='true'] {
+  color: var(--green);
+  background: var(--dw-chosen);
+}
+.desk .dw-queue,
+.desk .dw-orders {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.desk .dw-orders {
+  max-height: 365px;
+  overflow: auto;
+  margin: -5px;
+  padding: 5px;
+}
+.desk .dw-queue table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.desk .dw-queue :is(th, td) {
+  text-align: inherit;
+  padding: 6px 0 6px 4px;
+  border-bottom: 1px solid var(--hair);
+  overflow-wrap: anywhere;
+}
+.desk .dw-queue th {
+  font-weight: 550;
+}
+.desk .dw-queue thead {
+  color: var(--soft);
+}
+.desk .dw-queue th:first-child {
+  padding-left: 0;
+  text-align: left;
+  width: 17%;
+}
+.desk .dw-queue th:nth-child(2) {
+  width: 32%;
+}
+.desk .dw-queue .dw-due {
+  color: var(--gold);
+  font-weight: 600;
+}
+.desk .dw-queue .dw-actions {
+  gap: 6px;
+}
+.desk .dw-queue button {
+  padding-inline: 9px;
+  font-size: 12px;
+  flex: 1 1 auto;
+}
+.desk .dw-scope-note {
+  color: var(--soft);
+}
+.desk .dw-order {
+  scroll-margin-top: 88px;
+}
+.desk .dw-order:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}

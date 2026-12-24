@@ -350,3 +350,29 @@
     display: none !important;
   }
 }
+.scan .payout-match,
+.scan .scan-wording {
+  padding: 16px;
+  margin: 16px 0;
+  border-radius: 12px;
+  border: 1px solid var(--hair);
+  background: var(--scan-inset);
+}
+.scan .payout-match strong {
+  color: var(--green);
+  font-weight: 560;
+}
+.scan .payout-match p,
+.scan .scan-wording p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.scan .scan-wording small {
+  margin-top: 9px;
+}
+.scan .scan-wording p:empty {
+  display: none;
+}
+.scan .scan-drop small + small {
+  margin-top: 4px;
+}

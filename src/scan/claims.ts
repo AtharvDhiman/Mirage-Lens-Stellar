@@ -24,20 +24,101 @@ export type Claim = {
   hash: string
 }
 export type Row = { raw: string; bbox: Bbox | null; confidence: number; claim: Claim }
-export type Ledger = { returned: string | null; asset: string; orderId: string; buyer: string }
+export type Payout = { hash: string; part: string; amount: string; ledger: number }
+export type Ledger = {
+  returned: string | null
+  asset: string
+  orderId: string
+  buyer: string
+  payouts?: Payout[]
+}
 
-function classify(line: string): Status {
-  if (/\b(upi|inr|usd|bank|card|ach|wire)\b|[₹$]/i.test(line)) return 'Other rail'
-  if (/\b(fee|fees|costs?)\b/i.test(line)) return 'Fee'
-  if (/\bbalance\b/i.test(line)) return 'Balance'
-  if (/\b(purchase|bought|sale|debit)\b/i.test(line)) return 'Purchase'
-  if (/\b(reversal|reversed|returned to sender|canceled|cancelled|voided)\b/i.test(line))
+function classify(raw: string): Status {
+  // Normalize wording only. Never substitute characters in amounts or references.
+  const line = raw
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[-–—_]+/g, ' ')
+    .replace(/\b[a-z]{2,}[01][a-z]+\b/g, (word) => {
+      const fixed = word.replaceAll('0', 'o').replaceAll('1', 'i')
+      // Repair only non-payment terms. A dubious "pa1d" still requires review.
+      return /^(?:approved|declined|pending|denied|error|processing|voided|rejected|initiated|failed)$/.test(
+        fixed,
+      )
+        ? fixed
+        : word
+    })
+    .replace(/\bno action (?:needed|required)\b/g, '')
+    .replace(/\s+/g, ' ')
+  if (/\b(upi|inr|usd|bank|card|ach|wire|eur|usdt|btc|eth)\b|[₹$€£]/.test(line)) return 'Other rail'
+  if (/\b(fee|fees|costs?)\b/.test(line)) return 'Fee'
+  if (/\b(purchase|bought|sale)\b/.test(line)) return 'Purchase'
+  if (
+    /\?|\b(if|whether|or|unless|may|might|would|possibly|estimated|unknown|expected|supposed|should|status unavailable)\b/.test(
+      line,
+    )
+  )
+    return 'Unclear'
+  if (
+    /\b(?:not|never|no|isnt|wasnt|didnt)\s+(?:yet\s+)?(?:reversed|cancelled|canceled|approved|failed|denied|pending|authorized|rejected|declined)\b/.test(
+      line,
+    )
+  )
+    return 'Unclear'
+  if (
+    /\b(?:returned|sent|paid|credited|transferred|back)(?:\s+back)?\s+to\s+(?:(?:the|original|your)\s+)*(?:sender|seller|store|merchant|originator)\b/.test(
+      line,
+    )
+  )
     return 'Reversed'
-  if (/\b(failed|declined|rejected|unsuccessful)\b/i.test(line)) return 'Failed'
-  if (/\b(pending|processing|initiated|started|requested|scheduled)\b/i.test(line)) return 'Initiated'
-  if (/\b(no|never|not|unpaid|unconfirmed|due|will|unless)\b/i.test(line)) return 'Unclear'
-  if (/\b(approved|approval|authorized)\b/i.test(line)) return 'Approved'
-  if (/\b(paid|sent|completed|credited|received|refunded|posted)\b/i.test(line)) return 'Paid'
+  if (
+    /\b(reversal|reversed|canceled|cancelled|voided|reverted|rolled back|recalled|revoked|undone|retracted|chargeback|taken back|clawed back|withdrew|withdrawn)\b/.test(
+      line,
+    )
+  )
+    return 'Reversed'
+  if (/\b(?:transfer|payment|credit|payout)\b.*\breturned\b/.test(line)) return 'Reversed'
+  const approved =
+    /\b(approved|approval|authori[sz]ed|authori[sz]ation|signed off|agreed to refund|(?:return|refund|claim) (?:request )?accepted)\b/.test(
+      line,
+    )
+  const failed =
+    /\b(failed|declined|denied|rejected|refused|unsuccessful|failure|blocked|insufficient (?:balance|funds)|(?:transaction|payment|transfer|credit|payout) error)\b/.test(
+      line,
+    ) ||
+    /\b(?:couldnt|could not|unable to|didnt|did not|cannot|cant) (?:deliver|process|send|complete|go through|be sent|be processed|succeed)\b/.test(
+      line,
+    )
+  if (failed && (approved || /\b(?:paid|successful|completed)\b/.test(line))) return 'Unclear'
+  if (failed) return 'Failed'
+  if (/\bdebit\b/.test(line)) return 'Purchase'
+  if (/\bbalance\b/.test(line) && !/\bcredited to (?:your |the )?balance\b/.test(line)) return 'Balance'
+  if (approved) return 'Approved'
+  if (
+    /\b(not|wasnt|never|isnt)\s+(?:yet\s+)?(?:started|initiated|submitted|processing|requested|queued|scheduled|sent)\b/.test(
+      line,
+    )
+  )
+    return 'Unclear'
+  if (
+    /\b(pending|processing|initiated|started|requested|scheduled|submitted|queued|under review|awaiting|in progress|in transit|in process|on hold|being processed|on the way|request received|in flight|waiting for|under ?way|sending|transferring)\b/.test(
+      line,
+    )
+  )
+    return 'Initiated'
+  if (
+    /\b(no|never|not|isnt|wasnt|werent|wont|cant|couldnt|could|didnt|hasnt|havent|unpaid|unconfirmed|due|will|yet to|to be|without|missing|request|claim|quote|target|proposed|wanted|promised|please|planned|potential|unsettled|has yet)\b/.test(
+      line,
+    )
+  )
+    return 'Unclear'
+  if (
+    /\b(paid|sent|completed|credited|received|refunded|posted|settled|deposited|delivered|reimbursed|(?:transfer|payment|payout|refund|credit) (?:successful|succeeded|complete)|(?:refund|funds|payment|deposit|payout) (?:has |have )?(?:arrived|landed)|successfully transferred)\b/.test(
+      line,
+    )
+  )
+    return 'Paid'
   return 'Unclear'
 }
 
@@ -45,7 +126,7 @@ export function parse(raw: string): Claim {
   const line = raw.trim().slice(0, 500)
   const amounts = Array.from(
     line.matchAll(
-      /(?:^|\s|:)(?:(XLM|USDC)\s+(\d+(?:\.\d{1,7})?)|(\d+(?:\.\d{1,7})?)\s+(XLM|USDC))(?=\s|$)/gi,
+      /(?:^|\s|:)(?:(XLM|USDC)\s+(\d+(?:\.\d{1,7})?)|(\d+(?:\.\d{1,7})?)\s+(XLM|USDC))(?=\s|[;:)]|[.,](?:\s|$)|$)/gi,
     ),
   )
   const match =
@@ -56,18 +137,20 @@ export function parse(raw: string): Claim {
     asset: (match?.[1] ?? match?.[4] ?? '').toUpperCase(),
     date:
       line.match(/\b\d{4}[-/]\d\d[-/]\d\d\b|\b\d{1,2}[-/ ](?:[a-z]{3,9}|\d\d)[-/ ]\d{4}\b/i)?.[0] ?? '',
-    order: line.match(/\border(?:\s+(?:id|ref))?\s*[:#]?\s+(\S+)/i)?.[1] ?? '',
+    order: line.match(/\border(?:\s+(?:id|ref))?(?:\s*[:#]\s*|\s+)(\S+)/i)?.[1] ?? '',
     refund:
       line.match(
-        /\b(?:refund (?:ref(?:erence)?|id)|ref(?:erence)?|installment id)\s*[:#]?\s+(\S+)/i,
+        /\b(?:refund (?:ref(?:erence)?|id)|installment id|(?<!order )ref(?:erence)?)(?:\s*[:#]\s*|\s+)(\S+)/i,
       )?.[1] ?? '',
     address:
       line.match(/\bG[A-Z2-7]{55}\b/)?.[0] ??
       line.match(/\b(?:to|wallet|buyer|destination|recipient|address)\s*[:#]?\s+(G\S+|\S{12,})/i)?.[1] ??
       '',
     hash:
-      line.match(/\b(?:hash|transaction(?: id)?|tx)\s*[:#]?\s+(\S+)/i)?.[1] ??
-      (!/\border\b/i.test(line) ? line.match(/\b[a-f0-9]{64}\b/i)?.[0] : '') ??
+      line.match(/\b(?:hash|(?:transaction|tx)(?: (?:id|hash))?)(?:\s*[:#]\s*|\s+)(\S+)/i)?.[1] ??
+      (!/\b(?:order|installment|refund (?:ref|id)|ref(?:erence)?)\b/i.test(line)
+        ? line.match(/\b[a-f0-9]{64}\b/i)?.[0]
+        : '') ??
       '',
   }
 }
@@ -95,7 +178,7 @@ export function references(lines: Row[]) {
   return { result, conflicts }
 }
 
-function units(value: string) {
+export function units(value: string) {
   if (!/^(?:0|[1-9]\d{0,11})(?:\.\d{1,7})?$/.test(value)) return null
   const [int, frac = ''] = value.split('.')
   const amount = BigInt(int + frac.padEnd(7, '0'))

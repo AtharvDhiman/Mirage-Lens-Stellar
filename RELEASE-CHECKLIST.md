@@ -7,7 +7,8 @@
 - [x] [Interactive walkthrough](submission/JUDGE-GUIDE.md), [submission copy](submission/DORAHACKS.md), [desktop and mobile captures](submission/screenshots) and [recovery guide](docs/RELEASE.md).
 - [x] [Circle Testnet USDC settlement](evidence/testnet/README.md#circle-testnet-usdc) from a funded buyer through two equal installments. Replayed all three stages and checked the ledger.
 - [x] [Varial desktop extension](evidence/varial/README.md) with disposable buyer and merchant profiles, four signatures, balance checks and independent live verification.
-- [x] [Paired local model trial](docs/OCR.md) on four synthetic receipts. No accuracy improvement observed. Positive model labels are withheld for manual review.
+- [x] [Paired VisionPsy2 trial](docs/OCR.md) and [independent text and image measurements](docs/STATUS-EVALUATION.md). Manual review remains mandatory for positive model suggestions.
+- [x] Checked the four-order merchant queue, unpaid filter and masked export. [Study plan](submission/USABILITY.md) prepared. No user study or external audit has taken place.
 - [ ] Physical phone testing remains unverified. Browser tests used emulated viewports.
 - [ ] Owner reviews the [event rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules), countdown and all eligibility requirements, then handles registration, acceptance of terms and submission. The event site returned a human check. The supplied brief lists 29 December 2026 at 20:00 UTC. The organizer's countdown controls.
 

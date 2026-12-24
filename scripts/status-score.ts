@@ -1,0 +1,57 @@
+import { parse } from '../src/scan/claims'
+import { classifyText, normalizeStatus, reviewText } from '../src/scan/status-model'
+import training from '../src/scan/status-examples.json'
+import { readFileSync } from 'node:fs'
+const development = process.argv.includes('--development')
+const file = development ? 'holdout' : process.argv.includes('--validation') ? 'blind' : 'final'
+export const holdout: [string, string][] = JSON.parse(
+  readFileSync('fixtures/status/' + file + '.json', 'utf8'),
+)
+console.log(file === 'final' ? 'Independent final test' : 'Reviewed development set · ' + file)
+
+export function score(lines: string[]) {
+  const examples = new Set(Object.values(training).flat().map(normalizeStatus))
+  const overlaps = holdout.map(([input]) => examples.has(normalizeStatus(input)))
+  if (lines.length !== holdout.length) throw Error('Incomplete holdout')
+  const labels = Object.keys(training)
+  if (
+    labels.some(
+      (label) =>
+        holdout.filter(([, expected]) => expected === label).length !== holdout.length / labels.length,
+    )
+  )
+    throw Error('Wrong label counts')
+  const summary = (method: (line: string) => string, subset = false) => {
+    let correct = 0,
+      wrong = 0,
+      extraReview = 0,
+      neededReview = 0,
+      falsePaid = 0,
+      n = 0
+    for (const [i, line] of lines.entries()) {
+      if (subset && overlaps[i]) continue
+      const expected = holdout[i][1]
+      const answer = method(line)
+      n++
+      if (answer === 'Unclear') {
+        if (expected === 'Unclear') neededReview++
+        else extraReview++
+      } else if (answer === expected) correct++
+      else {
+        wrong++
+        if (answer === 'Paid') falsePaid++
+      }
+    }
+    return { n, correct, neededReview, extraReview, wrong, falsePaid, exact: correct + neededReview }
+  }
+  const raw = (line: string) => classifyText(line).prediction
+  const rules = (line: string) => parse(line).status
+  const hybrid = (line: string) => (rules(line) === 'Unclear' ? reviewText(line) : rules(line))
+  console.table({
+    rules: summary(rules),
+    'text ML (raw)': summary(raw),
+    'opt-in after uncertain rules': summary(hybrid),
+    'raw ML, unseen wording': summary(raw, true),
+    'assisted, unseen wording': summary(hybrid, true),
+  })
+}

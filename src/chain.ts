@@ -197,6 +197,7 @@ function decodeRecords(id: string, state: Entries, allowPrefix: boolean): Order 
     !Number.isInteger(o.count) ||
     o.count < 0 ||
     o.count > 32 ||
+    (o.count === 32 && o.paid !== o.approved) ||
     state.entries.length > o.count + 1 ||
     (!allowPrefix && state.entries.length !== o.count + 1) ||
     !Number.isInteger(o.ledger) ||
@@ -221,10 +222,32 @@ function decodeRecords(id: string, state: Entries, allowPrefix: boolean): Order 
     o.paid > o.approved
   )
     throw Error('Inconsistent order')
+  // The wallet also consumes these records without first reconciling transactions.
+  const seen = new Set<string>()
+  let ledger = o.approval_ledger
+  let total = 0n
   const parts = state.entries.slice(1).map((e, i) => {
     const p = decodeEntry(e, storage(id, i))
-    return { ...p, id: hex(p.id) }
+    const part = hex(p.id)
+    if (
+      !isId(part) ||
+      /^0+$/.test(part) ||
+      seen.has(part) ||
+      !Number.isInteger(p.ledger) ||
+      p.ledger < ledger ||
+      p.ledger > state.latestLedger ||
+      typeof p.amount !== 'bigint' ||
+      p.amount <= 0n ||
+      total + p.amount !== p.paid
+    )
+      throw Error('Inconsistent installment record')
+    seen.add(part)
+    ledger = p.ledger
+    total += p.amount
+    return { ...p, id: part }
   })
+  if (parts.length === o.count ? total !== o.paid : total >= o.paid)
+    throw Error('Installments conflict with the contract total')
   return { ...o, id, parts }
 }
 export async function readState(id: string, signal?: AbortSignal, call: Transport = rpcCall) {

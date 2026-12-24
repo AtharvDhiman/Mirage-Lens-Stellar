@@ -95,11 +95,34 @@ export function assertSuccess(c: Capture) {
       meta.v4.operations.length === 1,
     'Unsupported or inconsistent transaction',
   )
+  const outcome = result.result.results[0]
+  const metaOp = meta.v4.operations[0]
+  requireThat(
+    outcome.type === 'opInner' && outcome.value.type === tx.operations[0].type,
+    'Operation result does not match the envelope',
+  )
+  if (outcome.value.type === 'invokeHostFunction') {
+    // Stellar commits the return value and ordered contract events together.
+    // Check that the result and metadata describe the same execution.
+    const returnValue = meta.v4.sorobanMeta?.returnValue
+    requireThat(
+      outcome.value.value.type === 'invokeHostFunctionSuccess' && returnValue,
+      'Missing successful contract result',
+    )
+    const execution = new xdr.InvokeHostFunctionSuccessPreImage({
+      returnValue,
+      events: metaOp.events,
+    })
+    requireThat(
+      hex(hash(execution.toXDR())) === outcome.value.value.value.toString(),
+      'Contract events or return value differ from the execution result',
+    )
+  }
   return {
     tx,
     fee: result.feeCharged,
-    events: meta.v4.operations[0].events,
-    changes: meta.v4.operations[0].changes,
+    events: metaOp.events,
+    changes: metaOp.changes,
   }
 }
 const circleLine = new Asset('USDC', ISSUER).toTrustLineXdrObject().toXDR('base64')

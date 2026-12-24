@@ -23,7 +23,7 @@ In the [partial Testnet example](https://atharvdhiman.github.io/Mirage-Lens-Stel
 ## How it works
 
 - **Customer** — A wallet-signed purchase produces an opaque order ID. The customer can check it against the original receipt, confirm the intended recipient and review a screenshot locally.
-- **Merchant** — The merchant records one approval up to the purchase price and pays in installments. Each payout uses the original buyer and asset. Reusing an installment ID or exceeding the approval fails.
+- **Merchant** — The [refund queue](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/merchant) highlights unpaid cases, groups balances by asset and exports a masked list for follow-up. The merchant records one approval up to the purchase price and pays in installments. Each payout uses the original buyer and asset. Reusing an installment ID or exceeding the approval fails.
 - **Support** — The timeline explains every inclusion and exclusion. A printable report, masked JSON and a copyable message omit receipt images, raw OCR text and full identifiers. Full public proof requires a separate export.
 
 ## What is new and why Stellar matters
@@ -43,9 +43,9 @@ The static client uses React, TypeScript, Vite, the Stellar JavaScript SDK, Vari
 - [Deployed Testnet contract](https://stellar.expert/explorer/testnet/contract/CAS35GAJGNVMCLHMC6VJJRQ6L2YSKT54WQGCJDLRCITVYBLVSQ3RX63B) · [Recorded transactions and replay data](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/tree/main/evidence/testnet) · [Test results](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/blob/main/docs/TEST-RESULTS.md)
 - In the [Circle Testnet USDC replay](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/usdc), a buyer paid 3 USDC. Both 1 USDC installments count toward the 2 USDC approval. The verifier checks both trustlines and the issuer for each transfer.
 - A [desktop Varial extension test](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/tree/main/evidence/varial) covered four signatures with disposable Testnet accounts. The buyer recovered the full 100 XLM purchase price in two payments of 25 and 75 XLM. Mobile tests used browser emulation.
-- OCR can misread characters. In a four-case comparison, the optional model mislabeled two unpaid refunds as paid. The app withholds those positive suggestions for manual review. Only verified transfers contribute to the total.
+- [Try the fictional receipt](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/scan) with one click. The app compares transaction references against individual payouts and warns when two amounts are identical. Optional language and vision tools can misread a receipt. The [72-line evaluation](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/blob/main/docs/STATUS-EVALUATION.md) records both correct readings and mistakes. Only verified transfers contribute to the total.
 - Only payments routed through this contract can be attributed to its orders. A public link cannot prove wallet ownership. When Testnet history expires, the dated replay remains available and current receipt verification may require review.
 
 ## Next steps
 
-Test receipt review on physical phones and observe a support agent resolving a split refund using only the masked report. Measure time to identify the missing installment and whether the merchant can reproduce the result independently.
+Use the [proposed usability study](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/blob/main/submission/USABILITY.md) to test receipt review on physical phones and observe a support agent resolving a split refund using only the masked report. Measure time to identify the missing installment and whether the merchant can reproduce the result independently.

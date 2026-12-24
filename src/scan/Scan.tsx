@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Assist } from './Assist'
+import { Wording } from './Wording'
+import { matchPayout } from './payout-match'
+import { DEMO } from '../chain'
 import {
   comparison,
   parse,
@@ -52,6 +55,7 @@ function Evidence({
   const original = { ...row.claim }
   for (const field of editable) original[field] ||= result[field]
   const saved = sheet.edits[index] ?? original
+  const match = matchPayout(saved, ledger, conflicts)
   const [draft, setDraft] = useState(saved)
   const update = (key: keyof Claim, value: string) => setDraft({ ...draft, [key]: value })
   useEffect(() => {
@@ -130,6 +134,7 @@ function Evidence({
           <p>Raw OCR, up to 80 lines</p>
           <pre>{sheet.lines.map((line) => line.raw).join('\n')}</pre>
         </details>
+        <Wording row={row} />
         <Assist row={row} crop={() => crop.current} />
       </div>
       <div className="scan-pad">
@@ -149,6 +154,12 @@ function Evidence({
         <p data-testid="scan-comparison" role="status">
           {comparison(saved, ledger)}
         </p>
+        {match && (
+          <div className="payout-match" data-testid="payout-match">
+            <strong>{match.title}</strong>
+            <p>{match.text}</p>
+          </div>
+        )}
         {duplicate && <p>Possible duplicate of an earlier image. Check the reference before sharing.</p>}
         {conflicts.length > 0 && (
           <p>Multiple values for {conflicts.join(', ')}. Match the selected row manually.</p>
@@ -239,9 +250,13 @@ export default function Scan(ledger: Ledger) {
   useEffect(() => cancel, [])
   const choose = (s: Sheet, n: number) => {
     setSelected(n)
-    const candidate = s.lines.findIndex(
-      ({ claim: c }) => c.amount && !['Fee', 'Purchase', 'Balance'].includes(c.status),
-    )
+    const payment = s.lines.findIndex(({ claim: c }) => c.amount && c.status === 'Paid')
+    const candidate =
+      payment >= 0
+        ? payment
+        : s.lines.findIndex(
+            ({ claim: c }) => c.amount && !['Fee', 'Purchase', 'Balance'].includes(c.status),
+          )
     const any = s.lines.findIndex((row) => row.claim.status !== 'Unclear')
     setIndex(candidate >= 0 ? candidate : Math.max(0, any))
   }
@@ -253,6 +268,31 @@ export default function Scan(ledger: Ledger) {
     setIndex(0)
     setIssue('')
     if (picker.current) picker.current.value = ''
+  }
+  async function sample() {
+    if (running.current) return
+    const request = new AbortController()
+    running.current = request
+    setBusy('Opening fictional receipt…')
+    setIssue('')
+    try {
+      const response = await fetch(import.meta.env.BASE_URL + 'receipt.png', {
+        signal: request.signal,
+        redirect: 'error',
+        credentials: 'omit',
+      })
+      if (!response.ok) throw Error()
+      const blob = await response.blob()
+      if (request.signal.aborted) return
+      running.current = null
+      setBusy('')
+      await open([new File([blob], 'example.png', { type: 'image/png' })])
+    } catch {
+      if (request.signal.aborted) return
+      running.current = null
+      setBusy('')
+      setIssue('Sample unavailable. Choose a local receipt instead.')
+    }
   }
   async function open(files: File[], retry?: number, rotation = 0) {
     if (running.current) return
@@ -378,10 +418,24 @@ export default function Scan(ledger: Ledger) {
               Choose images
             </button>
           )}
-          <a href={import.meta.env.BASE_URL + 'receipt.png'} download="synthetic-partial.png">
-            Download sample for the partial case
-          </a>
+          {ledger.orderId === DEMO && (
+            <>
+              {!busy && (
+                <button type="button" onClick={() => void sample()}>
+                  Try sample receipt
+                </button>
+              )}
+              <a href={import.meta.env.BASE_URL + 'receipt.png'} download="synthetic-partial.png">
+                Download sample for the partial case
+              </a>
+            </>
+          )}
         </div>
+        <small>
+          Comparing with {ledger.orderId.slice(0, 6)}…{ledger.orderId.slice(-5)} ·{' '}
+          {ledger.payouts?.length ?? 0} checked {ledger.payouts?.length === 1 ? 'payout' : 'payouts'} ·{' '}
+          {ledger.asset}
+        </small>
         <small>PNG or JPEG · 4 MiB and 8 MP each · 12 images · 32 MiB total</small>
         <div role="status" data-testid="scan-status">
           {busy || (sheets.length ? sheets.length + ' scanned · Review the highlighted line.' : '')}
@@ -389,8 +443,9 @@ export default function Scan(ledger: Ledger) {
         <details>
           <summary>How private review works</summary>
           <p>
-            English OCR uses a local worker. Low confidence or an unclear refund status can reveal an
-            optional QVAC model review. It never runs or downloads automatically.
+            English OCR runs in a local worker. For uncertain lines you can ask the small text model to
+            check the wording or request a separate VisionPsy2 crop review. Both are optional and run
+            only on request.
           </p>
           <p>
             Look at the printed line before making changes. If the image is blurry or clipped, use a

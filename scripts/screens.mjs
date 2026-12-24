@@ -11,7 +11,9 @@ try {
     ['complete', 'demo/complete', 1440, 1090],
     ['usdc', 'demo/usdc', 1440, 1150],
     ['usdc-mobile', 'demo/usdc-interim', 390, 844],
-    ['merchant', 'merchant', 1440, 1100],
+    ['merchant', 'merchant', 1440, 1200],
+    ['merchant-mobile', 'merchant', 390, 844],
+    ['scanner', 'scan', 1440, 1380],
     ['mobile-proof', 'demo/partial', 390, 844, true],
   ]) {
     const p = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
@@ -26,6 +28,14 @@ try {
     if (name === 'excluded')
       await p.locator('#evidence').evaluate((el) => el.scrollIntoView({ block: 'start' }))
     await p.evaluate(() => document.fonts.ready)
+    if (name === 'scanner') {
+      await p.getByRole('button', { name: 'Try sample receipt' }).click()
+      await p.getByTestId('scan-status').filter({ hasText: '1 scanned' }).waitFor({ timeout: 60000 })
+      await p.getByTestId('scan-comparison').filter({ hasText: '15 XLM above' }).waitFor()
+      await p.mouse.move(1, 1)
+    }
+    if (name === 'merchant-mobile')
+      await p.locator('.dw-queue').evaluate((el) => el.scrollIntoView({ block: 'start' }))
     if (name === 'usdc-mobile')
       await p.locator('#review').evaluate((el) => el.scrollIntoView({ block: 'start' }))
     await p.waitForTimeout(350)

@@ -1,6 +1,6 @@
 # Local receipt checks
 
-In the partial case select **Save image** on the fictional receipt, then **Scan receipt** and **Choose images**. A receipt that says 40 XLM does not change the checked 25 XLM. Inspect the original line, the returned total and the order and recipient fields. Use **Correct this line** and **Undo edits** for transcription errors.
+In the partial case choose **Scan receipt** and **Try sample receipt**. For your own receipt select **Choose images**. A receipt that says 40 XLM does not change the checked 25 XLM. Inspect the original line, the returned total and the order and recipient fields. Use **Correct this line** and **Undo edits** for transcription errors.
 
 The comparison covers one printed line at a time. It is never added to the verifier's sum. A smaller line might be a single installment. A number that happens to match the sum is insufficient to establish who received it. OCR can misread long references. Compare every character against an independent purchase record. A clipped order reference or different destination needs review.
 
@@ -14,13 +14,17 @@ The comparison covers one printed line at a time. It is never added to the verif
 
 ## Optional status review
 
+**Check unclear wording** runs a small [text classifier](STATUS-EVALUATION.md) on the selected OCR line in its own worker. It requires no external weights. The app suppresses positive payment suggestions. The worker stops on completion, cancellation, timeout or line change.
+
+**Payout reference checks** compare each claimed payment with the order's verified installments. If multiple payouts have the same value, compare full transaction hashes or installment IDs. A different buyer, order, reference, currency or amount requires review. Images and edits stay out of the dispute pack.
+
 Unclear refund lines and low-confidence candidates with a crop can expose **Ask QVAC VisionPsy2 about this status**. The user explicitly consents per request. A fresh dedicated worker fetches the [official 490M GGUF pair](https://huggingface.co/qvac/VisionPsy2-490M-GGUF/tree/6cf5815fe06c87445e4870523d0d27b4225416c9) from Hugging Face and its CDN. Asset requests disclose ordinary network metadata to the host. They carry no image or recognized text. Downloads can repeat. The two files total 357,885,536 bytes. Each must match the byte length and SHA-256 pinned in [vision.worker.ts](../src/scan/vision.worker.ts).
 
-The [local runtime](https://github.com/ngxson/wllama/tree/334dd6b449006215d73f6597d35143a486aac088) uses wllama 4.1.0, one CPU thread, WebAssembly SIMD and no GPU. Its default or compatibility Wasm adds around 10 or 17 MB. Allow roughly 2 GB of free memory and several minutes. The worker receives a crop and a fixed status question. Only a single allowed status can return. Disagreements stay visible alongside OCR. The user can stop the worker. It also stops on line change, route exit or after six minutes. A runtime, download or integrity failure leaves manual review available.
+The [local runtime](https://github.com/ngxson/wllama/tree/334dd6b449006215d73f6597d35143a486aac088) uses wllama 4.1.0, one CPU thread, WebAssembly SIMD and no GPU. Its default or compatibility Wasm adds around 10 or 17 MB. Allow roughly 2 GB of free memory and several minutes. The worker receives the original crop and up to 200 characters of local OCR text. It cleans and quotes that hint as untrusted input. It receives no parser status, manual correction or ledger result. Disagreements stay visible alongside OCR. The user can stop the worker. It also stops on line change, route exit or after six minutes. A runtime, download or integrity failure leaves manual review available.
 
 The weights are never bundled. For licensing see [reader notices](../src/scan/NOTICES.txt). Build preparation copies the notices, Apache text and worker dependencies' license files under `ocr/`.
 
-Generation uses a fixed seed, greedy decoding and a [six-word grammar](../src/scan/vision-status.ts). The separate validator requires a single complete assistant reply with a permitted status. Truncation, tool calls, extra commentary or a label outside the grammar trigger manual review. A valid label can still be factually wrong. Approval, payment and account checks remain the sole responsibility of the transaction verifier.
+The hybrid reader uses a fixed seed and greedy decoding. VisionPsy2 extracts a short phrase from a [bounded English vocabulary](../src/scan/vision-status.ts). A deterministic lookup converts the generated phrase to a status. Only a single complete assistant reply is accepted. Truncation, tool calls, extra commentary or unknown terms trigger manual review. Model output can be wrong, especially with missing words, negation, unsupported vocabulary or an incorrect OCR hint. Every positive payment suggestion is withheld. Only the transaction verifier checks actual payments.
 
 ## Reproduce
 
@@ -54,16 +58,17 @@ To repeat the optional experiment after `npm ci` and installing Chromium, run th
 
 ```sh
 npm run assets
+npx vitest run tests/vision.test.ts
 node scripts/ai-bench.mjs --allow-download
 ```
 
-The [paired benchmark](../scripts/ai-bench.mjs) renders four synthetic 15 XLM lines. Each one uses a phrase the deterministic parser leaves unclear. The script captures the original OCR status and comparison, checks the disabled review button, selects consent and requests local inference on the same line. It verifies the original OCR and the money comparison are unchanged. A test-only Vite plugin points the model asset directory to an in-memory cache on the temporary loopback server. The real worker verifies both files on every use. No model output is mocked.
+The [paired benchmark](../scripts/ai-bench.mjs) renders the four original 15 XLM lines and six additional lines. Use `--baseline-only` or `--held-out-only` to split the run. The script captures the OCR status and comparison, checks the disabled review button, selects consent and requests local inference on the same line. It verifies the original OCR and the money comparison are unchanged. For this experiment only, a Vite plugin exposes the button even for high-confidence lines, routes model assets through a loopback cache and lets the evaluator see generated phrases before status normalization. The real worker verifies both files on every use. No model output is mocked. The deployed app retains its uncertainty gate.
 
 The local run used the same official files downloaded once to the ignored `.local/` directory with filenames prefixed by `ai-`, via `--local-weights`. These files are excluded from the release. Reported inference times include local file transfer, SHA-256 checks, CPU model initialization and generation. They exclude the initial network download.
 
 In an exploratory Chromium trial, VisionPsy2 misread both **denied** and **in progress** as **Paid**. The trial completed all four inferences, but a final cache assertion failed because page-level request routing missed worker downloads. That trial led to the isolated model cache and the [payment guard](../src/scan/vision-status.ts). Every model suggestion of **Paid** is now withheld for manual inspection, including true positives. The model has no access to the payment or ledger code.
 
-### Results with the guard enabled
+### Original reader with the guard enabled
 
 On 24 December 2026 a fresh Chromium 161.0.8219.4 profile ran the integrated scanner on Windows. All four requests exercised the consent control. The benchmark identifies a withheld Paid output by the distinct manual-review warning that only that guard can emit.
 
@@ -79,3 +84,33 @@ The OCR parser correctly held the one genuinely uncertain line and requested thr
 The 25 original unit checks plus three new response-validation tests passed. Those tests cover exact permitted statuses, malformed or truncated responses and the guarded positive status.
 
 The integrated app was subsequently exercised end to end. See [the release measurements](TEST-RESULTS.md) for Pages timings and the consent-flow result.
+
+### Revised status reader
+
+The original reader reproduced the same two correct and two incorrect labels on a fresh run. Development trials using category definitions, few-shot classification and single-word generation each matched only one of the four original labels. The final reader instead extracts a short printed phrase, including an optional field label, with the crop and literal OCR context. The scoring unit is the **normalized status**, not a verbatim transcription.
+
+| Same synthetic image | Expected | Old model | Revised OCR | Revised hybrid | Visible suggestion | OCR time | Hybrid time |
+| --- | --- | --- | --- | --- | --- | ---: | ---: |
+| Refund request | Unclear | Unclear | Unclear | Unclear | Unclear | 2.060 s | 17.046 s |
+| Refund denied | Failed | Paid | Failed | Failed | Failed | 0.907 s | 21.756 s |
+| Refund in progress | Initiated | Paid | Initiated | Initiated | Initiated | 0.844 s | 11.399 s |
+| Refund settled | Paid | Paid | Paid | Paid | Manual review | 0.823 s | 10.855 s |
+
+On these four development examples, exact status agreement rose from **2/4 to 4/4**. Both current readers correctly withheld one uncertain case. The hybrid guard additionally withheld the one genuine positive. The revised deterministic parser also matched all four, so this is not evidence of an advantage over OCR alone.
+
+### Additional synthetic cases
+
+Six paraphrases were fixed separately before tuning. They were excluded from the development runs. The expected statuses stay in the benchmark script. The image and literal OCR reading are the only case-specific inputs to the model. These examples share the same typography and phrase vocabulary, so they test wording changes rather than unfamiliar receipt layouts.
+
+| Input | Expected | Revised OCR | Generated words | Normalized status | Shown | OCR time | Hybrid time |
+| --- | --- | --- | --- | --- | --- | ---: | ---: |
+| Return rejected 8 XLM | Failed | Failed | return rejected | Failed | Failed | 1.509 s | 17.899 s |
+| Credit processing 2 USDC | Initiated | Initiated | credit processing | Initiated | Initiated | 0.846 s | 13.504 s |
+| Refund authorized 65 XLM | Approved | Approved | refund authorized | Approved | Approved | 0.899 s | 15.481 s |
+| Payment reversed 30 XLM | Reversed | Reversed | payment reversed | Reversed | Reversed | 0.890 s | 10.533 s |
+| Amount credited 7.50 USDC | Paid | Paid | amount credited | Paid | Manual review | 0.825 s | 8.536 s |
+| Your refund: 19 XLM | Unclear | Unclear | refund unknown | Unclear | Unclear | 0.823 s | 11.683 s |
+
+The revised OCR parser and the hybrid reader both matched **6/6 additional status labels**. Five generated phrases transcribed the printed words exactly after case normalization. The last generated phrase added “unknown”, which correctly signaled uncertainty but was not a literal transcription.
+
+Across all ten revised cases there were eight correct definitive categories, two required uncertainty decisions, zero wrong categories and zero failed calls. The guard withheld both positive suggestions. The visible model results therefore comprised six correct definitive suggestions, two necessary uncertainties and two additional manual holds. The original OCR and transaction comparisons never changed. The [six model checks](../tests/vision.test.ts) also passed. This small synthetic sample cannot establish a general accuracy percentage for photographs, degraded text or unseen forms.
