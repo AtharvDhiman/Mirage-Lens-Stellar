@@ -1,7 +1,8 @@
 import { it, expect, describe } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { Asset, Keypair } from '@stellar/stellar-sdk'
+import { Asset, StrKey } from '@stellar/stellar-sdk'
 import {
+  checkInstance,
   parseAmount,
   formatAmount,
   validParty,
@@ -16,6 +17,8 @@ import {
   type Transport,
 } from '../src/chain'
 import {
+  checkTransfer,
+  assertSuccess,
   findEvents,
   live,
   receipt,
@@ -32,7 +35,7 @@ const b = validateBundle(raw)
 const p = replay(b, 0),
   c = replay(b, 3)
 const o = p.order,
-  other = Keypair.random().publicKey(),
+  other = StrKey.encodeEd25519PublicKey(new Uint8Array(32).fill(99)),
   otherId = 'f'.repeat(64)
 const [buy, approve, first, wrong] = b.transactions.map(inspect)
 const independent = [buy, approve, first]
@@ -243,4 +246,27 @@ describe('transport faults', () => {
     expect(result).toEqual([first.hash, otherId])
     expect(i).toBe(2)
   })
+})
+
+it('reported transfer must match both balance changes apart from fees', () => {
+  const { changes } = assertSuccess(b.transactions[2])
+  checkTransfer(changes, first.from, first.to, first.amount)
+  expect(() => checkTransfer(changes, first.from, first.to, first.amount + 1n)).toThrow()
+  expect(() => checkTransfer(changes, first.to, first.from, first.amount)).toThrow()
+  expect(() => checkTransfer([], first.from, first.to, first.amount)).toThrow()
+  expect(() => checkTransfer([...changes, ...changes], first.from, first.to, first.amount)).toThrow()
+})
+
+it('pins the deployed instance key and executable', () => {
+  const entry = JSON.parse(readFileSync('evidence/testnet/deployment.json', 'utf8')).inst.entries[0]
+  checkInstance(entry)
+  expect(() => checkInstance(entry, otherId)).toThrow()
+  expect(() => checkInstance({ ...entry, key: 'forged' })).toThrow()
+  expect(() => checkInstance(entry, undefined, XLM)).toThrow()
+})
+it('withholds incomplete event pages without a cursor', async () => {
+  const truncated = (async () => ({
+    events: Array(40).fill({ ledger: 1, txHash: first.hash }),
+  })) as Transport
+  await expect(findEvents(o.id, 1, undefined, truncated)).rejects.toThrow('page unavailable')
 })

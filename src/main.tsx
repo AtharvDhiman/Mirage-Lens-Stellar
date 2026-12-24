@@ -792,6 +792,11 @@ function Detail({
             <Ref name="From" id={p.from} />
             <Ref name="To" id={p.to} />
             {p.kind === 'refund' && <Ref name="Installment" id={p.part} />}
+            {p.asset === XLM && p.transfer !== undefined && (
+              <p>
+                Balance changes in this operation · sender −{amount} XLM, recipient +{amount} XLM.
+              </p>
+            )}
             <p>Network fee {fmt(p.fee)} XLM excluded. Indexes start at 0.</p>
           </details>
           <Link href={explorer(p.hash)}>View transaction on Stellar Expert</Link>

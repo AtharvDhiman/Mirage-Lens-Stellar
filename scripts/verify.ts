@@ -66,6 +66,11 @@ async function main() {
       continue
     }
     console.log(
+      'Buyer transfer delta excluding fees',
+      fmt(r.returned - r.order.amount),
+      r.order.asset === XLM ? 'XLM' : 'USDC',
+    )
+    console.log(
       'Verified returned / remaining',
       fmt(r.returned),
       fmt(r.remaining),

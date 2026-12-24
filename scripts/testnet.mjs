@@ -51,7 +51,16 @@ if (cmd === 'seed' && existsSync(manifest) && !fresh) {
   console.log('Existing evidence left intact. Use --fresh for separate examples.')
   process.exit(0)
 }
-if (cmd === 'seed') await checkDeployment()
+if (cmd === 'usdc' && existsSync(dir + 'usdc.json')) {
+  await checkDeployment()
+  console.log('Existing USDC evidence preserved')
+  process.exit(0)
+}
+if (cmd === 'deploy' && (existsSync(dir + 'deployment.json') || existsSync(manifest)))
+  throw Error(
+    'Archive all preceding evidence in a separate folder before initializing another deployment.',
+  )
+if (cmd !== 'deploy') await checkDeployment()
 const [deployer, buyer, merchant, other] = await accounts()
 const b = buyer.publicKey(),
   m = merchant.publicKey(),
@@ -146,6 +155,8 @@ if (cmd === 'deploy') {
   const revision = git('log', '-1', '--format=%H', '--', ...source)
   const wasm = readFileSync('target/wasm32v1-none/release/refund_lens.wasm')
   const digest = hash(wasm)
+  if (settings.wasm && hex(digest) !== settings.wasm)
+    throw Error('Rebuilt Wasm differs from the reviewed release')
   const up = await send('upload', deployer, Operation.uploadContractWasm({ wasm }))
   if (hex(ret(up)) !== hex(digest)) throw Error('Upload hash mismatch')
   const cr = await send(
@@ -159,7 +170,7 @@ if (cmd === 'deploy') {
   )
   const contract = ret(cr)
   const inst = await entries([new Contract(contract).getFootprint()])
-  checkInstance(inst.entries[0], hex(digest))
+  checkInstance(inst.entries[0], hex(digest), contract)
   const code = await entries([
     xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: new xdr.Hash(digest) })),
   ])
@@ -173,6 +184,8 @@ if (cmd === 'deploy') {
     contract,
     wasm: hex(digest),
     revision,
+    buildCommit: git('rev-parse', 'HEAD'),
+    cli: '30.1.0',
     upload: up.hash,
     create: cr.hash,
     ledger: cr.ledger,

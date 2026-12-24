@@ -102,21 +102,37 @@ export type Entries = { latestLedger: number; entries: Entry[] }
 export async function entries(keys: xdr.LedgerKey[], signal?: AbortSignal, call: Transport = rpcCall) {
   const encoded = keys.map((k) => k.toXDR('base64'))
   const r = await call<Entries>('getLedgerEntries', { keys: encoded }, signal)
-  if (!r.entries || r.entries.length !== keys.length)
+  if (
+    !Number.isSafeInteger(r.latestLedger) ||
+    r.latestLedger <= 0 ||
+    !r.entries ||
+    r.entries.length !== keys.length
+  )
     throw Error('Ledger records missing, archived or reset. Current total unavailable.')
   return {
     latestLedger: r.latestLedger,
     entries: encoded.map((k) => {
       const e = r.entries.find((e) => e.key === k)
-      if (!e || (e.liveUntilLedgerSeq && e.liveUntilLedgerSeq < r.latestLedger))
+      if (
+        !e ||
+        !Number.isInteger(e.lastModifiedLedgerSeq) ||
+        e.lastModifiedLedgerSeq > r.latestLedger ||
+        (e.liveUntilLedgerSeq && e.liveUntilLedgerSeq < r.latestLedger)
+      )
         throw Error('Record unavailable')
       return e
     }),
   }
 }
-export function checkInstance(e: Entry, wasm = config.wasm) {
+export function checkInstance(e: Entry, wasm = config.wasm, expected = CONTRACT) {
   const data = xdr.LedgerEntryData.fromXDR(e.xdr, 'base64')
-  if (data.type !== 'contractData' || data.contractData.val.type !== 'scvContractInstance')
+  if (
+    e.key !== new Contract(expected).getFootprint().toXDR('base64') ||
+    data.type !== 'contractData' ||
+    Address.fromScAddress(data.contractData.contract).toString() !== expected ||
+    data.contractData.key.type !== 'scvLedgerKeyContractInstance' ||
+    data.contractData.val.type !== 'scvContractInstance'
+  )
     throw Error('Contract instance unavailable')
   const exec = data.contractData.val.instance.executable
   if (exec.type !== 'contractExecutableWasm' || exec.wasmHash.toString() !== wasm)

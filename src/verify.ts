@@ -92,10 +92,43 @@ export function assertSuccess(c: Capture) {
       meta.v4.operations.length === 1,
     'Unsupported or inconsistent transaction',
   )
-  return { tx, fee: result.feeCharged, events: meta.v4.operations[0].events }
+  return {
+    tx,
+    fee: result.feeCharged,
+    events: meta.v4.operations[0].events,
+    changes: meta.v4.operations[0].changes,
+  }
+}
+// The operation's before/after balances exclude transaction-level resource fees.
+export function checkTransfer(
+  changes: xdr.LedgerEntryChange[],
+  from: string,
+  to: string,
+  amount: bigint,
+) {
+  const before = new Map<string, bigint>(),
+    after = new Map<string, bigint>()
+  for (const change of changes) {
+    if (change.type !== 'ledgerEntryState' && change.type !== 'ledgerEntryUpdated') continue
+    const { data } = change.value
+    if (data.type !== 'account') continue
+    const account = StrKey.encodeEd25519PublicKey(data.account.accountId.ed25519.toXdrObject())
+    const values = change.type === 'ledgerEntryState' ? before : after
+    requireThat(!values.has(account), 'Ambiguous account balance change')
+    values.set(account, data.account.balance)
+  }
+  const delta = (address: string) => {
+    if (amount === 0n && !before.has(address) && !after.has(address)) return 0n
+    requireThat(before.has(address) && after.has(address), 'Missing account balance change')
+    return after.get(address)! - before.get(address)!
+  }
+  requireThat(
+    delta(from) === -amount && delta(to) === amount,
+    'Account balances differ from transfer event',
+  )
 }
 export function inspect(c: Capture): Proof {
-  const { tx, fee, events } = assertSuccess(c)
+  const { tx, fee, events, changes } = assertSuccess(c)
   const operation = tx.operations[0]
   requireThat(
     operation.type === 'invokeHostFunction' && operation.func.type === 'hostFunctionTypeInvokeContract',
@@ -128,15 +161,21 @@ export function inspect(c: Capture): Proof {
     fee,
   }
   if (contract !== CONTRACT) {
-    requireThat(fn === 'transfer' && movements.length === 1, 'Outside Mirage Lens · unlinked payment')
+    requireThat(
+      [XLM, USDC].includes(contract) && fn === 'transfer' && movements.length === 1,
+      'Outside Mirage Lens · unlinked payment',
+    )
     const t = movements[0]
     requireThat(
       t.contract === contract &&
+        t.topics.length === 4 &&
+        t.topics[3] === (contract === XLM ? 'native' : 'USDC:' + ISSUER) &&
         t.topics[1] === args[0] &&
         t.topics[2] === args[1] &&
         (t.data?.amount ?? t.data) === args[2],
       'Unlinked or ambiguous transfer',
     )
+    if (contract === XLM) checkTransfer(changes, args[0], args[1], args[2])
     return {
       ...base,
       kind: 'direct',
@@ -204,6 +243,7 @@ export function inspect(c: Capture): Proof {
   }
   const from = purchase ? d.buyer : d.merchant,
     to = purchase ? d.merchant : d.buyer
+  if (d.asset === XLM) checkTransfer(changes, from, to, approval ? 0n : d.amount)
   const t = movements[0]
   if (!approval) {
     requireThat(
@@ -403,7 +443,8 @@ export async function findEvents(
       signal,
     )
     for (const e of r.events) if (e.ledger === ledger && isId(e.txHash)) hashes.add(e.txHash)
-    if (r.events.length < 40 || !r.cursor || r.cursor === cursor) return [...hashes]
+    if (r.events.length < 40) return [...hashes]
+    if (!r.cursor || r.cursor === cursor) throw Error('Event page unavailable')
     cursor = r.cursor
   }
   throw Error('Event page limit reached')
@@ -456,7 +497,8 @@ export async function live(
   const latest = await readState(id, signal, call)
   if (
     latest.state.latestLedger < state.latestLedger ||
-    latest.state.entries[0].xdr !== state.entries[0].xdr
+    latest.state.entries.length !== state.entries.length ||
+    latest.state.entries.some((e, i) => e.xdr !== state.entries[i].xdr)
   )
     errors.push('Order changed during verification. Recheck.')
   return {
