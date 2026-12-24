@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+.env*
+!.env.example
+.local/
+coverage/
+playwright-report/
+test-results/
+*.log
+*.pem
+*.key
+*.secret
+test_snapshots/
