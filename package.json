@@ -27,7 +27,10 @@
     "verify:varial": "tsx scripts/verify-varial.ts",
     "test:ai": "node scripts/ai-bench.mjs",
     "test:status": "tsx scripts/score-lines.ts",
-    "test:status:ocr": "tsx scripts/wording-bench.ts"
+    "test:status:ocr": "tsx scripts/wording-bench.ts",
+    "test:receipts": "node scripts/sroie-bench.mjs",
+    "test:field": "tsx scripts/field.ts",
+    "study:summary": "tsx scripts/study-summary.ts"
   },
   "repository": {
     "type": "git",

@@ -13,7 +13,8 @@ try {
     ['usdc-mobile', 'demo/usdc-interim', 390, 844],
     ['merchant', 'merchant', 1440, 1200],
     ['merchant-mobile', 'merchant', 390, 844],
-    ['scanner', 'scan', 1440, 1380],
+    ['scanner', 'scan', 1440, 1500],
+    ['study-mobile', 'study', 390, 1020],
     ['mobile-proof', 'demo/partial', 390, 844, true],
   ]) {
     const p = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })

@@ -54,6 +54,7 @@ import OpticalStack from './OpticalStack'
 import './style.css'
 
 const Scan = lazy(() => import('./scan/Scan')),
+  Study = lazy(() => import('./study/Study')),
   Desk = lazy(() => import('./wallet/Desk'))
 function scanInfo(report: Report) {
   const { order, returned } = report
@@ -134,7 +135,7 @@ function App() {
     return () => window.removeEventListener('hashchange', change)
   }, [])
   const [, page, arg] = route.split('/')
-  const active = ['customer', 'merchant', 'verify', 'scan'].includes(page) ? page : 'demo'
+  const active = ['customer', 'merchant', 'verify', 'scan', 'study'].includes(page) ? page : 'demo'
   return (
     <>
       <header className="site">
@@ -181,7 +182,9 @@ function App() {
       </header>
       <main className="frame" key={route}>
         <Suspense fallback={<p role="status">Opening tools…</p>}>
-          {active === 'customer' || active === 'merchant' ? (
+          {active === 'study' ? (
+            <Study />
+          ) : active === 'customer' || active === 'merchant' ? (
             <Desk
               mode={active}
               orderId={arg}
@@ -202,6 +205,7 @@ function App() {
       </main>
       <footer className="frame foot">
         <span>Testnet only · No real funds</span>
+        <a href="#/study">Volunteer study</a>
         <Link href={contractLink}>Contract on Stellar Expert</Link>
         <Link href="https://github.com/AtharvDhiman/Mirage-Lens-Stellar">
           Source &amp; verification guide
@@ -234,7 +238,7 @@ function Demo({ arg, imported }: { arg?: string; imported?: ReturnType<typeof pr
             Mirage <em>Lens</em>
           </h1>
           <p>
-            Did the full refund reach your wallet? Compare a receipt with the payments on Stellar and
+            Did the approved refund reach your wallet? Compare a receipt with the payments on Stellar and
             trace each amount to its transaction.
           </p>
         </div>
@@ -440,7 +444,7 @@ const titles: Record<string, string> = {
   'Wrong wallet': 'Transfer to another wallet',
   Duplicate: 'Repeated receipt',
   Pending: 'Refund initiated',
-  Claim: 'Screenshot claims full refund',
+  Claim: 'Screenshot claims 40 XLM',
 }
 function Case({
   report: r,
@@ -681,7 +685,9 @@ function Investigation({
         ? 'Awaiting approval'
         : 'Needs review'
       : resolved
-        ? 'Fully refunded'
+        ? r.returned === o.amount
+          ? 'Fully refunded'
+          : 'Approved refund paid'
         : fmt(r.remaining) + ' ' + unit + ' still outstanding'
   const jump = (id: string) => document.getElementById(id)?.focus()
   const Verdict = resolved ? CircleCheck : TriangleAlert
@@ -800,12 +806,11 @@ function Investigation({
               ) : (
                 <>
                   The merchant approved {fmt(o.approved)} {unit}. The buyer received {fmt(r.returned)}{' '}
-                  {unit} through this order.{step === 0 && ' The receipt claims the full refund.'}
+                  {unit} through this order.{step === 0 && ' The receipt says 40 XLM was returned.'}
                   {resolved && o.approved < o.amount && (
                     <>
                       {' '}
-                      The approval is settled. Net purchase cost before fees ·{' '}
-                      {fmt(o.amount - o.approved)} {unit}.
+                      Net purchase cost before fees · {fmt(o.amount - o.approved)} {unit}.
                     </>
                   )}
                 </>

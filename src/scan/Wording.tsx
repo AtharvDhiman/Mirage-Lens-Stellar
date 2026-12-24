@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Row } from './claims'
+import { reviewableWording, type Row } from './claims'
 
 export function Wording({ row }: { row: Row }) {
   const worker = useRef<Worker | null>(null)
@@ -15,9 +15,7 @@ export function Wording({ row }: { row: Row }) {
   if (
     !row.bbox ||
     (row.claim.status !== 'Unclear' && row.confidence >= 85) ||
-    !/\b(?:xlm|usdc|refund|payout|payment|credit|reimbursement|sent|paid|received|credited)\b/i.test(
-      row.raw,
-    )
+    !reviewableWording(row.raw)
   )
     return null
   function finish(text: string) {

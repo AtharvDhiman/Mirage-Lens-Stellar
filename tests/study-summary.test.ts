@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest'
+import { formatSummary, summarize } from '../scripts/study-summary'
+
+const buyer = {
+  schema: 'mirage-study-v1',
+  task: 'buyer',
+  device: 'phone',
+  outcome: 'independent',
+  barrier: 'none',
+  answers: { ticket: 'open', amount: 'xlm25', transfer: 'recipient' },
+  elapsedSeconds: 52,
+}
+const file = (patch: Record<string, unknown> = {}) => JSON.stringify({ ...buyer, ...patch }, null, 2)
+
+describe('offline study summary with synthetic inputs', () => {
+  it('does not invent results for empty or unreadable inputs', () => {
+    expect(summarize([])).toMatchObject({ valid: 0, rejected: 0 })
+    const report = summarize(['', 'bad JSON', '[]', 'null'])
+    expect(report).toMatchObject({ valid: 0, rejected: 4 })
+    expect(formatSummary(report)).toContain('No valid responses')
+    expect(formatSummary(report)).not.toContain('Incorrect buyer closures')
+  })
+
+  it('counts repeated files, independent and assisted correctness, unsafe closures and uncertainty', () => {
+    const report = summarize([
+      file(),
+      file(),
+      file({ outcome: 'assisted', device: 'computer', elapsedSeconds: 0 }),
+      file({
+        outcome: 'assisted',
+        barrier: 'amounts',
+        answers: { ...buyer.answers, ticket: 'close', amount: 'unsure' },
+      }),
+      file({ answers: { ...buyer.answers, ticket: 'unsure' } }),
+      file({ answers: { ...buyer.answers, transfer: 'repeat' } }),
+    ])
+    expect(report).toMatchObject({
+      valid: 6,
+      rejected: 0,
+      unsafeClosures: 1,
+      devices: { phone: 5, computer: 1 },
+      barriers: { none: 5, amounts: 1 },
+    })
+    expect(report.rows.find((r) => r.task === 'buyer')).toMatchObject({
+      files: 6,
+      independent: 4,
+      assisted: 2,
+      correctIndependent: 2,
+      correctAssisted: 1,
+      wrong: 2,
+      unsure: 2,
+    })
+    expect(formatSummary(report)).toContain('Incorrect buyer closures · 1')
+  })
+
+  it('keeps technical blocks and early stops separate from submitted answers', () => {
+    const report = summarize([
+      file({
+        task: 'queue',
+        answers: {},
+        outcome: 'technical',
+        elapsedSeconds: null,
+        barrier: 'navigation',
+      }),
+      file({ task: 'queue', answers: {}, outcome: 'abandoned', barrier: 'download' }),
+      file({ task: 'queue', answers: { due: 'partial', rows: 'one' } }),
+      file({ task: 'support', answers: { report: 'masked', request: 'missing' } }),
+      file({ task: 'usdc', answers: { payouts: 'separate', net: 'one' } }),
+    ])
+    expect(report.valid).toBe(5)
+    expect(report.rows.find((r) => r.task === 'queue')).toMatchObject({
+      files: 3,
+      abandoned: 1,
+      technical: 1,
+      independent: 1,
+      correctIndependent: 1,
+      wrong: 0,
+      unsure: 0,
+    })
+    expect(report.rows.map((r) => r.correctIndependent)).toEqual([0, 1, 1, 1])
+    expect(formatSummary(report)).toContain('Switching tabs 1')
+    expect(formatSummary(report)).not.toContain('Incorrect buyer closures')
+  })
+
+  it('requires the exact exporter schema, task vocabulary and compatible timing', () => {
+    const invalid = [
+      { schema: 'v2' },
+      { task: 'other' },
+      { device: 'constructor' },
+      { device: ['phone'] },
+      { barrier: '__proto__' },
+      { outcome: 'toString' },
+      { outcome: 'technical' },
+      { elapsedSeconds: null },
+      { elapsedSeconds: -1 },
+      { elapsedSeconds: 1.5 },
+      { elapsedSeconds: '52' },
+      { elapsedSeconds: 2 ** 53 },
+      { answers: [] },
+      { answers: null },
+      { answers: { ...buyer.answers, amount: 'not-an-amount' } },
+      { answers: { ticket: 'close' } },
+      { answers: { ...buyer.answers, note: 'PRIVATE' } },
+      { task: 'queue' },
+      { answers: { ...buyer.answers, transfer: 'constructor' } },
+      { extra: 'PRIVATE' },
+      { device: undefined },
+    ].map(file)
+    invalid.push(file().replace('{', '{"device":"phone", '), ' '.repeat(4096) + file())
+    const report = summarize(invalid)
+    expect(report).toMatchObject({ valid: 0, rejected: invalid.length, unsafeClosures: 0 })
+    expect(report.rows.every((row) => row.files === 0)).toBe(true)
+  })
+
+  it('never copies rejected input or individual answers and times into output', () => {
+    const report = summarize([
+      file({ elapsedSeconds: 75422 }),
+      file({ notes: 'PRIVATE' }),
+      'PRIVATE.json',
+    ])
+    const output = formatSummary(report)
+    expect(output).toContain('1 valid · 2 rejected')
+    expect(output).not.toMatch(/PRIVATE|\.json|75422|xlm25|recipient|elapsedSeconds/)
+    expect(JSON.stringify(report)).not.toMatch(/PRIVATE|75422|xlm25|recipient/)
+  })
+})

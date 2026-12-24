@@ -62,7 +62,17 @@
     "paid in full",
     "payout sent",
     "refund received in wallet",
-    "credit received"
+    "credit received",
+    "repayment arrived in wallet",
+    "returned to the customer account",
+    "we sent it back to you",
+    "funds are available again",
+    "customer received credit",
+    "refund went through successfully",
+    "amount credited to wallet balance",
+    "your funds came back",
+    "transfer has cleared",
+    "funds posted to balance"
   ],
   "Approved": [
     "approved",
@@ -127,7 +137,17 @@
     "authorized but not transferred",
     "claim accepted",
     "authorized no transfer",
-    "approved payment not initiated"
+    "approved payment not initiated",
+    "refund request was granted",
+    "merchant consent recorded",
+    "cleared for the reimbursement",
+    "authorized for return",
+    "your request has the green light",
+    "decision granted",
+    "permission to refund confirmed",
+    "return cleared for payment",
+    "seller has agreed to the return",
+    "approved and waiting for payment"
   ],
   "Initiated": [
     "initiated",
@@ -192,7 +212,17 @@
     "in queue",
     "pending not sent",
     "in review",
-    "submitted for processing"
+    "submitted for processing",
+    "we are working on it",
+    "the refund has begun",
+    "underway to wallet",
+    "repayment is on its way",
+    "return being sent",
+    "we are preparing your payment",
+    "payment started processing",
+    "queued for disbursement",
+    "in the payout queue",
+    "funds heading to account"
   ],
   "Failed": [
     "denied",
@@ -257,7 +287,17 @@
     "return rejected",
     "send failed",
     "transfer failure",
-    "payout rejected"
+    "payout rejected",
+    "unable to refund purchase",
+    "we could not credit customer",
+    "not successful",
+    "could not settle",
+    "recipient limit reached payment failed",
+    "authorization refusal",
+    "reimbursement unsuccessful",
+    "decline due to insufficient funds",
+    "transfer was rejected by wallet",
+    "payment was not authorized"
   ],
   "Reversed": [
     "reversed",
@@ -322,7 +362,17 @@
     "funds sent back",
     "canceled payout",
     "refunded amount returned",
-    "transfer reversed balance restored"
+    "transfer reversed balance restored",
+    "cancellation confirmed by the seller",
+    "we withdrew the transfer",
+    "return was undone",
+    "merchant called off the credit",
+    "refund revoked after issue",
+    "reimbursement withdrawn",
+    "payment rescinded",
+    "payer recalled transfer",
+    "credit was clawed back",
+    "refunded funds went back to sender"
   ],
   "Unclear": [
     "refund request",
@@ -387,6 +437,16 @@
     "refund receipt",
     "payment details",
     "may take several days",
-    "invoice total"
+    "invoice total",
+    "no payment information available",
+    "view refund details",
+    "paid pending",
+    "refund history available",
+    "estimated amount only",
+    "status cropped from image",
+    "empty status field",
+    "decision not displayed",
+    "uncertain if issued",
+    "check again for an update"
   ]
 }

@@ -2,6 +2,7 @@
 // Learn document frequencies exclusively from the labelled English training set.
 // Never index a customer's line, retain queries or let predictions change evidence.
 import examples from './status-examples.json'
+import { mixedStatus } from './claims'
 
 type Label = keyof typeof examples
 type Vector = Map<string, number>
@@ -94,6 +95,7 @@ export function reviewText(raw: string) {
   )
     return 'Unclear'
   if (
+    mixedStatus(raw) ||
     uncertain ||
     prediction === 'Paid' ||
     prediction === 'Unclear' ||

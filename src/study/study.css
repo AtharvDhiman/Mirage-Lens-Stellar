@@ -1,0 +1,91 @@
+.study {
+  width: min(100%, 580px);
+  margin-inline: auto;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.study h1 {
+  font-size: clamp(30px, 5vw, 42px);
+  margin-block: 12px 22px;
+}
+.study h2 {
+  font-size: 24px;
+}
+.study :is(form, .study-result) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 17px;
+  padding: clamp(16px, 4vw, 28px);
+  background: var(--card);
+  border-radius: 18px;
+  border: 1px solid var(--hair);
+}
+.study .study-choice {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 540;
+}
+.study select {
+  width: 100%;
+  font-weight: 420;
+  text-overflow: ellipsis;
+}
+.study :is(select, button, .action, summary, .study-consent) {
+  min-height: 48px;
+  touch-action: manipulation;
+}
+.study .study-consent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.study input[type='checkbox'] {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.study :is(.study-note, dt) {
+  color: var(--soft);
+  font-size: 14px;
+}
+.study :is(.study-note, dl, details) {
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+.study dl {
+  display: grid;
+  gap: 12px;
+}
+.study small {
+  color: var(--gold);
+}
+.study summary {
+  padding: 10px 0;
+  color: var(--green);
+}
+.study pre {
+  margin: 0;
+  font-size: 13px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #1c1d20;
+  white-space: pre-wrap;
+  user-select: text;
+}
+.study .study-clear {
+  display: flex;
+  margin: 12px auto;
+  border-color: transparent;
+  background: transparent;
+}
+.study [role='status'] {
+  font-size: 14px;
+  color: var(--green);
+}
+.study .primary:hover {
+  background: #d8efff;
+  color: #1b2025;
+}

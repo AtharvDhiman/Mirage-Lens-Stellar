@@ -36,7 +36,9 @@ Visit [the local app](http://127.0.0.1:4173/Mirage-Lens-Stellar/). If port 4173 
 | Strict typecheck, lint, formatting, unit tests and static build | `npm run check` |
 | Browser tests after build | `npx playwright install chromium webkit` then `npm run test:e2e` |
 | Nine real OCR comparisons while the preview runs | `npm run test:ocr` |
-| Score 72 synthetic status lines as text or as images | `npm run test:status` or `npm run test:status:ocr` with a preview |
+| Score 120 synthetic regression cases as text or as images | `npm run test:status` or `npm run test:status:ocr` with a preview |
+| [Real scan and field evaluation](docs/FIELD-VALIDATION.md) | `npm run test:receipts` after data preparation or `npm run test:field -- --self-test` after build |
+| [Volunteer tasks](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/study) and [offline summary](submission/USABILITY.md) | `npm run study:summary` with permissioned responses only |
 | Optional paired AI benchmark with a 358 MB download | `npm run test:ai -- --allow-download` |
 | Rebuild and exercise the contract | `npm run test:contracts` |
 | Combined check including live reads | `npm run check:release` |
@@ -47,6 +49,6 @@ Contract developers need Rustup with a native linker, the pinned Rust 1.100.1 to
 
 This edition tracks purchases, one capped approval and multiple authorized payouts through a noncustodial Soroban contract. The browser checks the configured executable, ledger entries, transaction invocation, successful result, contract event and matching Stellar Asset Contract movement. Confirm the order and buyer against a separate purchase record. A link alone cannot establish ownership. Unrelated transfers are outside this protocol. Missing history or conflicting evidence requires review. No escrow or guaranteed payout.
 
-The verifier checks XLM account balances and Circle Testnet USDC trustline changes with seven-place arithmetic. It checks the issuer and both parties against the payment evidence. Testnet resets can erase history. Screenshots stay local. Optional wording review uses a small local classifier. VisionPsy2 downloads model assets only on request. Both can misread documents. [Status evaluation](docs/STATUS-EVALUATION.md) · [Balance and event checks](docs/VERIFICATION.md). The scanner, contract, proof verifier, wallet flows and UI are new. The earlier Mirage Lens row-review workflow inspired this work.
+The verifier checks XLM account balances and Circle Testnet USDC trustline changes with seven-place arithmetic. It checks the issuer and both parties against the payment evidence. Testnet resets can erase history. Screenshots stay local. A small classifier flags refund, change and paid wording on retail scans. A separate reader distinguishes explorer purchase, approval and installment calls. A successful transaction alone cannot establish repayment. [Real scans, Testnet screenshots and limitations](docs/FIELD-VALIDATION.md) · [Review findings](docs/REVIEW.md). Optional wording review uses a small local classifier. VisionPsy2 downloads model assets only on request. Both can misread documents. [Status evaluation](docs/STATUS-EVALUATION.md) · [Balance and event checks](docs/VERIFICATION.md). The scanner, contract, proof verifier, wallet flows and UI are new. The earlier Mirage Lens row-review workflow inspired this work.
 
 [Judge guide](submission/JUDGE-GUIDE.md) · [Screenshots](submission/screenshots) · [Architecture and privacy](docs/ARCHITECTURE.md) · [OCR](docs/OCR.md) · [Test results](docs/TEST-RESULTS.md) · [Source boundary](PROVENANCE.md) · [License](LICENSE)

@@ -2,14 +2,32 @@
 
 **Which printed status best describes this line?** The scanner keeps this question separate from how much arrived. Only contract records and checked transfers establish payments. No model signs, proposes a transfer or changes a report.
 
-## What changed
+## Status regression checks
+
+The [retail scans and explorer screenshots](FIELD-VALIDATION.md) cover separate tasks. This page measures one printed English status line at a time on generated examples. No customer accuracy claim follows from these experiments.
+
+We used an additional [72 examples](../fixtures/status/unseen.json) to check unfamiliar wording. Initial scores on this set were 58/72 for the parser and 60/72 after optional suggestions. We reviewed the failures and added language for refusals, reversals, recipient direction, balance changes and mixed statuses. The [local text model](../src/scan/status-model.ts) now uses 438 training examples (73 per class). The older two 72-line sets each score 71/72 on text after these changes. The different-rail and refund-policy categories are scored as misses where the six-label task expects another category.
+
+A separate author prepared [120 synthetic lines](../fixtures/status/locked120.json) without reading the implementation or prior sets, 20 per label. Seven lines normalize to existing training strings. We rendered 120 images with the same browser methodology described below. We used exactly the same images and references to diagnose failures and retest the repairs.
+
+| Reading | Before reviewing the 120 | After fixes | False Paid before → after |
+| --- | ---: | ---: | ---: |
+| OCR and parser | 93/120 | 116/120 | 2 → 0 |
+| Unguarded text model alone, never shown directly | 94/120 | 94/120 | 6 → 6 |
+| Parser plus optional text suggestions on uncertain lines | 99/120 | 120/120 | 2 → 0 |
+
+Chromium and WebKit matched these counts. Two phrases granting permission to release funds were initially read as payments. The parser now separates permission and consent from completed transfers, handles more descriptions of refunds reaching a balance, and checks for contradictory statuses. The post-fix result is a **regression check on reviewed examples**. It includes 100 definite results, 20 necessary reviews and zero false Paid outcomes under the assisted policy. The raw text model's payment predictions are always withheld. This benchmark simulates taking the optional suggestion for eligible unclear lines. It does not change the actual OCR line. The [field harness](../scripts/field.ts) also exercises the UI on eight synthetic fixtures.
+
+Use `npm run test:status` or `npm run test:status:ocr` with a running preview. Add `-- --challenge` for the second 72-line set or `-- --previous` for the first. The earlier experiments below describe [the previous release](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/tree/e278d69765ab75991242b57c34826a2996bf688d). Their examples have since become development data.
+
+## Earlier release
 
 - The [parser](../src/scan/claims.ts) checks the direction of returns, negation, failures, competing labels and signs of a pending payment. It normalizes a few common OCR substitutions in non-payment words. It never repairs amounts, transaction hashes or account IDs this way.
-- **Check unclear wording** runs a small [text classifier](../src/scan/status-model.ts) inside a disposable browser worker on request. It learns inverse document frequencies from [378 labelled synthetic phrases](../src/scan/status-examples.json), 63 per category. After stripping currency and amount tokens, it measures cosine similarity over word, word-pair and character features. The five closest examples vote with weights proportional to the fourth power of similarity. The model abstains on weak or competing evidence. It never presents a prediction of Paid, even on a clear payment. The UI preserves the original OCR reading for comparison.
+- **Check unclear wording** runs a small [text classifier](../src/scan/status-model.ts) inside a disposable browser worker on request. It learns inverse document frequencies from [378 labelled synthetic phrases](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/blob/e278d69765ab75991242b57c34826a2996bf688d/src/scan/status-examples.json), 63 per category. After stripping currency and amount tokens, it measures cosine similarity over word, word-pair and character features. The five closest examples vote with weights proportional to the fourth power of similarity. The model abstains on weak or competing evidence. It never presents a prediction of Paid, even on a clear payment. The UI preserves the original OCR reading for comparison.
 - [VisionPsy2](OCR.md#paired-status-check) uses a separate image and text model after explicit consent. Its ten-line experiment measures a different task and sample. Combining the two studies into a single accuracy figure would be misleading.
 - The [payout comparison](../src/scan/payout-match.ts) compares full transaction hashes or installment IDs against verified receipts for this order. Repeated amounts stay ambiguous. A full reference match also requires the correct amount, currency, recipient and order. Even a matching receipt is only a comparison with an existing payment.
 
-## Independent synthetic test
+### Original synthetic test
 
 A separate author wrote [72 final lines](../fixtures/status/final.json) without access to the classifier, training examples or other authors' fixtures. There are twelve examples per class. The six expected statuses are Paid, Approved, Initiated, Failed, Reversed and Unclear. The expected labels and final configuration were fixed before scoring. The input lines represent short English notifications. These are synthetic cases, with no field data or independent human adjudication.
 
@@ -39,4 +57,4 @@ Both engines yielded a single line per image and the same aggregate status score
 
 The [48-line development set](../fixtures/status/holdout.json) exposed return-direction and status conflicts. A [60-line validation set](../fixtures/status/blind.json) was initially withheld. An early text model incorrectly predicted Paid on seven of those lines, all withheld by the UI. The author then reviewed the errors, expanded the training phrases and updated text normalization and rules. These two files became development data. The 72-line set above was reserved for the final comparison.
 
-After installing dependencies with `npm ci`, run `npm run test:status`. Use `-- --development` or `-- --validation` for the two earlier sets. To exercise the image path, install both browsers with `npx playwright install chromium webkit`, run `npm run demo` and use `npm run test:status:ocr` in another terminal. Set `LENS_URL` to a deployed base URL ending with a slash for the live site. Rendering can vary by installed fonts. For image-model details and download consent see [OCR and VisionPsy2](OCR.md).
+To reproduce the historical numbers, check out the earlier release and run `npm ci` and `npm run test:status`. Use `-- --development` or `-- --validation` for the two earlier sets. To exercise the image path, install both browsers with `npx playwright install chromium webkit`, run `npm run demo` and use `npm run test:status:ocr` in another terminal. Set `LENS_URL` to a deployed base URL ending with a slash for the live site. Rendering can vary by installed fonts. For image-model details and download consent see [OCR and VisionPsy2](OCR.md).

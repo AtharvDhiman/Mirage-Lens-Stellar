@@ -4,6 +4,12 @@ In the partial case choose **Scan receipt** and **Try sample receipt**. For your
 
 The comparison covers one printed line at a time. It is never added to the verifier's sum. A smaller line might be a single installment. A number that happens to match the sum is insufficient to establish who received it. OCR can misread long references. Compare every character against an independent purchase record. A clipped order reference or different destination needs review.
 
+## Receipt clues
+
+After scanning, review the clues above **Source line**. The three local classifiers look for words about a refund, change and payment. A checkout marked “paid” can be the original sale. A policy about returns describes the store's rules. A Stellar Expert screenshot is handled separately using the method and status printed on it. The app never authorizes a transfer or overrides ledger amounts from an image.
+
+For a portrait scan up to four megapixels with weak confidence or almost no text, the reader tries a sparse layout on the same pixels. It keeps the complete reading with the higher confidence weighted by the square root of its letter and digit count. It never merges two sets of digit coordinates. [Real scan results and limitations](FIELD-VALIDATION.md) include misses and unreadable images.
+
 ## Reading and privacy
 
 - A picker, drop target and clipboard paste accept English PNG and JPEG screenshots. Up to 12 images, 4 MiB per image, 32 MiB combined and 8 million decoded pixels per image are allowed. The maximum side length is 16,384 pixels. The app inspects image signatures and header dimensions before browser decoding and checks the decoded size again.

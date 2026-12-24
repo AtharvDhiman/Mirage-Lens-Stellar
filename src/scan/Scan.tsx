@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { receiptContext, type Context } from './receipt-context'
+import { ContextNote } from './ContextNote'
 import { Assist } from './Assist'
 import { Wording } from './Wording'
 import { matchPayout } from './payout-match'
@@ -22,6 +24,7 @@ type Sheet = {
   rotation: number
   lines: Row[]
   edits: Record<number, Claim>
+  signals?: Context
   warning: string
 }
 const labels = {
@@ -255,7 +258,9 @@ export default function Scan(ledger: Ledger) {
       payment >= 0
         ? payment
         : s.lines.findIndex(
-            ({ claim: c }) => c.amount && !['Fee', 'Purchase', 'Balance'].includes(c.status),
+            ({ claim: c }) =>
+              c.amount &&
+              !['Fee', 'Purchase', 'Balance', 'Refund policy', 'Cash change'].includes(c.status),
           )
     const any = s.lines.findIndex((row) => row.claim.status !== 'Unclear')
     setIndex(candidate >= 0 ? candidate : Math.max(0, any))
@@ -330,10 +335,12 @@ export default function Scan(ledger: Ledger) {
         const watchdog = window.setTimeout(() => request.abort(), 90000)
         session.signal.addEventListener('abort', () => request.abort(), { once: true })
         let lines: Row[] = []
+        let signals: Context | undefined
         let warning = ''
         try {
           const data = await recognize(canvas, request.signal, progress)
           lines = rows(data)
+          if (data.text.trim()) signals = receiptContext(data.text)
           if (!data.text.trim())
             warning = 'Text unreadable. Rotate, retry or enter a visible line manually.'
         } catch {
@@ -345,7 +352,7 @@ export default function Scan(ledger: Ledger) {
           window.clearTimeout(watchdog)
         }
         if (session.signal.aborted) return
-        list[n] = { file, rotation, lines, edits: {}, warning }
+        list[n] = { file, rotation, lines, edits: {}, warning, signals }
         setSheets([...list])
         if (n === sheets.length || retry !== undefined) choose(list[n], n)
       }
@@ -443,9 +450,10 @@ export default function Scan(ledger: Ledger) {
         <details>
           <summary>How private review works</summary>
           <p>
-            English OCR runs in a local worker. For uncertain lines you can ask the small text model to
-            check the wording or request a separate VisionPsy2 crop review. Both are optional and run
-            only on request.
+            English OCR runs in a local worker. A local classifier highlights possible receipt keywords.
+            Neither can prove a payment. For uncertain lines you can ask the small text model to check
+            the wording or request a separate VisionPsy2 crop review. Both are optional and run only on
+            request.
           </p>
           <p>
             Look at the printed line before making changes. If the image is blurry or clipped, use a
@@ -496,6 +504,7 @@ export default function Scan(ledger: Ledger) {
           {Object.keys(current.edits).length > 0 && (
             <small>Rotating or retrying discards edits for this image.</small>
           )}
+          {current.signals && <ContextNote signals={current.signals} />}
           {current.warning && <p role="alert">{current.warning}</p>}
           <label>
             Source line

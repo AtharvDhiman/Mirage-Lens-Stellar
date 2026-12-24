@@ -43,3 +43,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Receipt clue model • src/scan/context-weights.json
+
+ICDAR 2019 Robust Reading Challenge on Scanned Receipts OCR and Information
+Extraction (SROIE), Huang et al., ICDAR 2019 Robust Reading Challenge Organizers.
+Source https://rrc.cvc.uab.es/?ch=13&com=downloads
+Adaptation by jsdnrs https://github.com/jsdnrs/ICDAR2019-SROIE
+Snapshot https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE/tree/bffe40c26759f3376ec2b3ae9031dbba54cd587c
+Creative Commons Attribution 4.0 International https://creativecommons.org/licenses/by/4.0/
+Mirage Lens Stellar derives binary keyword labels from transcriptions, fits three
+logistic regressions and publishes the numeric weights under CC BY 4.0. Test scans
+are downscaled when needed for evaluation. Images and transcripts are excluded.
+No endorsement is implied. Material is provided as is, without warranties.

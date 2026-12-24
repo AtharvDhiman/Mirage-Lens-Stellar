@@ -10,6 +10,8 @@ export const statuses = [
   'Purchase',
   'Balance',
   'Fee',
+  'Refund policy',
+  'Cash change',
   'Other rail',
 ] as const
 export type Status = (typeof statuses)[number]
@@ -33,6 +35,36 @@ export type Ledger = {
   payouts?: Payout[]
 }
 
+// A list of states or a contradictory update cannot establish which state is current.
+// Apply the same abstention to the optional text reviewer.
+export function mixedStatus(raw: string) {
+  const line = raw.toLowerCase().replace(/[’']/g, '').replace(/\s+/g, ' ')
+  const paid =
+    /\b(paid|successful|complete|completed|credited|settled|received|sent|posted|refunded)\b/.test(
+      line
+        .replace(/\b(?:sent|submitted) for (?:review|processing|approval)\b/g, '')
+        .replace(
+          /\b(?:not|never|no|hasnt|has not|isnt|wasnt)(?: yet)? (?:been )?(?:paid|credited|sent|received|completed|settled|posted|refunded)\b/g,
+          '',
+        ),
+    )
+  const pending = /\b(pending|processing|in progress|queued|in transit)\b/.test(line)
+  const reversal = /\b(reversed|cancelled|canceled|voided|withdrawn)\b/.test(line)
+  return (
+    (paid && pending) ||
+    (reversal &&
+      /\b(paid|settled|credited|sent|refunded)\b/.test(line) &&
+      !/\b(then|later|subsequently|now|but|since|afterwards)\b/.test(line)) ||
+    (/\b(history|timeline|options)\b/.test(line) && pending && reversal)
+  )
+}
+
+export function reviewableWording(raw: string) {
+  return /\b(?:xlm|usdc|refund|payout|payment|credit|reimbursement|sent|paid|received|credited)\b/i.test(
+    raw,
+  )
+}
+
 function classify(raw: string): Status {
   // Normalize wording only. Never substitute characters in amounts or references.
   const line = raw
@@ -51,15 +83,41 @@ function classify(raw: string): Status {
     })
     .replace(/\bno action (?:needed|required)\b/g, '')
     .replace(/\s+/g, ' ')
+  if (
+    /\b(?:non ?refundable|no (?:cash |partial |product )?refunds?(?=\s*(?:$|[!.,;/]|allowed|accepted|available|permitted|and|of goods|for goods))|refunds? (?:policy|terms|within|only|are not allowed|not allowed)|not refundable|not eligible for (?:a )?refund|not returnable)\b/.test(
+      line,
+    ) &&
+    !/\b(?:no refund (?:received|was|has|yet|paid|sent|issued)|not yet)\b/.test(line)
+  )
+    return 'Refund policy'
+  if (/^(?:cash )?change(?: due| returned)?\s*(?::|[0-9]|rm\b|xlm\b|usdc\b)/.test(line))
+    return 'Cash change'
   if (/\b(upi|inr|usd|bank|card|ach|wire|eur|usdt|btc|eth)\b|[₹$€£]/.test(line)) return 'Other rail'
   if (/\b(fee|fees|costs?)\b/.test(line)) return 'Fee'
-  if (/\b(purchase|bought|sale)\b/.test(line)) return 'Purchase'
+  if (
+    /\b(purchase|bought|sale)\b/.test(line) &&
+    !/\b(?:unable to|could not|couldnt|cannot|failed to) refund\b/.test(line)
+  )
+    return 'Purchase'
   if (
     /\?|\b(if|whether|or|unless|may|might|would|possibly|estimated|unknown|expected|supposed|should|status unavailable)\b/.test(
       line,
     )
   )
     return 'Unclear'
+  if (
+    mixedStatus(line) ||
+    /\b(?:status (?:is )?(?:unavailable|missing|unknown)|unable to confirm|not sure|check status|did (?:you|we|the)|has (?:my|your|the) (?:refund|payment))\b/.test(
+      line,
+    )
+  )
+    return 'Unclear'
+  if (
+    /\b(?:refund|request|return|payment|payout|transaction)\b/.test(line) &&
+    /\b(?:was |is |has been )?not (?:approved|authori[sz]ed|accepted)\b/.test(line) &&
+    !/\b(?:yet|still|pending|until|but|now|paid|successful)\b/.test(line)
+  )
+    return 'Failed'
   if (
     /\b(?:not|never|no|isnt|wasnt|didnt)\s+(?:yet\s+)?(?:reversed|cancelled|canceled|approved|failed|denied|pending|authorized|rejected|declined)\b/.test(
       line,
@@ -73,48 +131,108 @@ function classify(raw: string): Status {
   )
     return 'Reversed'
   if (
-    /\b(reversal|reversed|canceled|cancelled|voided|reverted|rolled back|recalled|revoked|undone|retracted|chargeback|taken back|clawed back|withdrew|withdrawn)\b/.test(
+    /\b(reversal|reversed|canceled|cancelled|voided|reverted|rolled back|recalled|revoked|undone|undid|called off|cancell?ation (?:confirmed|complete|successful)|retracted|rescinded|invalidated|annulled|(?:credit|refund|payment|payout) (?:was )?removed from|chargeback|taken back|clawed back|withdrew|withdrawn)\b/.test(
       line,
     )
   )
     return 'Reversed'
-  if (/\b(?:transfer|payment|credit|payout)\b.*\breturned\b/.test(line)) return 'Reversed'
-  const approved =
-    /\b(approved|approval|authori[sz]ed|authori[sz]ation|signed off|agreed to refund|(?:return|refund|claim) (?:request )?accepted)\b/.test(
-      line,
-    )
-  const failed =
-    /\b(failed|declined|denied|rejected|refused|unsuccessful|failure|blocked|insufficient (?:balance|funds)|(?:transaction|payment|transfer|credit|payout) error)\b/.test(
-      line,
-    ) ||
-    /\b(?:couldnt|could not|unable to|didnt|did not|cannot|cant) (?:deliver|process|send|complete|go through|be sent|be processed|succeed)\b/.test(
-      line,
-    )
-  if (failed && (approved || /\b(?:paid|successful|completed)\b/.test(line))) return 'Unclear'
-  if (failed) return 'Failed'
-  if (/\bdebit\b/.test(line)) return 'Purchase'
-  if (/\bbalance\b/.test(line) && !/\bcredited to (?:your |the )?balance\b/.test(line)) return 'Balance'
-  if (approved) return 'Approved'
   if (
-    /\b(not|wasnt|never|isnt)\s+(?:yet\s+)?(?:started|initiated|submitted|processing|requested|queued|scheduled|sent)\b/.test(
-      line,
-    )
+    /\b(?:transfer|payment|credit|payout)\b.*\breturned\b/.test(line) &&
+    !/\breturned (?:back )?to (?:you|your (?:wallet|account|balance))\b/.test(line)
   )
-    return 'Unclear'
+    return 'Reversed'
   if (
-    /\b(pending|processing|initiated|started|requested|scheduled|submitted|queued|under review|awaiting|in progress|in transit|in process|on hold|being processed|on the way|request received|in flight|waiting for|under ?way|sending|transferring)\b/.test(
+    /\b(?:approval|authori[sz]ation|consent|permission|refund request) (?:is |was )?(?:pending|required|needed|requested|awaited)\b/.test(
       line,
     )
   )
     return 'Initiated'
   if (
-    /\b(no|never|not|isnt|wasnt|werent|wont|cant|couldnt|could|didnt|hasnt|havent|unpaid|unconfirmed|due|will|yet to|to be|without|missing|request|claim|quote|target|proposed|wanted|promised|please|planned|potential|unsettled|has yet)\b/.test(
+    /\b(?:approval|authori[sz]ation) (?:failed|denied|rejected)\b/.test(line) &&
+    !/\b(?:paid|successful|completed)\b/.test(line)
+  )
+    return 'Failed'
+  if (
+    /\b(?:no|without|awaiting|missing|pending|not yet)\s+(?:merchant |seller )?(?:consent|authori[sz]ation|permission|approval)\b/.test(
+      line,
+    )
+  )
+    return 'Unclear'
+  const approved =
+    /\b(approved|approval|authori[sz]ed|authori[sz]ation|signed off|cleared for (?:a |the )?(?:refund|payment|release|disbursement|processing)|received (?:the |your )?(?:merchant |seller )?(?:consent|permission)|(?:consent|permission) (?:was |has been )?(?:given|received|granted|confirmed)|(?:ok|authori[sz]ed) to (?:send|issue|release|refund)|granted (?:your |the )?(?:refund|request|claim)|(?:request|claim|refund) (?:was |has been )?granted|agreed to refund|(?:return|refund|claim) (?:request )?accepted)\b/.test(
+      line,
+    )
+  if (
+    /\b(?:refund|payout|transaction|transfer|payment)\b/.test(line) &&
+    /\bnot (?:successful|processed successfully)\b/.test(line) &&
+    !approved &&
+    !/\b(?:yet|still|pending|but|now|paid|completed)\b/.test(line)
+  )
+    return 'Failed'
+  const failed =
+    /\b(failed|declined|denied|rejected|refused|turned down|error (?:while )?(?:issuing|processing|sending|crediting)|unsuccessful|failure|blocked|bounced|insufficient (?:balance|funds)|(?:transaction|payment|transfer|credit|payout) error)\b/.test(
+      line,
+    ) ||
+    /\b(?:couldnt|could not|unable to|didnt|did not|cannot|cant) (?:deliver|process|send|complete|credit|settle|pay|issue|refund|reimburse|go through|be sent|be credited|be processed|be refunded|be issued|succeed)\b/.test(
+      line,
+    )
+  if (failed && (approved || /\b(?:paid|successful|completed)\b/.test(line))) return 'Unclear'
+  if (failed) return 'Failed'
+  if (/\bdebit\b/.test(line)) return 'Purchase'
+  if (
+    /\b(?:confirming|waiting for confirmation|sent for processing|started returning|begun returning)\b/.test(
+      line,
+    ) &&
+    !approved
+  )
+    return 'Initiated'
+  const restoredBalance =
+    /\bbalance (?:was |has been )?(?:restored|increased|includes (?:your |the )?completed refund)\b/.test(
+      line,
+    ) && /\brefund\b/.test(line)
+  if (
+    /\bbalance\b/.test(line) &&
+    !restoredBalance &&
+    !/\b(?:(?:credited|posted|added|returned) to (?:your |the )?(?:available |wallet )?balance|balance (?:was |has been )?credited|balance increased\b.*\brefund)\b/.test(
+      line,
+    )
+  )
+    return 'Balance'
+  if (approved) return 'Approved'
+  if (
+    /\b(not|wasnt|never|isnt|hasnt|havent|didnt)\s+(?:yet\s+)?(?:been )?(?:started|initiated|submitted|processing|requested|queued|scheduled|sent)\b/.test(
       line,
     )
   )
     return 'Unclear'
   if (
-    /\b(paid|sent|completed|credited|received|refunded|posted|settled|deposited|delivered|reimbursed|(?:transfer|payment|payout|refund|credit) (?:successful|succeeded|complete)|(?:refund|funds|payment|deposit|payout) (?:has |have )?(?:arrived|landed)|successfully transferred)\b/.test(
+    /\b(pending|processing|initiated|started|requested|scheduled|submitted|queued|working on|in the works|(?:began|begun|started) (?:returning|sending|processing)|being (?:returned|credited|transferred)|under review|awaiting|being (?:sent|reviewed|issued)|en route|on (?:its|the) way|in (?:the )?queue|in progress|in transit|in process|on hold|being processed|request received|in flight|waiting for|under ?way|sending|transferring)\b/.test(
+      line,
+    )
+  )
+    return 'Initiated'
+  if (
+    /\b(no|never|not|isnt|wasnt|werent|wont|cant|couldnt|could|didnt|hasnt|havent|unpaid|unconfirmed|due|will|yet to|to be|without|missing|request|claim|quote|target|proposed|wanted|promised|please|planned|potential|unsettled|has yet|yet|can|expect|allowed|cannot|has not|no longer|awaited|inquire|unsure|confirm whether|possible|to receive|to make|to return|promotional|future|eligible|once|when|notified|before|until|await)\b/.test(
+      line,
+    )
+  )
+    return 'Unclear'
+  // Distinguish movement toward the buyer from consent or a request received by a store.
+  if (
+    /\b(?:consent|instructions?|paperwork|notice|message|details?|confirmation|documents?|case|application|form|email|acknowledg(?:e)?ment)\b.{0,20}\breceived\b|\breceived (?:a |the |your )?(?:message|email|notice|approval|confirmation)\b|\bcleared for\b/.test(
+      line,
+    )
+  )
+    return 'Unclear'
+  if (
+    restoredBalance ||
+    /\b(?:returned(?: (?:xlm|usdc|\d+(?:\.\d+)?)){0,2} to (?:the )?(?:buyer|customer|you)|(?:refund|funds|payout|reimbursement)\b.{0,32}\b(?:has arrived|have arrived|reached (?:the |your )?(?:wallet|buyer|customer|customers wallet|buyers wallet))|(?:buyer|customer) confirm(?:s|ed) receipt|funds back with (?:the )?(?:customer|buyer))\b/.test(
+      line,
+    )
+  )
+    return 'Paid'
+  if (
+    /\b(paid|sent|completed|credited|received|refunded|posted|settled|deposited|delivered|reimbursed|(?:transfer|payment|payout|refund|credit) (?:successful|succeeded|complete)|(?:refund|funds|payment|deposit|payout) (?:has |have )?(?:arrived|landed)|successfully transferred|(?:refund|reimbursement|credit|payout|transfer|payment|deposit) (?:has )?(?:went through|gone through|cleared|was successful|was a success)|funds (?:were )?returned successfully|returned (?:back )?to (?:you|your (?:wallet|account|balance))|(?:added|posted) to your (?:wallet|balance)|balance increased\b.*\brefund|you (?:got|have got) .{1,32} back|successfully (?:refunded|returned to (?:you|your wallet)))\b/.test(
       line,
     )
   )
@@ -200,6 +318,8 @@ export function comparison(claim: Claim, ledger: Ledger) {
       Purchase: 'Purchase amount is separate from the refund.',
       Balance: 'A balance is not a payment.',
       Fee: 'Fees never count toward the refund.',
+      'Refund policy': 'This describes a store policy. Check the refund timeline for an actual payment.',
+      'Cash change': 'Cash change at checkout is separate from a refund.',
       Approved: 'Approval alone moves no money.',
       'Other rail': 'This line describes a different currency or payment system.',
     }[claim.status]

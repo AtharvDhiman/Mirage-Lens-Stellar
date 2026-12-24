@@ -376,3 +376,31 @@
 .scan .scan-drop small + small {
   margin-top: 4px;
 }
+.scan .context-note {
+  background: var(--scan-inset);
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  margin: 14px 0;
+  padding: 15px 18px;
+}
+.scan .context-note div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.scan .context-note strong {
+  font-weight: 560;
+  margin-right: 6px;
+}
+.scan .context-note span {
+  background: #b9e2ff13;
+  color: var(--green);
+  font-size: 12px;
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+.scan .context-note p {
+  margin: 7px 0 0;
+  font-size: 14px;
+}

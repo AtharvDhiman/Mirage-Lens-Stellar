@@ -817,7 +817,9 @@ function Workspace({ mode, orderId: initial, onOpen, examples = [] }: Props) {
                       'Refunded',
                       'Needs review',
                     ].map((f) => (
-                      <option key={f}>{f}</option>
+                      <option key={f} value={f}>
+                        {f === 'Refunded' ? 'Settled' : f}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -875,7 +877,11 @@ function Workspace({ mode, orderId: initial, onOpen, examples = [] }: Props) {
                         <small>{short(item.id)}</small>
                       </span>
                       <span>
-                        {state}{' '}
+                        {state === 'Refunded'
+                          ? item.paid === item.amount
+                            ? 'Fully refunded'
+                            : 'Approval paid'
+                          : state}{' '}
                         <small>
                           {state === 'Partial' || state === 'Approved'
                             ? fmt(item.approved - item.paid) + ' ' + unit(item.asset) + ' due'

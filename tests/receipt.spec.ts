@@ -88,3 +88,20 @@ test('two identical USDC amounts require references and edits are never added to
     expect(masked).not.toContain(token)
   expect(JSON.parse(masked).returned).toBe('2 USDC')
 })
+
+test.describe('Touch scanner', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 360, height: 780 } })
+  test('a refund policy stays separate from payments and clears with the image', async ({ page }) => {
+    await page.goto('#/demo/partial')
+    await page.getByRole('button', { name: 'Scan receipt' }).tap()
+    await page.getByTestId('receipt-input').setInputFiles(image('STRICTLY NO CASH REFUND'))
+    await expect(page.getByTestId('context-note')).toContainText('Refund wording', { timeout: 45000 })
+    await expect(page.locator('.scan dt').first()).toHaveText('OCR · Refund policy')
+    await expect(page.getByTestId('scan-comparison')).toContainText('store policy')
+    await expect(page.getByTestId('payout-match')).toHaveCount(0)
+    await expect(page.locator('.amount b')).toHaveText(['40', '25', '15'])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.getByRole('button', { name: 'Clear images' }).tap()
+    await expect(page.getByTestId('context-note')).toHaveCount(0)
+  })
+})

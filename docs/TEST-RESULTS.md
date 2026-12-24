@@ -4,13 +4,13 @@ The public orders are Testnet transactions. Synthetic mutations, browser adapter
 
 | Check | Observed result |
 | --- | --- |
-| `npm ci`, `npm run check` | Node 22.19.0 on Windows. 140 unit tests passed in ten files, including 21 receipt and wording checks, six new vision checks, four merchant queue tests and five additional [verification tests](VERIFICATION.md). TypeScript, ESLint, Prettier and production build passed. 41 emitted files passed the static allowlist. npm audit reported zero known vulnerabilities. |
+| `npm ci`, `npm run check` | Node 22.19.0 on Windows. 190 unit tests passed in 13 files, including 37 receipt context and measurement tests, eight scoped [review tests](REVIEW.md) and five offline study checks. TypeScript, ESLint, Prettier and production build passed. 43 emitted files passed the static allowlist. npm audit reported zero known vulnerabilities. |
 | Contract | [13 passing Rust tests](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/actions/runs/51538293554). Authorization trees, two distinct parties, insufficient funds, rollback, replay protection, stale calls, cap and final-slot rules, storage, restoration, reset and compiled Wasm. Native and synthetic credit-asset tests used real SAC utilities. |
 | Build identity | The optimized 9,881-byte Wasm from Linux CI and the independent WSL CLI build matched. The executable and fetched code were checked against the [deployment digest](../deployments/testnet.json). |
-| Testnet reads | At ledgers 6421705, 6421706 and 6421707, the verifier confirmed 25/15 and 40/0 XLM and 2/0 USDC returned/remaining. It matched 17 transaction hashes. Net buyer transfers excluding fees were −75 XLM, −60 XLM and −1 USDC. Live Varial verification at ledger 6421276 confirmed another four hashes and 100/0 XLM. |
+| Testnet reads | At ledgers 6422214, 6422215 and 6422217, the verifier confirmed 25/15 and 40/0 XLM and 2/0 USDC returned/remaining. It matched 17 transaction hashes. Net buyer transfers excluding fees were −75 XLM, −60 XLM and −1 USDC. Live Varial verification at ledger 6422230 confirmed another four hashes and 100/0 XLM. |
 | Testnet simulation | Duplicate installment and overpayment returned contract errors 8 and 9. Read-back stayed at 25. These failures were simulated. [Captured observations](../evidence/testnet/bundle.json). |
 | Release pipeline | [Check and publish](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/actions/workflows/release.yml) uses a clean checkout, locked install, web checks, browser tests and compiled contract tests before Pages deployment. |
-| Browser suite | 24 deterministic tests plus four opt-in live checks passed on the production preview. Chromium 161.0.8219.4 and WebKit 27.2 ran in new contexts. Six emulated widths covered 360, 390, 768, 860, 1024 and 1440 pixels. Physical phones remain untested. |
+| Browser suite | 34 deterministic tests plus four opt-in live checks passed on the production preview. Chromium 161.0.8219.4 and WebKit 27.2 ran in new contexts. Emulated widths included 320, 360, 390, 768, 860, 1024 and 1440 pixels. Physical phones remain untested. |
 | Public links | Stellar Expert rendered the expected Testnet contract and all 21 transaction summaries with successful status. The downloaded sample PNG matched the repository file byte for byte. Local OCR found its 40 XLM claim and a 15 XLM discrepancy. |
 
 ## Stellar interface update
@@ -21,9 +21,9 @@ The nine-file benchmark matched 9/9 expectations per browser in 3.392 seconds on
 
 ## Receipt and merchant checks
 
-The [72-image benchmark](STATUS-EVALUATION.md) reported 63/72 matching status labels for the revised rules and 64/72 when considering optional text suggestions on unresolved rows. The assisted policy made five incorrect definitive suggestions. The independent ten-line VisionPsy2 test is documented in [OCR.md](OCR.md#paired-status-check). Neither benchmark measures human performance.
+[Real retail scans](FIELD-VALIDATION.md) produced correct decisions on all three keyword flags for 327/361 images. Refund wording was found on 65/74 positive receipts. On the [120-image synthetic benchmark](STATUS-EVALUATION.md), the assisted policy initially matched 99/120 with two false Paid results. After reviewing the errors it matched all 120, including 20 unclear cases. This is a regression score. The independent ten-line VisionPsy2 test is documented in [OCR.md](OCR.md#paired-status-check). Neither benchmark measures human performance.
 
-Browser tests exercise one-click receipt scanning, local wording review, masked export after edits and reference matching for equal USDC amounts. The merchant desk separates 15 XLM outstanding from 0 USDC due across four archived orders. Filtering to unpaid cases left one masked row. A [proposed usability study](../submission/USABILITY.md) covers human review.
+Browser tests exercise one-click receipt scanning, local wording review, masked export after edits and reference matching for equal USDC amounts. The merchant desk separates 15 XLM outstanding from 0 USDC due across four archived orders. Filtering to unpaid cases left one masked row. An [opt-in volunteer study](../submission/USABILITY.md) covers human review. Its automated tests simulate participation. No human responses were collected.
 
 ## Reconciliation scorecard
 

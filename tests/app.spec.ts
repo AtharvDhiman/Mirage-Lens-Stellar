@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+const archive: typeof import('../evidence/varial/archive.json') = JSON.parse(
+  readFileSync('evidence/varial/archive.json', 'utf8'),
+)
 const config = JSON.parse(readFileSync('deployments/testnet.json', 'utf8'))
 const live = !!process.env.LENS_LIVE
 test('no-wallet walkthrough, exclusions, masked pack, deep links, import and reset', async ({
@@ -31,7 +34,9 @@ test('no-wallet walkthrough, exclusions, masked pack, deep links, import and res
   await page.getByText('Try the completed case').click()
   await expect(page.locator('.amount b')).toHaveText(['40', '40', '0'])
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Fully refunded' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Approved refund paid' })).toBeVisible()
+  await expect(page.locator('.mobile-result strong')).toHaveText('Approved refund paid')
+  await expect(page.locator('.verdict')).toContainText('Net purchase cost before fees · 60 XLM')
   await page.getByRole('link', { name: '1. Approval' }).click()
   await expect(page.locator('.amount b')).toHaveText(['40', '0', '40'])
   await page.getByText('2. First payout').click()
@@ -64,6 +69,43 @@ test('no-wallet walkthrough, exclusions, masked pack, deep links, import and res
     ),
   ).toEqual([])
   expect(errors).toEqual([])
+})
+test('only a full-price return gets the fully refunded verdict', async ({ page }) => {
+  // Serve the recorded Varial order to the lookup UI without relying on live Testnet history.
+  const { instance, state, transactions } = archive
+  await page.route('https://soroban-testnet.stellar.org/**', async (route) => {
+    const { id, method, params } = route.request().postDataJSON()
+    let result: unknown
+    switch (method) {
+      case 'getNetwork':
+        result = { passphrase: config.network }
+        break
+      case 'getLedgerEntries':
+        result = {
+          latestLedger: state.latestLedger,
+          entries: [instance, ...state.entries].filter((entry) => params.keys.includes(entry.key)),
+        }
+        break
+      case 'getEvents':
+        result = {
+          events: transactions
+            .filter((tx) => tx.ledger === params.startLedger)
+            .map(({ hash, ledger }) => ({ txHash: hash, ledger })),
+        }
+        break
+      case 'getTransaction':
+        result = transactions.find((tx) => tx.hash === params.hash)
+        break
+      default:
+        throw Error('Unexpected lookup method ' + method)
+    }
+    await route.fulfill({ json: { jsonrpc: '2.0', id, result } })
+  })
+  await page.goto('#/verify')
+  await page.getByRole('button', { name: 'Varial purchase' }).click()
+  await expect(page.locator('.amount b')).toHaveText(['100', '100', '0'])
+  await expect(page.getByRole('heading', { name: 'Fully refunded' })).toBeVisible()
+  await expect(page.locator('.mobile-result strong')).toHaveText('Fully refunded')
 })
 test('receipt scan, local editing and undo never change returned funds', async ({ page }) => {
   const errors: string[] = []
@@ -191,6 +233,8 @@ test('Circle USDC replay, masked report, import and issuer comparison work offli
   await page.getByRole('link', { name: 'USDC', exact: true }).click()
   await expect(page.locator('.amount b')).toHaveText(['2', '2', '0'])
   await expect(page.locator('.verdict')).toContainText('3 USDC')
+  await expect(page.getByRole('heading', { name: 'Approved refund paid' })).toBeVisible()
+  await expect(page.locator('.verdict')).toContainText('Net purchase cost before fees · 1 USDC')
   await page.getByText('1. Approval').click()
   await expect(page.locator('.amount b')).toHaveText(['2', '0', '2'])
   await page.getByText('2. First payout').click()
@@ -229,7 +273,9 @@ if (live)
     await page.getByRole('button', { name: 'Circle USDC' }).click()
     await expect(page.locator('.amount b')).toHaveText(['2', '2', '0'], { timeout: 65000 })
     await expect(page.locator('.verdict')).toContainText('2 USDC')
+    await expect(page.getByRole('heading', { name: 'Approved refund paid' })).toBeVisible()
     await page.getByRole('button', { name: 'Varial purchase' }).click()
     await expect(page.locator('.amount b')).toHaveText(['100', '100', '0'], { timeout: 65000 })
     await expect(page.locator('.verdict')).toContainText('100 XLM')
+    await expect(page.getByRole('heading', { name: 'Fully refunded' })).toBeVisible()
   })

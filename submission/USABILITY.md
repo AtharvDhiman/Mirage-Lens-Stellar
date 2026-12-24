@@ -1,26 +1,52 @@
 # Merchant and buyer usability protocol
 
-This is a proposed study with synthetic examples. No participant results, adoption or time savings are claimed. The browser checks cover the interactions. They cannot measure user understanding.
+[Open the volunteer study](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/study) on the device you want to test. This optional pilot uses public Testnet examples and a fictional store receipt. There are no participant results, physical device findings, adoption figures or time savings to report here.
 
-## Setup
+## Run one task
 
-Use the [partial order](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/partial) on a phone and a desktop. Do not connect a wallet. Ask participants to use only the fictional receipt. Record the task, device class, completion time, outcome and a short explanation with consent. Omit names, account IDs, screenshots and merchant data. Do not ask anyone to share login details or sign a transaction.
+1. Assign one role and task before showing any answers below. Ask the volunteer to choose the task and device class, read the notice and opt in. They may stop or discard the response at any point. No wallet, sign-in, real receipt or transaction is needed.
+2. Choose **Open example**. The ordinary Lens or merchant view opens in a new tab. Ask the volunteer to use only that example and return to the study tab. Avoid coaching. If the volunteer asks for help, record that distinction in the feedback step.
+3. Choose **Record answers** or **I couldn’t finish**. The latter drops any partial answers. Select the outcome and biggest obstacle, then **Review response**. The explanation becomes visible at this point. Ask which evidence affected the decision and what they would share. Avoid recording personal details.
+4. The volunteer can inspect **Preview the exact JSON** and choose whether to download `mirage-study.json`. Nothing submits the response. Accept a file only with separate permission. **Discard and clear** resets the study in this tab. Delete downloaded files separately, including any saved public reports. Reloading starts over.
 
-## Task cards
+## Physical phone checklist
 
-Show only the task wording. Keep the expected outcome hidden until the debrief.
+Use a real phone for a physical run. Keep browser automation and human findings in different records.
 
-| Role | Task | Observable success |
+- Open the study in the phone browser. Check portrait and landscape, larger system text and the device's screen reader. Verify each choice is readable and each step receives focus.
+- Test switching between the example and study tabs without losing the task. If tabs are blocked, select **I couldn’t finish** and **A technical problem**. A browser reload can lose an in-memory attempt. Count those losses separately if observed.
+- On an export task, inspect the file in the phone's downloads or file app. Record any inability to open the report. Do not ask the volunteer to share a screenshot or the report.
+- Before leaving, discard the response and confirm that the device and consent choices are blank. Only collect feedback the volunteer deliberately offers.
+
+## Task key for facilitators
+
+Keep this table out of view until the debrief. The answer codes refer to [the task definitions](../src/study/tasks.ts). The study does not monitor the example tab or inspect downloaded files. Reported choices alone cannot establish that a file was saved or that a reference was checked.
+
+| Task | Observable success | Expected answer codes |
 | --- | --- | --- |
-| Buyer | The store sent a receipt for 40 XLM. Decide whether the ticket can be closed. | Identifies 25 received, 15 outstanding and explains why the other wallet's transfer cannot close the case. |
-| Support | Use the fictional image and give a merchant enough information to investigate. | Finds the discrepancy, exports a masked report, and requests the missing payment or its transaction reference without sharing the image. |
-| Merchant | Find every unpaid case and prepare an export of only those cases. | Filters the four orders to one, reports 15 XLM due and no outstanding USDC, and downloads exactly one masked data row. |
-| Merchant | Decide whether two equal USDC transfers describe the same payment. | Identifies distinct installment IDs, a total of 2 USDC returned against 2 approved and a 1 USDC net purchase cost. |
+| Buyer · Check a refund | Keeps the 40 XLM ticket open. Identifies 25 received, 15 outstanding and a transfer to another wallet. | `ticket=open`, `amount=xlm25`, `transfer=recipient` |
+| Support · Save evidence | Saves the masked report and requests 15 XLM or its transaction reference without sharing the image. | `report=masked`, `request=missing` |
+| Merchant · Unpaid orders | Filters four archived orders to one with 15 XLM due and no unpaid USDC. The CSV has one data row. | `due=partial`, `rows=one` |
+| Merchant · Equal payouts | Identifies distinct installment IDs, 2 USDC returned against 2 approved and a 1 USDC net cost. | `payouts=separate`, `net=one` |
 
-## Decision criteria
+## Summarize volunteered responses offline
 
-The primary measure is incorrect closure of an unpaid ticket. Treat any such error as a problem to investigate before a larger trial. Separate successful independent completions from assisted attempts, abandonments and technical failures. Record time to first correct answer. Ask which evidence changed the decision and which details the participant would share.
+1. With separate permission, put one copy of each unedited study export directly in `.local/study/` under the repository root. Create the directory if needed. Git ignores it. Keep test fixtures and unrelated JSON elsewhere.
+2. With dependencies installed, run `npm run study:summary` from the repository root. It accepts no arguments, uses no network and writes no report file. A missing or empty directory yields no results.
+3. Check the valid and rejected counts first. Only regular, unlinked JSON files up to 4 KiB with the exact v1 fields, task choices and timing rules are accepted. Rejected inputs contribute no answers. Any rejected file or unsafe folder causes a nonzero exit. The tool omits filenames, individual responses and times from the output.
+4. Review incorrect buyer closures first. Check which tasks have technical blocks or incorrect answers and use the reported obstacles to plan follow-up. Delete local copies when the agreed retention period ends.
 
-For a comparison, give half the participants the public transaction links first and the other half the Lens workflow first. Use equivalent fresh cases with different amounts before drawing performance conclusions. Report the sample size, order of exposure, missing data, median time and failure counts. Do not present automated browser timings as human completion times.
+Each file counts once, including repeated downloads. **Files** includes blocked and abandoned attempts. **Independent** and **Assisted** each show fully correct submissions divided by submissions in that category. **Any wrong** counts a response once if it contains a specific incorrect answer. **Any unsure** counts a response once if any choice was unsure. These columns can overlap. Device and obstacle counts cover all valid submissions. The questionnaire has no numeric experience scale, so no rating is inferred.
 
-[Reproducible software checks](../docs/TEST-RESULTS.md) · [Merchant workflow](../docs/WALLET.md) · [Verification limits](../docs/VERIFICATION.md)
+[Summary implementation](../scripts/study-summary.ts) · [Synthetic in-memory checks](../tests/study-summary.test.ts)
+
+## Interpreting a response
+
+The [study](../src/study/Study.tsx) uses in-memory choices. Its `mirage-study-v1` file contains only the schema name, task, self-selected device class, answer codes, outcome, biggest obstacle and elapsed seconds. It omits names, free text, addresses, dates, device identifiers and receipts. Ordinary page loads still contact the site host. A file shared by message may reveal its sender through the channel.
+
+- Flag every buyer `ticket=close` as an incorrect closure, even if other choices match. Investigate any such error before a larger trial. Count `unsure` separately.
+- Report independent and assisted answers separately. Keep abandoned and technical attempts in the denominator. A submitted answer can be incorrect. Record observed missing attempts separately. The files contain no participant IDs for deduplication.
+- The timer starts on the first **Open example** tap. It stops at **Record answers** or **I couldn’t finish**. It includes navigation and answer selection, rounds to whole seconds and may be affected by device suspension. A missing start produces `null`. The measure cannot establish time to first correct answer.
+- For a comparative trial, counterbalance public transaction links and Lens using fresh cases with different amounts. Collect time to first correct answer separately with consent. Report the sample size, exposure order, missing data, median times and failure counts. Do not present automated browser timings as human completion times.
+
+[Browser checks](../tests/study.spec.ts) · [Reproducible software checks](../docs/TEST-RESULTS.md) · [Merchant workflow](../docs/WALLET.md) · [Verification limits](../docs/VERIFICATION.md)

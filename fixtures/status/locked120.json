@@ -1,0 +1,482 @@
+[
+  [
+    "Refund rolled back: 8 USDC",
+    "Reversed"
+  ],
+  [
+    "Customer refund 31.07 USDC sent for processing",
+    "Initiated"
+  ],
+  [
+    "Transfer error / 43.9 XLM refund failed",
+    "Failed"
+  ],
+  [
+    "Refund record for 2 USDC is unreadable.",
+    "Unclear"
+  ],
+  [
+    "Approval recorded: 20.3 XLM refund",
+    "Approved"
+  ],
+  [
+    "Could not complete the 12.125 XLM refund.",
+    "Failed"
+  ],
+  [
+    "9 USDC refund is still pending",
+    "Initiated"
+  ],
+  [
+    "9.80 USDC refund credit reversed on customer account.",
+    "Reversed"
+  ],
+  [
+    "Unable to verify whether 31 USDC was returned.",
+    "Unclear"
+  ],
+  [
+    "24.6 XLM refund marked both pending and complete",
+    "Unclear"
+  ],
+  [
+    "Your 1.84 XLM refund has been undone.",
+    "Reversed"
+  ],
+  [
+    "Refund 8 USDC — PAID / FAILED",
+    "Unclear"
+  ],
+  [
+    "Customer copy / Refund / 6.40 USDC",
+    "Unclear"
+  ],
+  [
+    "Refund complete. Customer received 4.25 XLM.",
+    "Paid"
+  ],
+  [
+    "Previously credited refund of 12.75 USDC taken back.",
+    "Reversed"
+  ],
+  [
+    "Return of 7 XLM is underway.",
+    "Initiated"
+  ],
+  [
+    "18 USDC credited back to your wallet.",
+    "Paid"
+  ],
+  [
+    "Refund status / 2 XLM / Confirming",
+    "Initiated"
+  ],
+  [
+    "Refund request for 5 USDC was turned down.",
+    "Failed"
+  ],
+  [
+    "Customer balance restored by 36.7 XLM on refund.",
+    "Paid"
+  ],
+  [
+    "21 XLM refund unsuccessful. Try again.",
+    "Failed"
+  ],
+  [
+    "Refund amount: 14.99 USDC",
+    "Unclear"
+  ],
+  [
+    "The 1.25 USDC refund was rejected by the recipient's wallet.",
+    "Failed"
+  ],
+  [
+    "Refund settled; 3 XLM is back in your account.",
+    "Paid"
+  ],
+  [
+    "We returned 0.85 USDC to you today.",
+    "Paid"
+  ],
+  [
+    "13.8 XLM refund awaiting settlement",
+    "Initiated"
+  ],
+  [
+    "Your refund of 28 USDC is on its way.",
+    "Initiated"
+  ],
+  [
+    "Customer's account credited with 41 USDC for the return.",
+    "Paid"
+  ],
+  [
+    "Refund failed: 13.50 USDC",
+    "Failed"
+  ],
+  [
+    "Return authorized for refund • 53 XLM",
+    "Approved"
+  ],
+  [
+    "Refund of 18.75 XLM requested?",
+    "Unclear"
+  ],
+  [
+    "39 XLM refund withdrawn by merchant",
+    "Reversed"
+  ],
+  [
+    "Refund details missing (45.03 XLM)",
+    "Unclear"
+  ],
+  [
+    "Shopper received the full 2.4 XLM refund.",
+    "Paid"
+  ],
+  [
+    "11.25 USDC refund entered the processing queue.",
+    "Initiated"
+  ],
+  [
+    "Return approved | Refund due: 3.29 USDC",
+    "Approved"
+  ],
+  [
+    "Wallet credit received: refund of 0.50 USDC",
+    "Paid"
+  ],
+  [
+    "Refund delivered to buyer | 12 XLM",
+    "Paid"
+  ],
+  [
+    "The 11 XLM refund reached the customer's wallet.",
+    "Paid"
+  ],
+  [
+    "Buyer confirms receipt of 54.06 XLM back.",
+    "Paid"
+  ],
+  [
+    "Refund permission confirmed (9.99 USDC)",
+    "Approved"
+  ],
+  [
+    "We started your 6.82 USDC refund.",
+    "Initiated"
+  ],
+  [
+    "Refund in progress — 15 XLM",
+    "Initiated"
+  ],
+  [
+    "Refund in transit to customer: 8.1 XLM",
+    "Initiated"
+  ],
+  [
+    "Refund reversed • 26 XLM",
+    "Reversed"
+  ],
+  [
+    "14 USDC refund signed off by supervisor",
+    "Approved"
+  ],
+  [
+    "Refund posted to your balance (+25 USDC)",
+    "Paid"
+  ],
+  [
+    "Refund initiated: 0.96 XLM",
+    "Initiated"
+  ],
+  [
+    "Refund of 72 XLM has management approval.",
+    "Approved"
+  ],
+  [
+    "0.74 XLM refund blocked by account error",
+    "Failed"
+  ],
+  [
+    "Seller voided refund of 13.4 XLM",
+    "Reversed"
+  ],
+  [
+    "Your refund of 7.49 USDC has arrived.",
+    "Paid"
+  ],
+  [
+    "Staff approved the 11.2 XLM refund request.",
+    "Approved"
+  ],
+  [
+    "Is my refund for 12 USDC still pending?",
+    "Unclear"
+  ],
+  [
+    "Authorized refund amount — 12.60 USDC",
+    "Approved"
+  ],
+  [
+    "Refund of 27.44 USDC authorized but not issued.",
+    "Approved"
+  ],
+  [
+    "Error issuing your 23.25 USDC refund. No funds sent.",
+    "Failed"
+  ],
+  [
+    "The 4.95 USDC refund was cancelled.",
+    "Reversed"
+  ],
+  [
+    "Seller agreed to refund 1.75 XLM.",
+    "Approved"
+  ],
+  [
+    "Canceled refund | 10.05 XLM",
+    "Reversed"
+  ],
+  [
+    "Refund denied — 6.47 USDC",
+    "Failed"
+  ],
+  [
+    "Funds back with customer: 102.50 XLM",
+    "Paid"
+  ],
+  [
+    "Refund transfer started (54.99 USDC)",
+    "Initiated"
+  ],
+  [
+    "Customer asked about a 5 XLM refund.",
+    "Unclear"
+  ],
+  [
+    "Refund void confirmed — 7.09 XLM",
+    "Reversed"
+  ],
+  [
+    "Payout pending on refund of 47.003 XLM",
+    "Initiated"
+  ],
+  [
+    "Refund submitted for 23.45 XLM; awaiting confirmation.",
+    "Initiated"
+  ],
+  [
+    "You have been approved for a refund of 0.625 XLM.",
+    "Approved"
+  ],
+  [
+    "Refund of 64.25 USDC may have been issued.",
+    "Unclear"
+  ],
+  [
+    "Refund request accepted for 45 USDC; payout not started.",
+    "Approved"
+  ],
+  [
+    "Unsure if the 73 XLM refund was canceled.",
+    "Unclear"
+  ],
+  [
+    "Did the 27 XLM refund go through?",
+    "Unclear"
+  ],
+  [
+    "Your funds are back. Refunded 8.9 XLM.",
+    "Paid"
+  ],
+  [
+    "We couldn't return 15 XLM to your wallet.",
+    "Failed"
+  ],
+  [
+    "Processing a refund of 80.6 XLM",
+    "Initiated"
+  ],
+  [
+    "Customer canceled the refund request for 34 USDC.",
+    "Reversed"
+  ],
+  [
+    "Was a refund of 52 XLM approved or refused?",
+    "Unclear"
+  ],
+  [
+    "Merchant authorizes return of 17 XLM",
+    "Approved"
+  ],
+  [
+    "Approved refund total 2 USDC | Ready to issue",
+    "Approved"
+  ],
+  [
+    "Refund queued | 4.50 USDC",
+    "Initiated"
+  ],
+  [
+    "Waiting for the 0.75 USDC refund to clear.",
+    "Initiated"
+  ],
+  [
+    "Refund of 4.8 XLM rejected",
+    "Failed"
+  ],
+  [
+    "The 105 USDC refund is being processed.",
+    "Initiated"
+  ],
+  [
+    "21.035 XLM refunded directly to you",
+    "Paid"
+  ],
+  [
+    "Refund status unavailable | 3.05 USDC",
+    "Unclear"
+  ],
+  [
+    "Permission granted to refund 8 USDC.",
+    "Approved"
+  ],
+  [
+    "Refund credit removed from customer balance (44 USDC)",
+    "Reversed"
+  ],
+  [
+    "We rolled back your 22 XLM refund.",
+    "Reversed"
+  ],
+  [
+    "Refund estimate 9 XLM",
+    "Unclear"
+  ],
+  [
+    "Refund cancellation confirmed for 15.27 USDC.",
+    "Reversed"
+  ],
+  [
+    "9.95 USDC refund paid out to purchaser",
+    "Paid"
+  ],
+  [
+    "Refund attempt unsuccessful | 86 XLM",
+    "Failed"
+  ],
+  [
+    "Refund for 19 XLM submitted. Settlement pending.",
+    "Initiated"
+  ],
+  [
+    "Refund decision: approved and declined | 19.75 USDC",
+    "Unclear"
+  ],
+  [
+    "Refund approved for 6.50 USDC. No funds sent.",
+    "Approved"
+  ],
+  [
+    "OK to issue customer refund: 4 XLM",
+    "Approved"
+  ],
+  [
+    "Failed to credit customer refund of 68 XLM.",
+    "Failed"
+  ],
+  [
+    "Possible refund of 16.2 XLM",
+    "Unclear"
+  ],
+  [
+    "Reversal complete for the 2.35 USDC refund.",
+    "Reversed"
+  ],
+  [
+    "Merchant declined the 2.07 XLM refund request.",
+    "Failed"
+  ],
+  [
+    "32.05 XLM refund cleared for release",
+    "Approved"
+  ],
+  [
+    "6 USDC refund retracted before payout",
+    "Reversed"
+  ],
+  [
+    "Check refund status for 10.50 USDC.",
+    "Unclear"
+  ],
+  [
+    "REFUND PAID / Recipient received 63.12 USDC",
+    "Paid"
+  ],
+  [
+    "No status recorded for 0.98 XLM refund",
+    "Unclear"
+  ],
+  [
+    "Refund of 110 XLM was issued in error and reversed.",
+    "Reversed"
+  ],
+  [
+    "Merchant consent received for a 38.09 XLM refund.",
+    "Approved"
+  ],
+  [
+    "Refund transaction annulled for 3.105 XLM",
+    "Reversed"
+  ],
+  [
+    "Refund delivery failed for 99 USDC.",
+    "Failed"
+  ],
+  [
+    "Balance includes your completed refund of 5.75 USDC.",
+    "Paid"
+  ],
+  [
+    "Customer refund 50.16 XLM did not go through.",
+    "Failed"
+  ],
+  [
+    "7 USDC could not be refunded.",
+    "Failed"
+  ],
+  [
+    "Refund refused (35.08 USDC)",
+    "Failed"
+  ],
+  [
+    "Returned to customer in full — 16.80 USDC",
+    "Paid"
+  ],
+  [
+    "Unable to process refund for 10 USDC.",
+    "Failed"
+  ],
+  [
+    "Refund canceled in full: 61 XLM",
+    "Reversed"
+  ],
+  [
+    "Started returning 16 USDC to your balance.",
+    "Initiated"
+  ],
+  [
+    "Refund not issued: authorization failed for 19.60 USDC.",
+    "Failed"
+  ],
+  [
+    "Refund decision: granted in full, 90 USDC",
+    "Approved"
+  ],
+  [
+    "Refund of 17.49 USDC called off by seller.",
+    "Reversed"
+  ]
+]

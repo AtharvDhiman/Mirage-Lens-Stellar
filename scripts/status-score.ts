@@ -1,13 +1,23 @@
-import { parse } from '../src/scan/claims'
+import { parse, reviewableWording } from '../src/scan/claims'
 import { classifyText, normalizeStatus, reviewText } from '../src/scan/status-model'
 import training from '../src/scan/status-examples.json'
 import { readFileSync } from 'node:fs'
 const development = process.argv.includes('--development')
-const file = development ? 'holdout' : process.argv.includes('--validation') ? 'blind' : 'final'
+const file = development
+  ? 'holdout'
+  : process.argv.includes('--validation')
+    ? 'blind'
+    : process.argv.includes('--previous')
+      ? 'final'
+      : process.argv.includes('--challenge')
+        ? 'unseen'
+        : 'locked120'
 export const holdout: [string, string][] = JSON.parse(
   readFileSync('fixtures/status/' + file + '.json', 'utf8'),
 )
-console.log(file === 'final' ? 'Independent final test' : 'Reviewed development set · ' + file)
+console.log(
+  file === 'locked120' ? '120 synthetic regression examples' : 'Reviewed development set · ' + file,
+)
 
 export function score(lines: string[]) {
   const examples = new Set(Object.values(training).flat().map(normalizeStatus))
@@ -46,7 +56,8 @@ export function score(lines: string[]) {
   }
   const raw = (line: string) => classifyText(line).prediction
   const rules = (line: string) => parse(line).status
-  const hybrid = (line: string) => (rules(line) === 'Unclear' ? reviewText(line) : rules(line))
+  const hybrid = (line: string) =>
+    rules(line) === 'Unclear' && reviewableWording(line) ? reviewText(line) : rules(line)
   console.table({
     rules: summary(rules),
     'text ML (raw)': summary(raw),
