@@ -631,6 +631,8 @@ fn reset_is_unknown_not_a_fresh_balance() {
     let t = Case::native();
     let id = t.approved();
     let reset = Case::native();
+    // Only the public bytes survive a reset. Host object handles belong to one Env.
+    let id = BytesN::from_array(&reset.env, &id.to_array());
     assert_eq!(
         reset.client().try_get_order(&id),
         Err(Ok(Error::MissingOrder))

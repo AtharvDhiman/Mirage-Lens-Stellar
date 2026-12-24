@@ -4,14 +4,14 @@ The contract routes a purchase and each payout directly through a Stellar Asset 
 
 ## Rebuild and inspect
 
-Install a C linker, Rustup, Node.js and npm. Run from the repository root.
+Install a C linker, Rustup, Node.js, npm and [Stellar CLI 30.1.0](https://github.com/stellar/stellar-cli/releases/tag/v30.1.0) from its official release. Run from the repository root.
 
 ```sh
 npm run build:contract
 npm run test:contracts
 ```
 
-The wrapper runs `cargo build --locked --release --target wasm32v1-none`, prints SHA-256 of `target/wasm32v1-none/release/refund_lens.wasm` and, in test mode, checks Rust formatting and runs `cargo test --workspace --locked`. Build before invoking Cargo tests directly. The tests load those release bytes into an isolated host. Rust 1.100.1, Soroban SDK 30.1.0 and both manifests are pinned. Deploy these exact bytes without an extra optimization pass. On Windows, either use a native Rust toolchain with MSVC or run the commands inside a Linux checkout on WSL. For a private local Ubuntu compiler cache, the wrapper also recognizes an ignored `.local/rust-location` containing the absolute path of a user-owned, mode 700 `mktemp -d /var/tmp/lens-rust.XXXXXXXX` directory with isolated Rustup and Cargo homes in its `.local` subdirectory. This optional path is unnecessary for CI or native builds.
+The wrapper runs `stellar contract build --locked`, prints SHA-256 of `target/wasm32v1-none/release/refund_lens.wasm` and, in test mode, checks Rust formatting and runs `cargo test --workspace --locked`. Build before invoking Cargo tests directly. The tests load those release bytes into an isolated host. Rust 1.100.1, Soroban SDK 30.1.0 and both manifests are pinned. The CLI optimizes the wasm32v1-none release by default. A direct Cargo-only build is unsupported. Deploy these exact bytes without a further optimization pass. On Windows, either use a native Rust toolchain with MSVC or run the commands inside a Linux checkout on WSL. For a private local Ubuntu compiler cache, the wrapper also recognizes an ignored `.local/rust-location` containing the absolute path of a user-owned, mode 700 `mktemp -d /var/tmp/lens-rust.XXXXXXXX` directory with the CLI binary in `.local/cargo/bin` and isolated Rustup and Cargo homes in its `.local` subdirectory. This optional path is unnecessary for CI or native builds.
 
 Check the contract's instance ledger entry and require its Wasm executable to match this digest. Hash the downloaded contract code bytes too. Inspect the deployment transaction for a direct Wasm executable and match the instance ID. Review the source and compiler inputs before trusting a deployment. A matching current executable alone cannot establish every historical state transition. See [Stellar's deployment verification guide](https://developers.stellar.org/docs/build/guides/conventions/verify-deployed-contract).
 

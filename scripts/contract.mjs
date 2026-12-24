@@ -5,10 +5,10 @@ import { createHash } from 'node:crypto'
 const mode = process.argv[2]
 if (!['test', 'build'].includes(mode)) throw new Error('Use test or build')
 const wasm = 'target/wasm32v1-none/release/refund_lens.wasm'
-const steps = [['build', '--locked', '--release', '--target', 'wasm32v1-none']]
+const steps = [['stellar', 'contract', 'build', '--locked']]
 if (mode === 'test') {
-  steps.unshift(['fmt', '--all', '--', '--check'])
-  steps.push(['test', '--workspace', '--locked'])
+  steps.unshift(['cargo', 'fmt', '--all', '--', '--check'])
+  steps.push(['cargo', 'test', '--workspace', '--locked'])
 }
 function run(executable, args) {
   const { error, status } = spawnSync(executable, args, {
@@ -33,17 +33,17 @@ if (process.platform === 'win32' && existsSync('.local/rust-location')) {
     'root=$PWD',
     'cd ' + cache,
     'test "$(pwd -P)" = "' + cache + '" && test -O . && test "$(stat -c %a .)" = 700 || exit 1',
-    'export PATH="$PWD/.local/cargo/bin:/usr/bin:/bin" CARGO_HOME="$PWD/.local/cargo" RUSTUP_HOME="$PWD/.local/rustup" CARGO_BUILD_JOBS=2',
+    'export PATH="$PWD/.local/cargo/bin:/usr/bin:/bin" CARGO_HOME="$PWD/.local/cargo" RUSTUP_HOME="$PWD/.local/rustup" CARGO_BUILD_JOBS=2 HOME="$PWD/.local/home" XDG_CONFIG_HOME="$PWD/.local/config"',
     'mkdir -p contracts/refund-lens/src',
     'for file in rust-toolchain.toml Cargo.toml Cargo.lock contracts/refund-lens/Cargo.toml contracts/refund-lens/src/lib.rs contracts/refund-lens/src/tests.rs; do cp "$root/$file" "$file"; done',
     ...steps.map(
-      (args) => (args[0] === 'test' ? 'CARGO_TARGET_DIR=target-tests ' : '') + 'cargo ' + args.join(' '),
+      (args) => (args[1] === 'test' ? 'CARGO_TARGET_DIR=target-tests ' : '') + args.join(' '),
     ),
     'mkdir -p "$root/target/wasm32v1-none/release"',
     'cp ' + wasm + ' "$root/' + wasm + '"',
   ].join('\n')
   run('wsl.exe', ['-d', 'Ubuntu', '--exec', 'bash', '-c', command])
 } else {
-  for (const args of steps) run('cargo', args)
+  for (const [executable, ...args] of steps) run(executable, args)
 }
 console.log(wasm, 'SHA256', createHash('sha256').update(readFileSync(wasm)).digest('hex'))
