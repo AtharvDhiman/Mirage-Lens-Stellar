@@ -1,6 +1,7 @@
 import { Wllama } from '@wllama/wllama'
 import wasm from '@wllama/wllama/esm/wasm/wllama.wasm?url'
 import compat from '@wllama/wllama-compat/wasm/wllama.wasm?url'
+import { grammar, visionFeedback } from './vision-status'
 
 const source =
   'https://huggingface.co/qvac/VisionPsy2-490M-GGUF/resolve/6cf5815fe06c87445e4870523d0d27b4225416c9/'
@@ -73,6 +74,8 @@ self.onmessage = async (event: MessageEvent<ArrayBuffer>) => {
     self.postMessage({ progress: 'Reviewing this crop on the device…' })
     const response = await engine.createChatCompletion({
       temperature: 0,
+      grammar,
+      seed: 20261224,
       max_tokens: 12,
       chat_template_kwargs: { enable_thinking: false },
       stream: false,
@@ -87,20 +90,15 @@ self.onmessage = async (event: MessageEvent<ArrayBuffer>) => {
             { type: 'image', data: event.data },
             {
               type: 'text',
-              text: 'What is the printed refund status? Reply with one exact word only: Paid, Approved, Initiated, Failed, Reversed, Unclear. If missing or ambiguous reply Unclear.',
+              text: 'Classify only the printed refund status. A request, amount or missing status is Unclear. A pending or processing payment is Initiated. A denial is Failed. Only an explicit completion can be Paid. Reply with one word: Paid, Approved, Initiated, Failed, Reversed, Unclear.',
             },
           ],
         },
       ],
     })
-    const text = response.choices[0]?.message?.content?.trim() ?? ''
-    const result = ['Paid', 'Approved', 'Initiated', 'Failed', 'Reversed', 'Unclear'].find(
-      (x) => text.toLowerCase() === x.toLowerCase(),
-    )
+    const feedback = visionFeedback(response)
     await engine.exit()
-    self.postMessage(
-      result ? { result } : { problem: 'Model answer rejected. Inspect the crop manually.' },
-    )
+    self.postMessage(feedback)
   } catch {
     self.postMessage({ problem })
   }

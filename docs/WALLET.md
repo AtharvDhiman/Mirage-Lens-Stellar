@@ -30,6 +30,12 @@ A submission acknowledgement is provisional. The client tracks the locally compu
 
 `npx vitest run tests/wallet.test.ts` uses isolated account pairs, SDK-generated transaction envelopes and RPC test doubles. `npx playwright test tests/wallet.spec.ts` runs the actual browser wallet library with simulated extension messages. These tests do not exercise an installed extension or send transactions. The separate Testnet deployment and evidence commands use dedicated throwaway accounts independently of this UI.
 
+### Signed desktop extension exercise
+
+On 24 December 2026 two isolated Testnet profiles used Varial 5.55.0 in Chromium. The buyer signed a 100 XLM purchase. The merchant signed the 100 XLM approval and payouts of 25 and 75 XLM. Four confirmed transactions left zero due. The disposable profiles were removed. The [public evidence](../evidence/varial/README.md) includes transaction links and reproducible account-signature checks. Signatures show which accounts authorized the transactions. Extension use was observed during the test.
+
+Run `npm run verify:varial` offline or `npm run verify:varial -- --live` to query Testnet. The separate [Circle Testnet USDC settlement](../evidence/testnet/README.md#circle-testnet-usdc) used the SDK with dedicated project accounts.
+
 ### Unsigned live exercise
 
 Run `npx tsx tests/wallet-live.ts` after a locked install. This uses the seeded public account identities with a wallet test double and the real Testnet RPC. It checks the deployed Wasm identity, latest reserve and fee, account balances and liabilities, simulated authorization tree and the derived order ID. The adapter throws if asked to connect or sign. The script has no submission step.

@@ -6,7 +6,7 @@
 
 | Time | Action | What to check |
 | --- | --- | --- |
-| 0–10 s | Read **Refund ledger** on the 100 XLM purchase. | The merchant approved 40 XLM. The buyer received 25 XLM. The remaining 15 XLM is the difference. |
+| 0–10 s | Read **Review the figures** on the 100 XLM purchase. | The merchant approved 40 XLM. The buyer received 25 XLM. The remaining 15 XLM is the difference. |
 | 10–20 s | Select **Refund installment**, then **Full transaction details**. | The included 25 XLM has a distinct installment ID and token movement at ledger 6414892. The network fee is separate. |
 | 20–35 s | Select **Transfer to another wallet**. Compare **To** with **Expected buyer**. Then select **Repeated receipt**. | The separate 15 XLM transfer reached a different account. The repeated 25 XLM points to an event already counted. Returned stays at 25 XLM. |
 | 35–45 s | Select **Screenshot claims full refund** and **Refund initiated**. | The synthetic 40 XLM claim overstates the checked total by 15 XLM. An initiated claim has no second payment. |
@@ -22,6 +22,10 @@ Open [Verify on Testnet](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/ve
 | --- | --- | --- |
 | [Partial · 25 / 15 XLM](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify/7578e84eaf0984e6085752908195fec4fdb62c0ed9208d41088199e104316bea) | [Purchase 100](https://stellar.expert/explorer/testnet/tx/7d0d78861b053cfc3ece192c8074bf638ce52d688dbfeee15b13c4c45877ca97) · [Approve 40](https://stellar.expert/explorer/testnet/tx/98dea62cf57ce3705206908083c5d9e2344c8374948a0c32790f4f80eed9a00b) | [25 to the buyer](https://stellar.expert/explorer/testnet/tx/3d672fd7584b101edf0bd86bd5c312aa594acc8e49ce960f1307fc4cf94cb409) |
 | [Complete · 40 / 0 XLM](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify/1a1f762d771d5a76d2e565aeae5d55de2c014984f62adc47f071004aeac2618a) | [Purchase 100](https://stellar.expert/explorer/testnet/tx/b3f0b298aca9a86603f641c2b8dbb4c241db146be45c2eb141dd3a8ac5eebae1) · [Approve 40](https://stellar.expert/explorer/testnet/tx/163df842dc9b11486eed8db2d27e65e706bc44c0f788cc09735172bc39383da6) | [First 25](https://stellar.expert/explorer/testnet/tx/13b67074d82a374a1646b932f550a11af36e44666a05efa7f5a822075d078601) · [Final 15](https://stellar.expert/explorer/testnet/tx/e13f486cc9fce399d1e4e75f316f819ce610a36f6a2c2323abde127d7a68dd1e) |
+| [Circle · 2 / 0 USDC](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify/6f7afd08061bd98c920a147755354ffd22f4244a4440815edf5b0c2ce4ecb18d) | [Purchase 3](https://stellar.expert/explorer/testnet/tx/75d7a1f0ccc6faa88f65cad30dddcab267f7740494dedd427d73950f8080242b) · [Approve 2](https://stellar.expert/explorer/testnet/tx/a0f7dc6dad6ca5db09bc793ed6a683764446355b72cdd5b92216bc9e589c0fee) | [First 1](https://stellar.expert/explorer/testnet/tx/f02ad47a11247a5bcf881d9e9b320bca30c849cb85bd742b743752c35b3d585e) · [Final 1](https://stellar.expert/explorer/testnet/tx/66523fa32294ddeaad974e45d24aeb32ce41a4ed46a1bf1f85803f36a388acbe) |
+| [Varial · 100 / 0 XLM](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify/4819d36447ca632de6fbaa312c14a7e2ebbe8b1893f68f1bdc4a96447bc4d18c) | [Purchase 100](https://stellar.expert/explorer/testnet/tx/ed694104af457c87e5f393b273e8cf4e640a41dea97c64ac6619b2472fc0b989) · [Approve 100](https://stellar.expert/explorer/testnet/tx/5771e00fcaa3c73306a85ad73e9e177d683bdabd8a4472533d25da558dd85e70) | [First 25](https://stellar.expert/explorer/testnet/tx/dfed193b6ea2c37a169126efbf916a4035cdcf01f65580043d9df20cad1af158) · [Final 75](https://stellar.expert/explorer/testnet/tx/e3e62fa15ed6fcf15ae008f9257a08ec1ca60041a90bd46ac52ed9fa325f0713) |
+
+Select **Circle USDC** or **Varial purchase** on the verification screen to check these two additional orders. In the [USDC replay](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/usdc-approved), step through both equal payouts. They count separately because their IDs and transfer events differ. The buyer paid 3 USDC and recovered the 2 USDC approved by the merchant.
 
 The [contract](https://stellar.expert/explorer/testnet/contract/CAS35GAJGNVMCLHMC6VJJRQ6L2YSKT54WQGCJDLRCITVYBLVSQ3RX63B) was [created at ledger 6414876](https://stellar.expert/explorer/testnet/tx/2832b3a9b95b5c7bd7bd77514fcd73725f6d54d8ef1a7c9e5f8f345b4dbf2ffb). The partial order snapshot is from ledger 6414892. The [separate wrong-wallet payment](https://stellar.expert/explorer/testnet/tx/ea3b2a050256a0d99199f1381f20b46905034ffa1b7f28edbfb76fbaf295d03d) occurred later at ledger 6414895 and is included as an exclusion example. It never changed the order.
 
@@ -42,21 +46,22 @@ npm ci
 npm run demo
 ```
 
-Open [the local replay](http://127.0.0.1:4173/Mirage-Lens-Stellar/#/demo/partial). Once built, the local server can run offline with `npm run preview`. The [bundled public evidence](../evidence/testnet/bundle.json) supplies both examples. A second terminal can replay all four snapshots without RPC access.
+Open [the local replay](http://127.0.0.1:4173/Mirage-Lens-Stellar/#/demo/partial). Once built, the local server can run offline with `npm run preview`. The [XLM](../evidence/testnet/bundle.json) and [USDC](../evidence/testnet/usdc.json) captures supply seven dated snapshots. A second terminal can replay them and check the [extension archive](../evidence/varial/) without RPC access.
 
 ```sh
 npm run verify:testnet -- --replay
+npm run verify:varial
 ```
 
-Expect returned amounts of **25, 0, 25 and 40 XLM** in order. For an independent live check while online, run `npm run verify:testnet`. This reads public data and signs nothing. If RPC history has expired or Testnet has reset, **Needs review** means the evidence is incomplete. The archive records past observations and cannot establish current state.
+Expect returned amounts of **25, 0, 25 and 40 XLM** followed by **0, 1 and 2 USDC**. The Varial command checks the separate **100 XLM** settlement. For live checks run `npm run verify:testnet` and `npm run verify:varial -- --live`. Both read public data and sign nothing. If RPC history has expired or Testnet has reset, **Needs review** means the evidence is incomplete. The archive records past observations and cannot establish current state.
 
 ## Judging criteria
 
 | Criterion | Inspect in the product | Code or reproducible evidence |
 | --- | --- | --- |
-| Working product · 30 | Move from the missing 15 XLM to the matching transfer, then check the two real orders. | [Testnet evidence](../evidence/testnet/) · [Browser walkthrough](../tests/app.spec.ts) |
+| Working product · 30 | Move from the missing 15 XLM to the matching transfer, then verify all four orders. | [Testnet evidence](../evidence/testnet/) · [Browser walkthrough](../tests/app.spec.ts) |
 | Innovation · 25 | Inspect how the same successful operation connects a Soroban installment, a token movement and an indexed receipt. | [Contract](../contracts/refund-lens/src/lib.rs) · [XDR inspection and reconciliation](../src/verify.ts) |
 | Market fit · 25 | A customer checks a receipt, support receives a masked report and a merchant sees the unpaid balance. | [Local reader](../src/scan/Scan.tsx) · [Report](../src/pack.ts) · [Merchant desk](../src/wallet/Desk.tsx) |
 | Code quality · 20 | Reproduce duplicate handling, wrong-issuer rejection, exact amounts and incomplete-history behavior. | [Verifier tests](../tests/verify.test.ts) · [Wallet tests](../tests/wallet.test.ts) · [Contract tests](../contracts/refund-lens/src/tests.rs) |
 
-**Scope.** Live payment evidence covers XLM. Circle’s faucet bot check blocked Testnet USDC funding. Wallet tests used simulated extension responses, and mobile browser coverage used emulation. See [test results](../docs/TEST-RESULTS.md) and [the local reader’s limitations](../docs/OCR.md).
+**Scope.** The Varial XLM order used a real desktop extension in isolated profiles. The other three orders used the SDK on Testnet. Error-path tests used simulated extension responses. Mobile browser coverage used emulation. See [test results](../docs/TEST-RESULTS.md) and [the local reader’s limitations](../docs/OCR.md).

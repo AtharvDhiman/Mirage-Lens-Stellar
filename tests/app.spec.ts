@@ -89,7 +89,15 @@ test('receipt scan, local editing and undo never change returned funds', async (
 test('responsive pages', async ({ page }) => {
   for (const width of [360, 390, 768, 860, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
-    for (const route of ['demo/partial', 'demo/complete', 'verify', 'merchant', 'customer', 'scan']) {
+    for (const route of [
+      'demo/partial',
+      'demo/complete',
+      'demo/usdc',
+      'verify',
+      'merchant',
+      'customer',
+      'scan',
+    ]) {
       await page.goto('#/' + route)
       await page.locator('main h1').first().waitFor()
       await page.evaluate(() => document.fonts.ready)
@@ -98,6 +106,19 @@ test('responsive pages', async ({ page }) => {
         await page.evaluate(() => document.documentElement.scrollWidth),
         width + ' ' + route,
       ).toBeLessThanOrEqual(width)
+      if (route === 'demo/usdc') {
+        const units = page.locator('#review .amount span:last-child')
+        await expect(units).toHaveText(['USDC', 'USDC', 'USDC'])
+        expect(
+          await units.evaluateAll((nodes) =>
+            nodes.every((el) => {
+              const range = document.createRange()
+              range.selectNodeContents(el)
+              return range.getClientRects().length === 1
+            }),
+          ),
+        ).toBe(true)
+      }
     }
   }
 })
@@ -158,4 +179,57 @@ if (live)
       .fill(JSON.parse(readFileSync('evidence/testnet/bundle.json', 'utf8')).transactions[2].hash)
     await page.getByRole('button', { name: 'Check on Testnet' }).click()
     await expect(page.locator('.amount b')).toHaveText(['40', '25', '15'], { timeout: 60000 })
+  })
+test('Circle USDC replay, masked report, import and issuer comparison work offline', async ({
+  page,
+}) => {
+  const rpc: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('soroban-testnet')) rpc.push(r.url())
+  })
+  await page.goto('#/demo')
+  await page.getByRole('link', { name: 'USDC', exact: true }).click()
+  await expect(page.locator('.amount b')).toHaveText(['2', '2', '0'])
+  await expect(page.locator('.verdict')).toContainText('3 USDC')
+  await page.getByText('1. Approval').click()
+  await expect(page.locator('.amount b')).toHaveText(['2', '0', '2'])
+  await page.getByText('2. First payout').click()
+  await expect(page.locator('.amount b')).toHaveText(['2', '1', '1'])
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '1 USDC still outstanding' })).toBeVisible()
+  await page.getByText('3. Final payout').click()
+  await expect(page.getByRole('button', { name: /Refund installment/ })).toHaveCount(2)
+  await page.getByText('Order, parties & asset details').click()
+  await expect(page.locator('#parties')).toContainText(
+    'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
+  )
+  await page.getByText('Full transaction details').click()
+  await expect(page.locator('#detail')).toContainText('sender −1 USDC, recipient +1 USDC')
+  const masked = page.waitForEvent('download')
+  await page.getByText('Masked JSON').click()
+  const content = readFileSync(await (await masked).path(), 'utf8')
+  expect(content).not.toContain(config.usdc)
+  expect(JSON.parse(content).returned).toBe('2 USDC')
+  await page.getByText('Share full public proof').click()
+  const proof = page.waitForEvent('download')
+  await page.getByText('Export USDC replay').click()
+  const bytes = readFileSync(await (await proof).path())
+  await page.getByText('Check my refund').click()
+  await page
+    .locator('.import input')
+    .setInputFiles({ name: 'record.json', mimeType: 'application/json', buffer: bytes })
+  await expect(page.locator('.amount b')).toHaveText(['2', '2', '0'])
+  await expect(page.locator('.verdict')).toContainText('3 USDC')
+  expect(rpc).toEqual([])
+})
+if (live)
+  test('verified Circle USDC and real Varial orders on the public network', async ({ page }) => {
+    test.setTimeout(160000)
+    await page.goto('#/verify')
+    await page.getByRole('button', { name: 'Circle USDC' }).click()
+    await expect(page.locator('.amount b')).toHaveText(['2', '2', '0'], { timeout: 65000 })
+    await expect(page.locator('.verdict')).toContainText('2 USDC')
+    await page.getByRole('button', { name: 'Varial purchase' }).click()
+    await expect(page.locator('.amount b')).toHaveText(['100', '100', '0'], { timeout: 65000 })
+    await expect(page.locator('.verdict')).toContainText('100 XLM')
   })

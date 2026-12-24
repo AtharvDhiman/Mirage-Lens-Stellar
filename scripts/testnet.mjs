@@ -12,6 +12,9 @@ import {
   rpc,
   xdr,
 } from '@stellar/stellar-sdk'
+import { available, checkFunds } from '../src/wallet/ledger.ts'
+import { checkTrustlines, matchPins, usdcPins } from './usdc-evidence.ts'
+import { replay } from '../src/verify.ts'
 import { server, accounts, load, write, sleep, randomId } from './signers.mjs'
 import {
   CONTRACT,
@@ -19,6 +22,7 @@ import {
   XLM,
   USDC,
   ISSUER,
+  parseAmount,
   network,
   derive,
   keyVal,
@@ -36,6 +40,9 @@ const path = 'deployments/testnet.json',
   dir = 'evidence/testnet/',
   manifest = dir + 'bundle.json'
 const settings = load(path)
+const journal = '.local/' + cmd + (fresh ? '-fresh' : '') + '.json'
+const linesFile = dir + 'trustlines.json'
+const circleFile = dir + 'usdc.json'
 if (!['deploy', 'seed', 'usdc'].includes(cmd))
   throw Error('Explicit deploy, seed or usdc command required')
 await network()
@@ -51,11 +58,24 @@ if (cmd === 'seed' && existsSync(manifest) && !fresh) {
   console.log('Existing evidence left intact. Use --fresh for separate examples.')
   process.exit(0)
 }
-if (cmd === 'usdc' && existsSync(dir + 'usdc.json')) {
+if (cmd === 'usdc' && existsSync(circleFile)) {
   await checkDeployment()
+  const bundle = load(circleFile)
+  const pins = usdcPins(bundle, settings.wasm)
+  checkTrustlines(load(linesFile), replay(bundle, 2).order)
+  if (settings.usdc || settings.usdcChecksum) {
+    matchPins(pins, settings)
+  } else {
+    const saved = existsSync(journal) ? load(journal) : undefined
+    matchPins(pins, saved?.contract === CONTRACT ? saved?.usdcPins : undefined)
+    atomicWrite(path, { ...settings, ...pins })
+    console.log('Recovered USDC deployment references from matching seed journal')
+  }
   console.log('Existing USDC evidence preserved')
   process.exit(0)
 }
+if (cmd === 'usdc' && (settings.usdc || settings.usdcChecksum))
+  throw Error('Missing pinned USDC evidence. Restore the original capture before seeding.')
 if (cmd === 'deploy' && (existsSync(dir + 'deployment.json') || existsSync(manifest)))
   throw Error(
     'Archive all preceding evidence in a separate folder before initializing another deployment.',
@@ -65,7 +85,6 @@ const [deployer, buyer, merchant, other] = await accounts()
 const b = buyer.publicKey(),
   m = merchant.publicKey(),
   o = other.publicKey()
-const journal = '.local/' + cmd + (fresh ? '-fresh' : '') + '.json'
 const log = existsSync(journal)
   ? load(journal)
   : {
@@ -81,11 +100,12 @@ const log = existsSync(journal)
 if (cmd === 'usdc' && !log.contract) log.contract = CONTRACT
 if (log.owner !== deployer.publicKey() || log.contract !== CONTRACT)
   throw Error('Journal identity mismatch')
-const save = () => {
-  write(journal + '.tmp', log)
+const save = () => atomicWrite(journal, log)
+function atomicWrite(file, data) {
+  write(file + '.tmp', data)
   for (let i = 0; ; i++) {
     try {
-      renameSync(journal + '.tmp', journal)
+      renameSync(file + '.tmp', file)
       break
     } catch (e) {
       if (i > 20 || !['EBUSY', 'EPERM'].includes(e.code)) throw e
@@ -223,28 +243,136 @@ const approve = (label, id, n = 40) =>
   send(label + 'Approval', merchant, lens.call('approve_refund', keyVal(id), val(n)))
 if (cmd === 'usdc') {
   const asset = new Asset('USDC', ISSUER)
-  for (const signer of [buyer, merchant])
+  const parties = { buyer: b, merchant: m }
+  if (existsSync(linesFile)) {
+    checkTrustlines(load(linesFile), parties)
+  } else {
+    const transactions = []
+    for (const signer of [buyer, merchant])
+      transactions.push(
+        await send(
+          'line' + signer.publicKey(),
+          signer,
+          Operation.changeTrust({ asset, limit: '1000' }),
+          true,
+        ),
+      )
+    const lines = { version: 1, transactions }
+    checkTrustlines(lines, parties)
+    atomicWrite(linesFile, lines)
+  }
+  // Exchange is an explicit, capped, Testnet-only self-payment. Never use
+  // intermediate assets, service credentials or a user-provided counterparty.
+  const priceLimit = parseAmount('2')
+  const quantity = parseAmount('3')
+  const buyerFunds = await available(b)
+  const sellerFunds = await available(m)
+  if (!buyerFunds.line?.authorized || !sellerFunds.line?.authorized)
+    throw Error('Both official Circle Testnet trustlines must be authorized')
+  if (!log.tx.usdcBuy && (log.tx.exchange || buyerFunds.line.spendable < quantity)) {
+    if (!log.tx.exchange) {
+      if (!process.argv.includes('--exchange'))
+        throw Error(
+          'Fund ' +
+            b +
+            ' with 3 Circle Testnet USDC or opt into --exchange (at most 2 test XLM plus network fee).',
+        )
+      if (
+        buyerFunds.line.room < quantity ||
+        buyerFunds.spendable < priceLimit + 1000n ||
+        sellerFunds.line.room < quantity
+      )
+        throw Error('Not enough balance or trustline capacity for this example')
+      const horizon = 'https://horizon-testnet.stellar.org'
+      const get = async (path) => {
+        const response = await fetch(horizon + path, {
+          signal: AbortSignal.timeout(15000),
+          redirect: 'error',
+        })
+        if (!response.ok) throw Error('Testnet quote unavailable')
+        return response.json()
+      }
+      if ((await get('/')).network_passphrase !== NETWORK) throw Error('Horizon network mismatch')
+      const quotes = await get(
+        '/paths/strict-receive?source_assets=native&destination_asset_type=credit_alphanum4&destination_asset_code=USDC&destination_asset_issuer=' +
+          ISSUER +
+          '&destination_amount=3',
+      )
+      if (
+        !quotes._embedded.records.some(
+          (q) =>
+            q.source_asset_type === 'native' &&
+            q.path.length === 0 &&
+            q.destination_asset_type === 'credit_alphanum4' &&
+            q.destination_asset_code === 'USDC' &&
+            q.destination_asset_issuer === ISSUER &&
+            parseAmount(q.destination_amount) === quantity &&
+            parseAmount(q.source_amount) > 0n &&
+            parseAmount(q.source_amount) <= priceLimit,
+        )
+      )
+        throw Error('No direct Testnet quote within the cap')
+    }
     await send(
-      'line' + signer.publicKey(),
-      signer,
-      Operation.changeTrust({ asset, limit: '1000' }),
+      'exchange',
+      buyer,
+      Operation.pathPaymentStrictReceive({
+        sendAsset: Asset.native(),
+        sendMax: '2',
+        destination: b,
+        destAsset: asset,
+        destAmount: '3',
+        path: [],
+      }),
       true,
     )
-  const balance = await server.getAssetBalance(b, asset)
-  console.log('Circle Testnet USDC buyer', b, JSON.stringify(balance))
-  if (!log.tx.usdcBuy && BigInt(balance.balanceEntry?.amount ?? 0) < 30000000n)
-    throw Error('Need 3 official test USDC via https://faucet.circle.com/')
+  }
+  const preflight = async (action, sender, recipient, n) => {
+    const [left, right, ledger] = await Promise.all([
+      available(sender),
+      available(recipient),
+      server.getLatestLedger(),
+    ])
+    checkFunds(
+      action,
+      left,
+      right,
+      USDC,
+      parseAmount(n),
+      10000000n,
+      BigInt(ledger.headerXdr.baseReserve),
+    )
+  }
   await checkDeployment()
+  if (!log.tx.usdcBuy) await preflight('buy', b, m, '3')
   const id = await purchase('usdc', log.nonce, USDC, 3)
   await approve('usdc', id, 2)
+  await capture('usdcApproved', id)
+  if (!log.tx.return) await preflight('pay_part', m, b, '1')
   await send('return', merchant, part(id, log.part, 1))
-  write(dir + 'usdc.json', {
+  await capture('usdcPartial', id)
+  if (!log.tx.finish) await preflight('pay_part', m, b, '1')
+  await send('finish', merchant, part(id, log.last, 1))
+  await capture('usdcComplete', id)
+  const bundle = {
     version: 1,
     network: NETWORK,
     contract: CONTRACT,
-    case: await capture('usdc', id),
-    transactions: Object.values(log.tx).map((t) => t.capture),
-  })
+    wasm: settings.wasm,
+    captured: now(),
+    issuer: ISSUER,
+    asset: USDC,
+    funding: log.tx.exchange?.capture,
+    cases: [log.usdcApproved, log.usdcPartial, log.usdcComplete],
+    transactions: ['usdcBuy', 'usdcApproval', 'return', 'finish'].map((label) => log.tx[label].capture),
+    simulations: [],
+  }
+  const pins = usdcPins(bundle, settings.wasm)
+  log.usdcPins = pins
+  save()
+  atomicWrite(circleFile, bundle)
+  atomicWrite(path, { ...settings, ...pins })
+  console.log('Saved Testnet USDC order', id)
   process.exit()
 }
 const partial = await purchase('p', log.nonce)

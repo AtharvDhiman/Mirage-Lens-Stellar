@@ -100,29 +100,45 @@ export type Entry = {
 }
 export type Entries = { latestLedger: number; entries: Entry[] }
 export async function entries(keys: xdr.LedgerKey[], signal?: AbortSignal, call: Transport = rpcCall) {
+  return ledgerRecords(keys, signal, call, false)
+}
+
+// Only the read-only verifier may retain a partial batch. Key 0 (the order)
+// remains mandatory. Never shift a later installment into a missing index.
+async function ledgerRecords(
+  keys: xdr.LedgerKey[],
+  signal: AbortSignal | undefined,
+  call: Transport,
+  allowPrefix: boolean,
+) {
   const encoded = keys.map((k) => k.toXDR('base64'))
   const r = await call<Entries>('getLedgerEntries', { keys: encoded }, signal)
   if (
     !Number.isSafeInteger(r.latestLedger) ||
     r.latestLedger <= 0 ||
-    !r.entries ||
-    r.entries.length !== keys.length
+    !Array.isArray(r.entries) ||
+    !r.entries.length ||
+    r.entries.some((e) => !encoded.includes(e.key)) ||
+    new Set(r.entries.map((e) => e.key)).size !== r.entries.length
   )
     throw Error('Ledger records missing, archived or reset. Current total unavailable.')
-  return {
-    latestLedger: r.latestLedger,
-    entries: encoded.map((k) => {
-      const e = r.entries.find((e) => e.key === k)
-      if (
-        !e ||
-        !Number.isInteger(e.lastModifiedLedgerSeq) ||
-        e.lastModifiedLedgerSeq > r.latestLedger ||
-        (e.liveUntilLedgerSeq && e.liveUntilLedgerSeq < r.latestLedger)
-      )
-        throw Error('Record unavailable')
-      return e
-    }),
+  const ordered: Entry[] = []
+  for (const key of encoded) {
+    const e = r.entries.find((item) => item.key === key)
+    if (!e || (e.liveUntilLedgerSeq !== undefined && e.liveUntilLedgerSeq < r.latestLedger)) {
+      if (allowPrefix && ordered.length) break
+      throw Error('Ledger record missing, archived or reset. Current total unavailable.')
+    }
+    if (
+      !Number.isInteger(e.lastModifiedLedgerSeq) ||
+      e.lastModifiedLedgerSeq < 0 ||
+      e.lastModifiedLedgerSeq > r.latestLedger ||
+      (e.liveUntilLedgerSeq !== undefined && !Number.isInteger(e.liveUntilLedgerSeq))
+    )
+      throw Error('Record unavailable')
+    ordered.push(e)
   }
+  return { latestLedger: r.latestLedger, entries: ordered }
 }
 export function checkInstance(e: Entry, wasm = config.wasm, expected = CONTRACT) {
   const data = xdr.LedgerEntryData.fromXDR(e.xdr, 'base64')
@@ -172,12 +188,27 @@ export function decodeEntry(e: Entry, key: xdr.LedgerKey) {
   return scValToNative(d.contractData.val)
 }
 export function decodeOrder(id: string, state: Entries): Order {
+  return decodeRecords(id, state, false)
+}
+
+function decodeRecords(id: string, state: Entries, allowPrefix: boolean): Order {
   const o = decodeEntry(state.entries[0], storage(id))
   if (
     !Number.isInteger(o.count) ||
     o.count < 0 ||
     o.count > 32 ||
-    state.entries.length !== o.count + 1 ||
+    state.entries.length > o.count + 1 ||
+    (!allowPrefix && state.entries.length !== o.count + 1) ||
+    !Number.isInteger(o.ledger) ||
+    o.ledger <= 0 ||
+    o.ledger > state.latestLedger ||
+    !Number.isInteger(o.approval_ledger) ||
+    (o.approved === 0n ? o.approval_ledger !== 0 : o.approval_ledger < o.ledger) ||
+    o.approval_ledger > state.latestLedger ||
+    typeof o.amount !== 'bigint' ||
+    typeof o.approved !== 'bigint' ||
+    typeof o.paid !== 'bigint' ||
+    (o.count === 0) !== (o.paid === 0n) ||
     !validParty(o.buyer) ||
     !validParty(o.merchant) ||
     o.buyer === o.merchant ||
@@ -197,15 +228,39 @@ export function decodeOrder(id: string, state: Entries): Order {
   return { ...o, id, parts }
 }
 export async function readState(id: string, signal?: AbortSignal, call: Transport = rpcCall) {
-  await checkDeployment(signal, call)
+  return loadState(id, signal, call, false)
+}
+
+// Incomplete entries are useful as evidence only. Never use this for payment
+// preparation, order discovery, seeding or replay.
+export async function readEvidenceState(id: string, signal?: AbortSignal, call: Transport = rpcCall) {
+  return loadState(id, signal, call, true)
+}
+
+async function loadState(
+  id: string,
+  signal: AbortSignal | undefined,
+  call: Transport,
+  allowPrefix: boolean,
+) {
+  const deploymentLedger = await checkDeployment(signal, call)
   const k = storage(id)
   const initial = await entries([k], signal, call)
   const { count } = decodeEntry(initial.entries[0], k)
   if (!Number.isInteger(count) || count < 0 || count > 32) throw Error('Invalid installment count')
   const state = count
-    ? await entries([k, ...Array.from({ length: count }, (_, i) => storage(id, i))], signal, call)
+    ? await ledgerRecords(
+        [k, ...Array.from({ length: count }, (_, i) => storage(id, i))],
+        signal,
+        call,
+        allowPrefix,
+      )
     : initial
-  return { order: decodeOrder(id, state), state }
+  if (initial.latestLedger < deploymentLedger || state.latestLedger < initial.latestLedger)
+    throw Error('Testnet ledger moved backwards. Recheck.')
+  if (initial.entries[0].xdr !== state.entries[0].xdr)
+    throw Error('Order changed during lookup. Recheck.')
+  return { order: decodeRecords(id, state, allowPrefix), state }
 }
 export async function readOrder(id: string, signal?: AbortSignal) {
   return (await readState(id, signal)).order

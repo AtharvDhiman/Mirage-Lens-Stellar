@@ -2,6 +2,53 @@ import { describe, expect, it } from 'vitest'
 import { comparison, parse, references, type Row } from '../src/scan/claims'
 import { header, validateBatch } from '../src/scan/images'
 import { readFileSync } from 'node:fs'
+import { grammar, readVisionStatus, visionFeedback } from '../src/scan/vision-status'
+
+describe('VisionPsy2 status replies', () => {
+  const reply = (content: unknown, finish_reason = 'stop', role = 'assistant') => ({
+    message: { role, content },
+    finish_reason,
+  })
+  it('allows only complete, single-label assistant responses matching the model grammar', () => {
+    for (const label of ['Paid', 'Approved', 'Initiated', 'Failed', 'Reversed', 'Unclear']) {
+      expect(grammar).toContain(JSON.stringify(label))
+      expect(readVisionStatus({ choices: [reply(label)] })).toBe(label)
+    }
+  })
+  it('withholds a plausible but unsafe Paid answer even when the syntax is valid', () => {
+    const denial = visionFeedback({ choices: [reply('Paid')] })
+    expect(denial).not.toHaveProperty('result')
+    expect(denial.problem).toMatch(/Manual review/)
+    expect(visionFeedback({ choices: [reply('Failed')] })).toEqual({ result: 'Failed' })
+    expect(visionFeedback({ choices: [] })).not.toHaveProperty('result')
+  })
+  it('rejects partial, multiple, untrusted, tool and structured replies', () => {
+    for (const invalid of [
+      null,
+      {},
+      { choices: [] },
+      { choices: [reply('Paid', 'length')] },
+      { choices: [reply('Paid', 'stop', 'user')] },
+      { choices: [reply('Paid'), reply('Failed')] },
+      {
+        choices: [
+          { message: { content: 'Paid', role: 'assistant', tool_calls: [{}] }, finish_reason: 'stop' },
+        ],
+      },
+      ...[
+        'Paid.',
+        '\"Paid\"',
+        'paid',
+        'Paid 15 XLM',
+        'Paid\nInitiated',
+        '<b>Paid</b>',
+        { status: 'Paid' },
+        ' '.repeat(1024) + 'Paid',
+      ].map((value) => ({ choices: [reply(value)] })),
+    ])
+      expect(readVisionStatus(invalid)).toBeUndefined()
+  })
+})
 
 const ledger = { asset: 'XLM', returned: '25', orderId: 'f'.repeat(64), buyer: 'G' + 'A'.repeat(55) }
 describe('Document candidates never authorize transfers', () => {

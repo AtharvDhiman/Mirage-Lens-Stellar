@@ -23,7 +23,9 @@
     "seed:testnet": "tsx scripts/testnet.mjs seed",
     "seed:usdc": "tsx scripts/testnet.mjs usdc",
     "verify:testnet": "tsx scripts/verify.ts",
-    "check:release": "node scripts/release.mjs"
+    "check:release": "node scripts/release.mjs",
+    "verify:varial": "tsx scripts/verify-varial.ts",
+    "test:ai": "node scripts/ai-bench.mjs"
   },
   "repository": {
     "type": "git",

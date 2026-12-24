@@ -9,6 +9,8 @@ try {
     ['mobile', 'demo/partial', 390, 844],
     ['excluded', 'demo/partial', 1280, 1030, true],
     ['complete', 'demo/complete', 1440, 1090],
+    ['usdc', 'demo/usdc', 1440, 1150],
+    ['usdc-mobile', 'demo/usdc-interim', 390, 844],
     ['merchant', 'merchant', 1440, 1100],
     ['mobile-proof', 'demo/partial', 390, 844, true],
   ]) {
@@ -24,6 +26,8 @@ try {
     if (name === 'excluded')
       await p.locator('#evidence').evaluate((el) => el.scrollIntoView({ block: 'start' }))
     await p.evaluate(() => document.fonts.ready)
+    if (name === 'usdc-mobile')
+      await p.locator('#review').evaluate((el) => el.scrollIntoView({ block: 'start' }))
     await p.waitForTimeout(350)
     console.log(
       name,

@@ -1,4 +1,4 @@
-import { Address, hash, scValToNative, Transaction, xdr, StrKey } from '@stellar/stellar-sdk'
+import { Address, Asset, hash, scValToNative, Transaction, xdr, StrKey } from '@stellar/stellar-sdk'
 import {
   CONTRACT,
   NETWORK,
@@ -10,7 +10,7 @@ import {
   hex,
   bytes,
   keyVal,
-  readState,
+  readEvidenceState,
   decodeOrder,
   rpcCall,
   network,
@@ -32,6 +32,9 @@ export type Capture = {
 export type Snapshot = { id: string; state: Entries; at: string }
 export type Bundle = {
   version: number
+  asset?: string
+  issuer?: string
+  funding?: Capture
   network: string
   contract: string
   wasm: string
@@ -99,23 +102,34 @@ export function assertSuccess(c: Capture) {
     changes: meta.v4.operations[0].changes,
   }
 }
+const circleLine = new Asset('USDC', ISSUER).toTrustLineXdrObject().toXDR('base64')
 // The operation's before/after balances exclude transaction-level resource fees.
 export function checkTransfer(
   changes: xdr.LedgerEntryChange[],
   from: string,
   to: string,
   amount: bigint,
+  asset = XLM,
 ) {
+  requireThat(asset === XLM || asset === USDC, 'Unexpected transfer asset')
   const before = new Map<string, bigint>(),
     after = new Map<string, bigint>()
   for (const change of changes) {
     if (change.type !== 'ledgerEntryState' && change.type !== 'ledgerEntryUpdated') continue
     const { data } = change.value
-    if (data.type !== 'account') continue
-    const account = StrKey.encodeEd25519PublicKey(data.account.accountId.ed25519.toXdrObject())
+    const entry =
+      asset === XLM
+        ? data.type === 'account'
+          ? data.account
+          : undefined
+        : data.type === 'trustline' && data.value.asset.toXDR('base64') === circleLine
+          ? data.value
+          : undefined
+    if (!entry) continue
+    const account = StrKey.encodeEd25519PublicKey(entry.accountId.ed25519.toXdrObject())
     const values = change.type === 'ledgerEntryState' ? before : after
     requireThat(!values.has(account), 'Ambiguous account balance change')
-    values.set(account, data.account.balance)
+    values.set(account, entry.balance)
   }
   const delta = (address: string) => {
     if (amount === 0n && !before.has(address) && !after.has(address)) return 0n
@@ -175,7 +189,7 @@ export function inspect(c: Capture): Proof {
         (t.data?.amount ?? t.data) === args[2],
       'Unlinked or ambiguous transfer',
     )
-    if (contract === XLM) checkTransfer(changes, args[0], args[1], args[2])
+    checkTransfer(changes, args[0], args[1], args[2], contract)
     return {
       ...base,
       kind: 'direct',
@@ -243,7 +257,7 @@ export function inspect(c: Capture): Proof {
   }
   const from = purchase ? d.buyer : d.merchant,
     to = purchase ? d.merchant : d.buyer
-  if (d.asset === XLM) checkTransfer(changes, from, to, approval ? 0n : d.amount)
+  checkTransfer(changes, from, to, approval ? 0n : d.amount, d.asset)
   const t = movements[0]
   if (!approval) {
     requireThat(
@@ -284,10 +298,18 @@ export function reconcile(order: Order, proofs: Proof[], problems: string[] = []
   const errors = [...problems]
   let sum = 0n
   const cumulative = order.parts.map((p) => (sum += p.amount))
+  const gap = order.parts.length < order.count
+  if (gap) {
+    const missing = order.parts.length + 1
+    errors.push(
+      'Installment record ' + missing + ' of ' + order.count + ' missing or archived.',
+      'Only earlier records can be checked.',
+    )
+  }
   if (
-    sum !== order.paid ||
-    order.parts.length !== order.count ||
-    new Set(order.parts.map((p) => p.id)).size !== order.count ||
+    (gap ? sum >= order.paid : sum !== order.paid) ||
+    order.parts.length > order.count ||
+    new Set(order.parts.map((p) => p.id)).size !== order.parts.length ||
     order.parts.some((p, i) => p.amount <= 0n || p.paid !== cumulative[i]) ||
     order.approved > order.amount ||
     order.paid > order.approved
@@ -392,17 +414,20 @@ export type Report = ReturnType<typeof reconcile>
 export function validateBundle(raw: string): Bundle {
   requireThat(raw.length <= 1500000, 'Evidence exceeds size limit')
   const bundle: Bundle = JSON.parse(raw)
+  const circle = bundle.asset === USDC
   requireThat(
     bundle.version === 1 &&
       bundle.contract === CONTRACT &&
       bundle.network === NETWORK &&
       bundle.wasm === config.wasm &&
-      bundle.cases.length === 4 &&
+      bundle.cases.length === (circle ? 3 : 4) &&
+      (!circle || (bundle.issuer === ISSUER && bundle.cases.every((c) => c.id === config.usdc))) &&
       bundle.transactions.length <= 40,
     'Unknown evidence version or deployment',
   )
   requireThat(
-    hex(hash(new TextEncoder().encode(JSON.stringify(bundle)))) === config.checksum,
+    hex(hash(new TextEncoder().encode(JSON.stringify(bundle)))) ===
+      (circle ? config.usdcChecksum : config.checksum),
     'Bundle differs from the published capture. Check the public reference instead.',
   )
   return bundle
@@ -415,7 +440,7 @@ export function replay(bundle: Bundle, index: number) {
     .filter(
       (p) => (p.id === id && p.ledger <= state.latestLedger) || (index === 0 && p.kind === 'direct'),
     )
-  if (index === 0) {
+  if (index === 0 && order.asset === XLM) {
     const first = proofs.find((p) => p.kind === 'refund')
     if (first) proofs.push(first)
   }
@@ -468,7 +493,7 @@ export async function live(
   signal?: AbortSignal,
   call: Transport = rpcCall,
 ) {
-  const { order, state } = await readState(id, signal, call)
+  const { order, state } = await readEvidenceState(id, signal, call)
   const ledgers = [
     ...new Set(
       [order.ledger!, order.approval_ledger!, ...order.parts.map((p) => p.ledger)].filter(Boolean),
@@ -494,7 +519,7 @@ export async function live(
       errors.push(h.slice(0, 8) + ' · ' + (e instanceof Error ? e.message : 'unavailable'))
     }
   }
-  const latest = await readState(id, signal, call)
+  const latest = await readEvidenceState(id, signal, call)
   if (
     latest.state.latestLedger < state.latestLedger ||
     latest.state.entries.length !== state.entries.length ||

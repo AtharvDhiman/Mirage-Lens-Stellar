@@ -43,7 +43,9 @@ Amounts use seven-decimal integer units. Fees stay separate. A definitive remain
 
 Live discovery searches recorded ledgers, limited to five pages of 40 events per ledger and 48 distinct transaction references per lookup. RPC history can expire before persistent storage. Missing receipts leave contract-reported and independently checked amounts separate. Missing state, timeouts or a reset cannot establish zero paid. See [rent and recovery](CONTRACT.md#rent-archival-and-recovery).
 
-Replay uses four dated snapshots of two orders. Browser JSON import accepts only the published v1 capture, up to 1,500,000 bytes and 40 transactions. The parser checks deployment identity and a pinned SHA-256 over reserialized JSON. Replay recomputes from the matching bundled XDR. This detects changes relative to the trusted release. It cannot authenticate a compromised release or establish current state. Live reference exports are lookup aids, outside this import format.
+If an installment entry is missing, the verifier preserves the contract totals and the independently checked prefix. It withholds a definitive returned or outstanding amount. Wallet actions still require complete storage records.
+
+Replay uses four dated XLM snapshots and three Circle USDC snapshots across three orders. Browser JSON import accepts either published v1 capture, up to 1,500,000 bytes and 40 transactions. The parser checks deployment identity and a pinned SHA-256 over reserialized JSON. Replay recomputes from the matching bundled XDR. This detects changes relative to the trusted release. It cannot authenticate a compromised release or establish current state. Live reference exports are lookup aids, outside this import format.
 
 ## Privacy
 
@@ -51,4 +53,4 @@ Replay uses four dated snapshots of two orders. Browser JSON import accepts only
 
 The [support pack](../src/pack.ts) includes shortened references and amounts. Disable browser print headers and footers to keep the page URL out of a PDF. Even masked amounts and times may identify a case. Full proof exports and receipt links allow public correlation. The app never sends a support message.
 
-For XLM, the verifier also decodes the account balances immediately before and after the operation. Sender and recipient deltas must match the token transfer exactly. Network fees occur outside these deltas. USDC uses its allowlisted SAC event and issuer topic.
+For XLM, the verifier also decodes the account balances immediately before and after the operation. Sender and recipient deltas must match the token transfer exactly. Network fees occur outside these deltas. For Circle USDC, the issuer, asset contract, operation transfer and both trustline balance changes must agree. The separate [Varial archive](../evidence/varial/) contains a fourth order and has its own signature and balance checker.

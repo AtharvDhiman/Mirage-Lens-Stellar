@@ -20,6 +20,8 @@ The [local runtime](https://github.com/ngxson/wllama/tree/334dd6b449006215d73f65
 
 The weights are never bundled. For licensing see [reader notices](../src/scan/NOTICES.txt). Build preparation copies the notices, Apache text and worker dependencies' license files under `ocr/`.
 
+Generation uses a fixed seed, greedy decoding and a [six-word grammar](../src/scan/vision-status.ts). The separate validator requires a single complete assistant reply with a permitted status. Truncation, tool calls, extra commentary or a label outside the grammar trigger manual review. A valid label can still be factually wrong. Approval, payment and account checks remain the sole responsibility of the transaction verifier.
+
 ## Reproduce
 
 Start a production preview under `/Mirage-Lens-Stellar/` after installing the locked dependencies and Playwright browsers.
@@ -44,6 +46,36 @@ In each run six images matched the expected comparison without a reference or cu
 
 All 25 parser, arithmetic and file boundary unit tests passed. The browser checks also exercised duplicate detection, edits, undo, clear, rejection of disguised SVG, cancellation, horizontal overflow and same-origin requests. A synthetic canary was absent from request URLs, headers and console output, and the scanner emitted no request bodies. These observations concern the local test profiles. No claim of physical-device testing is made.
 
-A separate Chromium worker smoke test fetched and verified both real model files and returned **Initiated** for synthetic fixture B. It exercised model initialization and inference on a full synthetic receipt in the test harness. This single check does not measure assisted review accuracy or the full consent flow. No paired AI benchmark, compatibility-runtime inference or forced scalar OCR result is claimed.
+A separate Chromium worker smoke test fetched and verified both real model files and returned **Initiated** for synthetic fixture B. It exercised model initialization and inference on a full synthetic receipt in the test harness. An initial integrated test on an uncertain row produced an invalid model response. It was rejected and led to the constrained generation and stricter validation above. No compatibility-runtime inference or forced scalar OCR result is claimed.
+
+## Paired status check
+
+To repeat the optional experiment after `npm ci` and installing Chromium, run the following from the repository root. It uses a fresh browser on loopback port 5189. The download flag explicitly authorizes a 358 MB Hugging Face download for this run. This experiment is separate from normal builds, the review demo and CI.
+
+```sh
+npm run assets
+node scripts/ai-bench.mjs --allow-download
+```
+
+The [paired benchmark](../scripts/ai-bench.mjs) renders four synthetic 15 XLM lines. Each one uses a phrase the deterministic parser leaves unclear. The script captures the original OCR status and comparison, checks the disabled review button, selects consent and requests local inference on the same line. It verifies the original OCR and the money comparison are unchanged. A test-only Vite plugin points the model asset directory to an in-memory cache on the temporary loopback server. The real worker verifies both files on every use. No model output is mocked.
+
+The local run used the same official files downloaded once to the ignored `.local/` directory with filenames prefixed by `ai-`, via `--local-weights`. These files are excluded from the release. Reported inference times include local file transfer, SHA-256 checks, CPU model initialization and generation. They exclude the initial network download.
+
+In an exploratory Chromium trial, VisionPsy2 misread both **denied** and **in progress** as **Paid**. The trial completed all four inferences, but a final cache assertion failed because page-level request routing missed worker downloads. That trial led to the isolated model cache and the [payment guard](../src/scan/vision-status.ts). Every model suggestion of **Paid** is now withheld for manual inspection, including true positives. The model has no access to the payment or ledger code.
+
+### Results with the guard enabled
+
+On 24 December 2026 a fresh Chromium 161.0.8219.4 profile ran the integrated scanner on Windows. All four requests exercised the consent control. The benchmark identifies a withheld Paid output by the distinct manual-review warning that only that guard can emit.
+
+| Synthetic wording | Expected status | OCR | Model label | Shown to reviewer | OCR | AI |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| Refund request | Unclear | Unclear | Unclear | Unclear | 1.311 s | 12.806 s |
+| Refund denied | Failed | Unclear | Paid | Manual review | 0.834 s | 10.881 s |
+| Refund in progress | Initiated | Unclear | Paid | Manual review | 0.823 s | 9.356 s |
+| Refund settled | Paid | Unclear | Paid | Manual review | 0.862 s | 9.678 s |
+
+The OCR parser correctly held the one genuinely uncertain line and requested three extra reviews. The raw model gave one correct definitive label, two wrong definitive labels and one appropriate uncertainty. After the guard, both workflows left all four lines for review. Neither showed a wrong definitive status. No inference failed in the final run. The comparison and original OCR text remained unchanged on every line. **No improvement in resolved cases was measured.** These four targeted examples do not estimate general model accuracy.
+
+The 25 original unit checks plus three new response-validation tests passed. Those tests cover exact permitted statuses, malformed or truncated responses and the guarded positive status.
 
 The integrated app was subsequently exercised end to end. See [the release measurements](TEST-RESULTS.md) for Pages timings and the consent-flow result.

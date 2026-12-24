@@ -8,6 +8,13 @@ The first order shows **25 XLM returned and 15 outstanding**. Open the included 
 
 [Contract](https://stellar.expert/explorer/testnet/contract/CAS35GAJGNVMCLHMC6VJJRQ6L2YSKT54WQGCJDLRCITVYBLVSQ3RX63B) · [25 XLM payout](https://stellar.expert/explorer/testnet/tx/3d672fd7584b101edf0bd86bd5c312aa594acc8e49ce960f1307fc4cf94cb409) · [Final 15 on the second order](https://stellar.expert/explorer/testnet/tx/e13f486cc9fce399d1e4e75f316f819ce610a36f6a2c2323abde127d7a68dd1e) · [All hashes and ledgers](evidence/testnet/README.md)
 
+| Additional Testnet order | Purchase | Approved | Paid back | Outstanding |
+| --- | ---: | ---: | ---: | ---: |
+| [Circle USDC replay](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/usdc) · [Verify](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify/6f7afd08061bd98c920a147755354ffd22f4244a4440815edf5b0c2ce4ecb18d) | 3 USDC | 2 USDC | 1 + 1 USDC | 0 USDC |
+| [Varial extension run](evidence/varial/README.md) · [Verify](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify/4819d36447ca632de6fbaa312c14a7e2ebbe8b1893f68f1bdc4a96447bc4d18c) | 100 XLM | 100 XLM | 25 + 75 XLM | 0 XLM |
+
+The USDC order settled its approved amount. The net purchase cost was 1 USDC. The Varial order refunded the entire purchase price. Network fees are separate.
+
 ## How to run
 
 Use Node 22.19 or newer with npm. No environment file, wallet, Rust installation or AI download is required for the examples.
@@ -21,11 +28,13 @@ Visit [the local app](http://127.0.0.1:4173/Mirage-Lens-Stellar/). If port 4173 
 
 | Task | Command |
 | --- | --- |
-| Check both public orders without signing | `npm run verify:testnet` |
+| Check the two XLM examples and Circle USDC without signing | `npm run verify:testnet` |
 | Replay the captured XDR locally | `npm run verify:testnet -- --replay` |
+| Check Varial signatures and balances | `npm run verify:varial` offline or `npm run verify:varial -- --live` |
 | Strict typecheck, lint, formatting, unit tests and static build | `npm run check` |
 | Browser tests after build | `npx playwright install chromium webkit` then `npm run test:e2e` |
 | Nine real OCR comparisons while the preview runs | `npm run test:ocr` |
+| Optional paired AI benchmark with a 358 MB download | `npm run test:ai -- --allow-download` |
 | Rebuild and exercise the contract | `npm run test:contracts` |
 | Combined check including live reads | `npm run check:release` |
 
@@ -35,6 +44,6 @@ Contract developers need Rustup with a native linker, the pinned Rust 1.100.1 to
 
 This edition tracks purchases, one capped approval and multiple authorized payouts through a noncustodial Soroban contract. The browser checks the configured executable, ledger entries, transaction invocation, successful result, contract event and matching Stellar Asset Contract movement. Confirm the order and buyer against a separate purchase record. A link alone cannot establish ownership. Unrelated transfers are outside this protocol. Missing history or conflicting evidence requires review. No escrow or guaranteed payout.
 
-XLM is demonstrated live. Official Circle Testnet USDC is allowlisted with seven-place arithmetic and issuer checks. Trustlines are live. A funded live USDC purchase remains unverified. Testnet resets can erase history. Screenshots stay local. Optional VisionPsy2 downloads model assets only on request. The scanner, contract, proof verifier, wallet flows and UI are new. The earlier Mirage Lens row-review workflow inspired this work.
+The verifier checks XLM account balances and Circle Testnet USDC trustline changes with seven-place arithmetic. It checks the issuer and both parties against the payment evidence. Testnet resets can erase history. Screenshots stay local. Optional VisionPsy2 downloads model assets only on request. The scanner, contract, proof verifier, wallet flows and UI are new. The earlier Mirage Lens row-review workflow inspired this work.
 
 [Judge guide](submission/JUDGE-GUIDE.md) · [Screenshots](submission/screenshots) · [Architecture and privacy](docs/ARCHITECTURE.md) · [OCR](docs/OCR.md) · [Test results](docs/TEST-RESULTS.md) · [Source boundary](PROVENANCE.md) · [License](LICENSE)

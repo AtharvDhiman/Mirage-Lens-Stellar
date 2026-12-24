@@ -87,6 +87,42 @@
       "utc": "2026-12-24T07:30:39.000Z",
       "hash": "8e4fa6c33eca9b57110ab5fd8b08e0e533868cb8f7df552d1954b85a3b4d672a",
       "url": "https://stellar.expert/explorer/testnet/tx/8e4fa6c33eca9b57110ab5fd8b08e0e533868cb8f7df552d1954b85a3b4d672a"
+    },
+    {
+      "label": "Fund buyer · 3 USDC",
+      "ledger": 6421174,
+      "utc": "2026-12-24T16:25:29.000Z",
+      "hash": "cdd4c146b7bd2d839b612fde8e7c3a3620e159205f3ae8402442784654edf613",
+      "url": "https://stellar.expert/explorer/testnet/tx/cdd4c146b7bd2d839b612fde8e7c3a3620e159205f3ae8402442784654edf613"
+    },
+    {
+      "label": "USDC · buy 3",
+      "ledger": 6421176,
+      "utc": "2026-12-24T16:25:39.000Z",
+      "hash": "75d7a1f0ccc6faa88f65cad30dddcab267f7740494dedd427d73950f8080242b",
+      "url": "https://stellar.expert/explorer/testnet/tx/75d7a1f0ccc6faa88f65cad30dddcab267f7740494dedd427d73950f8080242b"
+    },
+    {
+      "label": "USDC · approve 2",
+      "ledger": 6421177,
+      "utc": "2026-12-24T16:25:44.000Z",
+      "hash": "a0f7dc6dad6ca5db09bc793ed6a683764446355b72cdd5b92216bc9e589c0fee",
+      "url": "https://stellar.expert/explorer/testnet/tx/a0f7dc6dad6ca5db09bc793ed6a683764446355b72cdd5b92216bc9e589c0fee"
+    },
+    {
+      "label": "USDC · pay first 1",
+      "ledger": 6421179,
+      "utc": "2026-12-24T16:25:54.000Z",
+      "hash": "f02ad47a11247a5bcf881d9e9b320bca30c849cb85bd742b743752c35b3d585e",
+      "url": "https://stellar.expert/explorer/testnet/tx/f02ad47a11247a5bcf881d9e9b320bca30c849cb85bd742b743752c35b3d585e"
+    },
+    {
+      "label": "USDC · pay final 1",
+      "ledger": 6421181,
+      "utc": "2026-12-24T16:26:04.000Z",
+      "hash": "66523fa32294ddeaad974e45d24aeb32ce41a4ed46a1bf1f85803f36a388acbe",
+      "url": "https://stellar.expert/explorer/testnet/tx/66523fa32294ddeaad974e45d24aeb32ce41a4ed46a1bf1f85803f36a388acbe"
     }
-  ]
+  ],
+  "usdcCaptured": "2026-12-24T16:26:08.446Z"
 }

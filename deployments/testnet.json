@@ -15,5 +15,7 @@
   "rust": "1.100.1",
   "checksum": "f7e32844e2cfc04cd8a986606b13795c1f163d166eed9b331b7b1474272afbbc",
   "buildCommit": "387b356553299362202b8be5ca7ed3b3e362dc49",
-  "cli": "30.1.0"
+  "cli": "30.1.0",
+  "usdc": "6f7afd08061bd98c920a147755354ffd22f4244a4440815edf5b0c2ce4ecb18d",
+  "usdcChecksum": "202079405207a3fd6df4958b4c740941c8be167a892971ffa855dd903c2d35e7"
 }

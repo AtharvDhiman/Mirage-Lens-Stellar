@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "network": "Test SDF Network ; September 2015",
+  "contract": "CAS35GAJGNVMCLHMC6VJJRQ6L2YSKT54WQGCJDLRCITVYBLVSQ3RX63B",
+  "wasm": "9e7b9aedbb1b982891b74216c9f717080e88f112cd96f2e8c1dea3fba1fe556f",
+  "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "orderId": "4819d36447ca632de6fbaa312c14a7e2ebbe8b1893f68f1bdc4a96447bc4d18c",
+  "buyer": "GAY7BAZF4JGCUDZ2WZ2J2IYD5XSUNSAHIP7MGJIP7WVR3EC34BPOI3CV",
+  "merchant": "GCGVM6SUE7GKRD3SLFPIH6HRX3FHMM6J62MUSP4FHMDZBLBAJS54P6YV",
+  "checkedAt": "2026-12-24T15:47:19.755Z",
+  "checkedLedger": 6420714,
+  "transactions": [
+    {
+      "method": "buy",
+      "amount": "100",
+      "ledger": 6420691,
+      "hash": "ed694104af457c87e5f393b273e8cf4e640a41dea97c64ac6619b2472fc0b989",
+      "fee": "0.0410857"
+    },
+    {
+      "method": "approve_refund",
+      "amount": "100",
+      "ledger": 6420698,
+      "hash": "5771e00fcaa3c73306a85ad73e9e177d683bdabd8a4472533d25da558dd85e70",
+      "fee": "0.000492"
+    },
+    {
+      "method": "pay_part",
+      "amount": "25",
+      "ledger": 6420704,
+      "hash": "dfed193b6ea2c37a169126efbf916a4035cdcf01f65580043d9df20cad1af158",
+      "fee": "0.037963",
+      "installment": "cc7f0348032a0f8b46a0ac6164f3398f47d28482130b7cd481f0ff109949ae16"
+    },
+    {
+      "method": "pay_part",
+      "amount": "75",
+      "ledger": 6420712,
+      "hash": "e3e62fa15ed6fcf15ae008f9257a08ec1ca60041a90bd46ac52ed9fa325f0713",
+      "fee": "0.037963",
+      "installment": "efc8473a9395ef33d8902aa9777b8dd8f6b333f07888af48335df9039ab9676c"
+    }
+  ],
+  "archiveSha256": "9c344e99b88294cae7eda98dc846634e5943be029ffc0e7c30e9ae182f0f006f"
+}

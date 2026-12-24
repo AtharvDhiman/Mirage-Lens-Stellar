@@ -42,18 +42,34 @@ import {
   live,
   replay,
   validateBundle,
+  type Bundle,
   type Decision,
   type Report,
 } from './verify'
 import { download, short, pack } from './pack'
 import raw from '../evidence/testnet/bundle.json'
+import circle from '../evidence/testnet/usdc.json'
+import varial from '../evidence/varial/manifest.json'
 import OpticalStack from './OpticalStack'
 import './style.css'
 
 const Scan = lazy(() => import('./scan/Scan')),
   Desk = lazy(() => import('./wallet/Desk'))
-const bundle = validateBundle(JSON.stringify(raw))
-const reports = bundle.cases.map((_, i) => replay(bundle, i))
+function prepareReplay(text: string) {
+  const source = validateBundle(text)
+  const cases = source.cases.map((_, i) => replay(source, i))
+  if (cases.some((c) => c.errors.length)) throw Error('Replay evidence is inconsistent')
+  return { source, cases }
+}
+const xlmReplay = prepareReplay(JSON.stringify(raw))
+const usdcReplay = prepareReplay(JSON.stringify(circle))
+const { source: bundle, cases: reports } = xlmReplay
+const lookups = [
+  ['Recheck partial case', bundle.cases[0].id],
+  ['Recheck completed case', bundle.cases[3].id],
+  ['Circle USDC', usdcReplay.source.cases[0].id],
+  ['Varial purchase', varial.orderId],
+] as const
 const to = (route: string) => {
   location.hash = '/' + route
 }
@@ -180,9 +196,19 @@ function App() {
     </>
   )
 }
-function Demo({ arg }: { arg?: string }) {
-  const step = arg === 'complete' ? 3 : arg === 'approved' ? 1 : arg === 'interim' ? 2 : 0
-  const c = bundle.cases[step]
+function Demo({ arg, imported }: { arg?: string; imported?: ReturnType<typeof prepareReplay> }) {
+  const sample = imported ?? (arg?.startsWith('usdc') ? usdcReplay : xlmReplay)
+  const isCircle = sample.cases[0].order.asset !== XLM
+  const step =
+    arg === 'approved' || arg === 'usdc-approved'
+      ? 1
+      : arg === 'interim' || arg === 'usdc-interim'
+        ? 2
+        : arg === 'complete' || isCircle
+          ? 3
+          : 0
+  const index = isCircle ? step - 1 : step
+  const c = sample.source.cases[index]
   return (
     <>
       <section className="intro">
@@ -200,7 +226,13 @@ function Demo({ arg }: { arg?: string }) {
         </div>
         <OpticalStack />
       </section>
-      <Case report={reports[step]} at={c.at} ledger={c.state.latestLedger} step={step} />
+      <Case
+        report={sample.cases[index]}
+        archive={sample.source}
+        at={c.at}
+        ledger={c.state.latestLedger}
+        step={step}
+      />
     </>
   )
 }
@@ -213,7 +245,7 @@ function Lookup({ initial }: { initial?: string }) {
   const [result, setResult] = useState<Live>(),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
-    [imported, setImported] = useState(false)
+    [imported, setImported] = useState<ReturnType<typeof prepareReplay>>()
   const job = useRef<AbortController | null>(null)
   useEffect(() => () => job.current?.abort(), [])
   function clear() {
@@ -221,7 +253,7 @@ function Lookup({ initial }: { initial?: string }) {
     setBusy(false)
     setError('')
     setResult(undefined)
-    setImported(false)
+    setImported(undefined)
   }
   async function lookup(input: string, hash = false) {
     clear()
@@ -246,7 +278,7 @@ function Lookup({ initial }: { initial?: string }) {
           throw Error(
             'Unlinked transfer · ' +
               fmt(p.amount) +
-              ' to ' +
+              (p.asset === XLM ? ' XLM to ' : ' USDC to ') +
               p.to +
               '. No Mirage Lens order invocation.',
           )
@@ -284,6 +316,7 @@ function Lookup({ initial }: { initial?: string }) {
               onChange={(e) => {
                 clear()
                 setKind(e.target.value)
+                setAnchor(false)
               }}
             >
               <option>Order ID</option>
@@ -318,18 +351,17 @@ function Lookup({ initial }: { initial?: string }) {
           </details>
         </form>
         <div className="quick">
-          {[0, 3].map((i) => (
+          {lookups.map(([label, id]) => (
             <button
-              key={i}
+              key={id}
               onClick={() => {
-                const id = bundle.cases[i].id
                 setRef(id)
                 setAnchor(false)
                 setKind('Order ID')
                 void lookup(id)
               }}
             >
-              Recheck {i ? 'completed' : 'partial'} case
+              {label}
             </button>
           ))}
           <label className="import">
@@ -341,12 +373,16 @@ function Lookup({ initial }: { initial?: string }) {
                 clear()
                 const f = e.target.files?.[0]
                 if (!f) return
+                e.currentTarget.value = ''
+                const controller = new AbortController()
+                job.current = controller
                 try {
                   if (f.size > 1500000) throw Error()
-                  validateBundle(await f.text())
-                  setImported(true)
+                  const text = await f.text()
+                  if (!controller.signal.aborted) setImported(prepareReplay(text))
                 } catch {
-                  setError('Invalid or altered proof bundle. No network lookup was made.')
+                  if (!controller.signal.aborted)
+                    setError('Invalid or altered proof bundle. No network lookup was made.')
                 }
               }}
             />
@@ -372,7 +408,7 @@ function Lookup({ initial }: { initial?: string }) {
       {imported && (
         <>
           <p>Published replay checksum matches. Recomputed from archived XDR.</p>
-          <Demo />
+          <Demo imported={imported} />
         </>
       )}
       {!result && !imported && (
@@ -397,8 +433,10 @@ function Case({
   at,
   ledger,
   step,
+  archive,
   recheck,
 }: {
+  archive?: Bundle
   report: Report
   at: string
   ledger: number
@@ -490,7 +528,7 @@ function Case({
           </Suspense>
         </section>
       )}
-      <ReportPanel report={r} at={at} archived={step !== undefined} />
+      <ReportPanel report={r} at={at} archive={archive} />
     </>
   )
 }
@@ -646,8 +684,11 @@ function Investigation({
             <a href="#/demo/partial" aria-current={step === 0}>
               Partial case
             </a>
-            <a href="#/demo/complete" aria-current={step > 0}>
+            <a href="#/demo/complete" aria-current={step > 0 && unit === 'XLM'}>
               Completed case
+            </a>
+            <a href="#/demo/usdc" aria-current={unit === 'USDC'}>
+              USDC
             </a>
           </div>
         )}
@@ -675,12 +716,17 @@ function Investigation({
       </div>
       {archived && step > 0 && (
         <section className="steps">
-          <strong>Completed order history</strong>
+          <strong>{unit === 'USDC' ? 'Circle Testnet USDC' : 'Completed order history'}</strong>
           {['Approval', 'First payout', 'Final payout'].map((s, i) => (
             <a
               key={s}
               aria-current={step === i + 1}
-              href={'#/demo/' + ['approved', 'interim', 'complete'][i]}
+              href={
+                '#/demo/' +
+                (unit === 'USDC'
+                  ? ['usdc-approved', 'usdc-interim', 'usdc']
+                  : ['approved', 'interim', 'complete'])[i]
+              }
             >
               {i + 1}. {s}
             </a>
@@ -790,7 +836,14 @@ function Investigation({
       </section>
       {r.errors.length > 0 && (
         <div role="alert">
-          Contract reports {fmt(o.paid)} {unit} paid. Receipts checked for {fmt(r.checked)} {unit}.{' '}
+          Contract reports {fmt(o.paid)} {unit} paid.{' '}
+          {r.checked > 0n ? (
+            <>
+              Independently checked payouts total {fmt(r.checked)} {unit}.
+            </>
+          ) : (
+            'No independently checked payouts.'
+          )}{' '}
           {r.errors.join(' · ')}. Missing history does not mean a payment failed.
         </div>
       )}
@@ -959,9 +1012,9 @@ function Detail({
             <Ref name="From" id={p.from} />
             <Ref name="To" id={p.to} />
             {p.kind === 'refund' && <Ref name="Installment" id={p.part} />}
-            {p.asset === XLM && p.transfer !== undefined && (
+            {p.transfer !== undefined && (
               <p>
-                Balance changes in this operation · sender −{amount} XLM, recipient +{amount} XLM.
+                Balance changes in this operation · sender −{amount} {unit}, recipient +{amount} {unit}.
               </p>
             )}
             <p>Network fee {fmt(p.fee)} XLM excluded. Indexes start at 0.</p>
@@ -978,8 +1031,8 @@ function Detail({
     </aside>
   )
 }
-function ReportPanel({ report, at, archived }: { report: Report; at: string; archived: boolean }) {
-  const data = pack(report, utc(at), archived ? 'Archived replay' : 'Testnet lookup')
+function ReportPanel({ report, at, archive }: { report: Report; at: string; archive?: Bundle }) {
+  const data = pack(report, utc(at), archive ? 'Archived replay' : 'Testnet lookup')
   return (
     <section tabIndex={-1} className="panel report" id="report">
       <div className="kicker">
@@ -1008,19 +1061,21 @@ function ReportPanel({ report, at, archived }: { report: Report; at: string; arc
         <button
           onClick={() =>
             download(
-              archived
-                ? bundle
-                : {
-                    version: 1,
-                    contract: CONTRACT,
-                    order: report.order.id,
-                    hashes: report.rows.map((r) => r.proof?.hash),
-                  },
+              archive ?? {
+                version: 1,
+                contract: CONTRACT,
+                order: report.order.id,
+                hashes: report.rows.map((r) => r.proof?.hash),
+              },
               'public-proof.json',
             )
           }
         >
-          {archived ? 'Export both replay cases' : 'Export live references'}
+          {archive
+            ? report.order.asset === XLM
+              ? 'Export both replay cases'
+              : 'Export USDC replay'
+            : 'Export live references'}
         </button>
       </details>
       <a
