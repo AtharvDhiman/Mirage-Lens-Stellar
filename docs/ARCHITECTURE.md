@@ -50,3 +50,5 @@ Replay uses four dated snapshots of two orders. Browser JSON import accepts only
 [Receipt review](OCR.md) keeps images, crops and edits in memory until cleared or the view closes. Optional model downloads disclose network metadata to the asset host. Explicit verification sends public chain references to RPC. Wallet actions also send transaction data. On-chain addresses and amounts are public.
 
 The [support pack](../src/pack.ts) includes shortened references and amounts. Disable browser print headers and footers to keep the page URL out of a PDF. Even masked amounts and times may identify a case. Full proof exports and receipt links allow public correlation. The app never sends a support message.
+
+For XLM, the verifier also decodes the account balances immediately before and after the operation. Sender and recipient deltas must match the token transfer exactly. Network fees occur outside these deltas. USDC uses its allowlisted SAC event and issuer topic.

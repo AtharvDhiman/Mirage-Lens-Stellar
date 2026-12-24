@@ -45,3 +45,5 @@ In each run six images matched the expected comparison without a reference or cu
 All 25 parser, arithmetic and file boundary unit tests passed. The browser checks also exercised duplicate detection, edits, undo, clear, rejection of disguised SVG, cancellation, horizontal overflow and same-origin requests. A synthetic canary was absent from request URLs, headers and console output, and the scanner emitted no request bodies. These observations concern the local test profiles. No claim of physical-device testing is made.
 
 A separate Chromium worker smoke test fetched and verified both real model files and returned **Initiated** for synthetic fixture B. It exercised model initialization and inference on a full synthetic receipt in the test harness. This single check does not measure assisted review accuracy or the full consent flow. No paired AI benchmark, compatibility-runtime inference or forced scalar OCR result is claimed.
+
+The integrated app was subsequently exercised end to end. See [the release measurements](TEST-RESULTS.md) for Pages timings and the consent-flow result.
