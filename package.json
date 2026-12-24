@@ -1,0 +1,76 @@
+{
+  "name": "mirage-lens-stellar",
+  "version": "1.0.0",
+  "description": "Check split Stellar Testnet refunds against contract receipts and asset movements.",
+  "scripts": {
+    "assets": "node scripts/ocr-assets.mjs && node scripts/licenses.mjs",
+    "demo": "npm run build && npm run preview",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "dev": "npm run assets && vite --host 127.0.0.1",
+    "doctor": "tsx scripts/doctor.mjs",
+    "build": "npm run assets && vite build && node scripts/inspect-build.mjs",
+    "lint": "eslint src scripts tests --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --maxWorkers=1",
+    "format": "prettier --write src scripts tests *.ts *.js *.json index.html",
+    "format:check": "prettier --check src scripts tests *.ts *.js *.json index.html",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
+    "build:contract": "node scripts/contract.mjs build",
+    "test:contracts": "node scripts/contract.mjs test",
+    "test:e2e": "playwright test",
+    "test:ocr": "node scripts/ocr-bench.mjs",
+    "deploy:testnet": "tsx scripts/testnet.mjs deploy",
+    "seed:testnet": "tsx scripts/testnet.mjs seed",
+    "seed:usdc": "tsx scripts/testnet.mjs usdc",
+    "verify:testnet": "tsx scripts/verify.ts",
+    "check:release": "node scripts/release.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AtharvDhiman/Mirage-Lens-Stellar.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/AtharvDhiman/Mirage-Lens-Stellar/issues"
+  },
+  "homepage": "https://github.com/AtharvDhiman/Mirage-Lens-Stellar#readme",
+  "private": true,
+  "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@stellar/stellar-sdk": "17.5.0",
+    "@stellar/varial-sdk": "7.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@wllama/wllama": "4.1.0",
+    "@wllama/wllama-compat": "4.1.0",
+    "buffer": "6.0.3",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@napi-rs/canvas": "1.2.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "axios": "1.23.0",
+    "semver": "7.8.6"
+  },
+  "engines": {
+    "node": ">=22.19"
+  }
+}

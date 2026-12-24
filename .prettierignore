@@ -1,0 +1,15 @@
+node_modules
+target
+.local
+public
+dist
+coverage
+test-results
+playwright-report
+package-lock.json
+evidence
+deployments
+*.md
+*.toml
+*.yml
+*.rs

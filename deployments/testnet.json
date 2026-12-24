@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "network": "Test SDF Network ; September 2015",
+  "contract": "CAS35GAJGNVMCLHMC6VJJRQ6L2YSKT54WQGCJDLRCITVYBLVSQ3RX63B",
+  "wasm": "9e7b9aedbb1b982891b74216c9f717080e88f112cd96f2e8c1dea3fba1fe556f",
+  "revision": "0118a6591682f8544e5eaf21a1ddd215901dac1b",
+  "upload": "808897c2ece0072c113efae48696e4623bac69f0652d9da2a4c0d4bf9305676a",
+  "create": "2832b3a9b95b5c7bd7bd77514fcd73725f6d54d8ef1a7c9e5f8f345b4dbf2ffb",
+  "ledger": 6414876,
+  "verifiedAt": "2026-12-24T07:40:42.353Z",
+  "partial": "7578e84eaf0984e6085752908195fec4fdb62c0ed9208d41088199e104316bea",
+  "complete": "1a1f762d771d5a76d2e565aeae5d55de2c014984f62adc47f071004aeac2618a",
+  "node": "v22.19.0",
+  "sdk": "17.5.0",
+  "rust": "1.100.1",
+  "checksum": "f7e32844e2cfc04cd8a986606b13795c1f163d166eed9b331b7b1474272afbbc",
+  "buildCommit": "387b356553299362202b8be5ca7ed3b3e362dc49",
+  "cli": "30.1.0"
+}
