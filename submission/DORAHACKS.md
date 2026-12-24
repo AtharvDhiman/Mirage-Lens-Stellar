@@ -1,0 +1,50 @@
+# Mirage Lens — Stellar Edition
+
+**Trace a split refund from the merchant’s approval to the buyer’s wallet.**
+
+[Try the no-wallet demo](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/partial) · [Explore the source](https://github.com/AtharvDhiman/Mirage-Lens-Stellar) · [Follow the 60-second guide](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/blob/main/submission/JUDGE-GUIDE.md)
+
+## Summary
+
+“The store says it refunded 40 XLM. How much actually reached my wallet?”
+
+Mirage Lens connects a Stellar purchase to a merchant’s refund approval and each payment back to the original buyer. Customers can compare a receipt with the transfers, inspect why a payment was excluded and take a masked evidence report to support. The walkthrough needs no account, wallet or model download.
+
+## Who needs it
+
+A buyer sees “refunded” on an order but receives several smaller payments. A merchant needs to know how much is safe to send next. A support agent has a screenshot, a transaction link and no reliable way to tell whether they describe the same payment. A wallet balance alone cannot resolve which purchase a transfer belongs to.
+
+## One support ticket
+
+In the [partial Testnet example](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/partial), a customer pays 100 XLM and the merchant approves 40 XLM. The merchant sends [25 XLM to the buyer](https://stellar.expert/explorer/testnet/tx/3d672fd7584b101edf0bd86bd5c312aa594acc8e49ce960f1307fc4cf94cb409). Another [15 XLM transfer](https://stellar.expert/explorer/testnet/tx/ea3b2a050256a0d99199f1381f20b46905034ffa1b7f28edbfb76fbaf295d03d) succeeds, but it goes to a different account. A repeated receipt describes the same 25 XLM, and an initiated refund has no matching payout.
+
+**The buyer can substantiate 25 XLM. That leaves 15 XLM of the approval unpaid.** The support message asks for the missing installment or its transaction reference. A [second, independent order](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/complete) shows both installments reaching the right buyer and the outstanding amount falling to zero.
+
+## How it works
+
+- **Customer** — A wallet-signed purchase produces an opaque order ID. The customer can check it against the original receipt, confirm the intended recipient and review a screenshot locally.
+- **Merchant** — The merchant records one approval up to the purchase price and pays in installments. Each payout uses the original buyer and asset. Reusing an installment ID or exceeding the approval fails.
+- **Support** — The timeline explains every inclusion and exclusion. A printable report, masked JSON and a copyable message omit receipt images, raw OCR text and full identifiers. Full public proof requires a separate export.
+
+## What is new and why Stellar matters
+
+The same successful Soroban operation must produce both the order’s refund event and a matching Stellar Asset Contract transfer. The verifier also checks the stored installment, asset, parties, ledger and amount. An explorer link or screenshot can point to evidence, but neither can increase the total. Two equal payments with different valid installment IDs can count separately.
+
+Stellar makes this check possible at the point of payment. Contract authorization binds the payer, the asset transfer and the order update in one atomic transaction. Funds move directly between accounts. Approval reserves no money and cannot force the merchant to pay. The browser and command line use the same verifier to reconstruct what happened from public ledger records.
+
+## Built for this edition
+
+A previous Mirage Lens project inspired the receipt review workflow. This independent repository adds a Rust Soroban contract, Stellar event and transaction decoding, customer and merchant tools, a local receipt reader and new Testnet evidence. Codex assisted development and testing. See the [source history and attribution](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/blob/main/PROVENANCE.md).
+
+The static client uses React, TypeScript, Vite, the Stellar JavaScript SDK, Varial and Tesseract.js. Optional QVAC VisionPsy2 review runs locally after consent. Rust host tests, Vitest and Playwright exercise the contract, reconciliation and browser flows.
+
+## Evidence and limits
+
+- [Deployed Testnet contract](https://stellar.expert/explorer/testnet/contract/CAS35GAJGNVMCLHMC6VJJRQ6L2YSKT54WQGCJDLRCITVYBLVSQ3RX63B) · [Recorded transactions and replay data](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/tree/main/evidence/testnet) · [Test results](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/blob/main/docs/TEST-RESULTS.md)
+- The examples use test XLM. Circle Testnet USDC trustlines were authorized, but the faucet’s bot check blocked funding. A live USDC payment remains unverified.
+- Browser tests used simulated wallet responses. No installed extension or physical phone was tested. OCR can misread characters, and optional model suggestions never authorize payments.
+- Only payments routed through this contract can be attributed to its orders. A public link cannot prove wallet ownership. When Testnet history expires, the dated replay remains available and current receipt verification may require review.
+
+## Next steps
+
+Run a funded Circle Testnet USDC purchase and refund, test signing with a dedicated desktop extension and observe a support agent resolving a split refund using only the masked report. Measure time to identify the missing installment and whether the merchant can reproduce the result independently.

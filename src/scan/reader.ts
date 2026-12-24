@@ -1,0 +1,54 @@
+import type { Page } from 'tesseract.js'
+import { pixels } from './images'
+
+// The pinned Tesseract.js 7 worker protocol allows immediate cancellation,
+// including during startup, before createWorker() would expose terminate().
+export async function recognize(
+  canvas: HTMLCanvasElement,
+  signal: AbortSignal,
+  progress: (status: string) => void,
+): Promise<Page> {
+  const assets = new URL(import.meta.env.BASE_URL + 'ocr/', document.baseURI).href
+  const worker = new Worker(assets + 'worker.min.js')
+  function send<T>(action: string, payload: unknown): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      signal.throwIfAborted()
+      const stop = () => reject(signal.reason)
+      signal.addEventListener('abort', stop, { once: true })
+      worker.onerror = (event) => {
+        event.preventDefault()
+        reject(Error('Reader unavailable'))
+      }
+      worker.onmessage = ({ data: message }) => {
+        if (message.status === 'progress') {
+          if (message.data.status === 'recognizing text')
+            progress('Reading text · ' + Math.round(100 * message.data.progress) + '%')
+          return
+        }
+        if (message.action !== action) return
+        signal.removeEventListener('abort', stop)
+        if (message.status === 'resolve') resolve(message.data)
+        else reject(Error('Could not read this page.'))
+      }
+      worker.postMessage({ workerId: 'local', jobId: action, action, payload })
+    })
+  }
+  try {
+    progress('Opening local reader…')
+    await send('load', { options: { lstmOnly: true, corePath: assets } })
+    progress('Loading English…')
+    await send('loadLanguage', {
+      langs: 'eng',
+      options: { langPath: assets, cacheMethod: 'none', gzip: true, lstmOnly: true },
+    })
+    await send('initialize', { langs: 'eng', oem: 1, config: {} })
+    await send('setParameters', { params: { tessedit_pageseg_mode: '6', user_defined_dpi: '250' } })
+    return await send<Page>('recognize', {
+      image: await pixels(canvas),
+      options: {},
+      output: { text: true, blocks: true },
+    })
+  } finally {
+    worker.terminate()
+  }
+}

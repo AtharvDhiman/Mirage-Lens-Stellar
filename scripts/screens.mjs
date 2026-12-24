@@ -1,0 +1,36 @@
+import { chromium } from '@playwright/test'
+import { mkdirSync } from 'node:fs'
+const base = process.argv[2] || 'http://127.0.0.1:4173/Mirage-Lens-Stellar/'
+const browser = await chromium.launch()
+mkdirSync('submission/screenshots', { recursive: true })
+try {
+  for (const [name, route, width, height, exclude] of [
+    ['partial', 'demo/partial', 1440, 1100],
+    ['mobile', 'demo/partial', 390, 844],
+    ['excluded', 'demo/partial', 1280, 1030, true],
+    ['complete', 'demo/complete', 1440, 1090],
+    ['merchant', 'merchant', 1440, 1100],
+    ['mobile-proof', 'demo/partial', 390, 844, true],
+  ]) {
+    const p = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
+    p.on('pageerror', (e) => console.log('Error', e.message))
+    p.on('console', (m) => {
+      if (m.type() === 'error') console.log('Console', m.text().slice(0, 180))
+    })
+    await p.goto(base + '#/' + route)
+    await p.locator('main h1').first().waitFor({ timeout: 10000 })
+    if (exclude) await p.getByRole('button', { name: /Transfer to another wallet/ }).click()
+    if (name === 'excluded') await p.evaluate(() => window.scrollTo(0, 255))
+    await p.evaluate(() => document.fonts.ready)
+    await p.waitForTimeout(350)
+    console.log(
+      name,
+      await p.locator('h1').first().innerText(),
+      await p.evaluate(() => document.documentElement.scrollWidth),
+    )
+    await p.screenshot({ path: 'submission/screenshots/' + name + '.png', fullPage: name === 'mobile' })
+    await p.close()
+  }
+} finally {
+  await browser.close()
+}

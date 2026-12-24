@@ -1,0 +1,45 @@
+Browser text reading
+Tesseract.js 7.0.0 and tesseract.js-core 7.0.0, Apache-2.0
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+English trained data (4.0.0_best_int), Apache-2.0
+https://github.com/tesseract-ocr/tessdata_fast
+See Apache-2.0.txt and worker.min.js.LICENSE.txt in this directory.
+
+Optional on-device vision review
+QVAC VisionPsy2-490M-GGUF by Tether AI Research, Apache-2.0
+https://huggingface.co/qvac/VisionPsy2-490M-GGUF/tree/6cf5815fe06c87445e4870523d0d27b4225416c9
+Model files download from Hugging Face only on request.
+
+MIT License
+
+@wllama/wllama 4.1.0 and @wllama/wllama-compat 4.1.0
+https://github.com/ngxson/wllama/blob/334dd6b449006215d73f6597d35143a486aac088/LICENCE
+Copyright (c) 2024 Xuan Son NGUYEN
+
+llama.cpp
+https://github.com/ggml-org/llama.cpp/blob/08c00f2becc85024ef5cb4d705e402bf9a65b0a0/LICENSE
+Copyright (c) 2023-2026 The ggml authors
+
+@tesseract.js-data/eng 1.0.0 packaging, Balearica and jeromewu
+https://github.com/naptha/tessdata
+zlib.js, imaya, 2012
+https://github.com/imaya/zlib.js
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

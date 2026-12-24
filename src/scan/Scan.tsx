@@ -1,0 +1,476 @@
+import { useEffect, useRef, useState } from 'react'
+import { Assist } from './Assist'
+import {
+  comparison,
+  parse,
+  references,
+  rows,
+  statuses,
+  type Claim,
+  type Ledger,
+  type Row,
+} from './claims'
+import { decode, validateBatch } from './images'
+import { recognize } from './reader'
+import './scan.css'
+
+type Sheet = {
+  file: File
+  rotation: number
+  lines: Row[]
+  edits: Record<number, Claim>
+  warning: string
+}
+const labels = {
+  amount: 'Claim amount',
+  asset: 'Printed currency',
+  order: 'Order ID',
+  address: 'Recipient',
+  date: 'Printed date',
+  refund: 'Refund reference',
+  hash: 'Transaction hash',
+}
+const editable = ['order', 'address', 'date', 'refund', 'hash'] as const
+
+function Evidence({
+  sheet,
+  index,
+  ledger,
+  duplicate,
+  edit,
+}: {
+  sheet: Sheet
+  index: number
+  ledger: Ledger
+  duplicate: boolean
+  edit: (value: Claim | null) => void
+}) {
+  const row = sheet.lines[index]
+  const crop = useRef<HTMLCanvasElement>(null)
+  const full = useRef<HTMLCanvasElement>(null)
+  const { result, conflicts } = references(sheet.lines)
+  const original = { ...row.claim }
+  for (const field of editable) original[field] ||= result[field]
+  const saved = sheet.edits[index] ?? original
+  const [draft, setDraft] = useState(saved)
+  const update = (key: keyof Claim, value: string) => setDraft({ ...draft, [key]: value })
+  useEffect(() => {
+    let current = true
+    void decode(sheet.file, sheet.rotation).then((source) => {
+      if (!current || !crop.current || !full.current) return
+      const { width, height } = source
+      const { x0, y0, x1, y1 } = row.bbox ?? { x0: 0, y0: 0, x1: width, y1: height }
+      const left = Math.max(0, x0 - 16),
+        top = Math.max(0, y0 - 12)
+      const w = Math.min(width - left, x1 + 16 - left),
+        h = Math.min(height - top, y1 + 12 - top)
+      const c = crop.current
+      c.width = w
+      c.height = h
+      c.getContext('2d')!.drawImage(source, left, top, w, h, 0, 0, w, h)
+      const f = full.current
+      f.width = width
+      f.height = height
+      const ctx = f.getContext('2d')!
+      ctx.drawImage(source, 0, 0)
+      ctx.lineWidth = Math.max(2, width / 400)
+      ctx.strokeStyle = '#b45607'
+      ctx.strokeRect(left + 2, top + 2, w - 4, h - 4)
+    })
+    return () => {
+      current = false
+    }
+  }, [sheet.file, sheet.rotation, row.bbox])
+  function input(key: keyof typeof labels) {
+    return (
+      <label key={key}>
+        {labels[key]}
+        <input
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={100}
+          value={draft[key]}
+          onChange={(e) => update(key, e.target.value)}
+        />
+      </label>
+    )
+  }
+  return (
+    <div className="scan-grid">
+      <div className="scan-pad">
+        <h4>Original line</h4>
+        <canvas role="img" aria-label="Selected line in the original image" ref={crop} />
+        <p data-testid="ocr-text" className="scan-raw">
+          {row.raw || 'No readable text'}
+        </p>
+        <small>
+          {row.bbox
+            ? 'OCR confidence ' +
+              row.confidence +
+              '% · pixels ' +
+              [row.bbox.x0, row.bbox.y0, row.bbox.x1, row.bbox.y1].join(', ')
+            : 'Manual review'}
+        </small>
+        {row.confidence < 85 && (
+          <p>
+            <strong>Needs review.</strong> Check the text and every digit against the source before using
+            this comparison.
+          </p>
+        )}
+        <details>
+          <summary>Inspect full source</summary>
+          <div
+            className="scan-full"
+            tabIndex={0}
+            role="region"
+            aria-label="Original receipt at source resolution"
+          >
+            <canvas ref={full} />
+          </div>
+          <p>Raw OCR, up to 80 lines</p>
+          <pre>{sheet.lines.map((line) => line.raw).join('\n')}</pre>
+        </details>
+        <Assist row={row} crop={() => crop.current} />
+      </div>
+      <div className="scan-pad">
+        <h4>Compare with this order</h4>
+        <dl>
+          <div>
+            <dt>
+              {sheet.edits[index] ? 'Edited' : 'OCR'} · {saved.status}
+            </dt>
+            <dd>{saved.amount && saved.asset ? saved.amount + ' ' + saved.asset : 'Needs review'}</dd>
+          </div>
+          <div>
+            <dt>Returned</dt>
+            <dd>{ledger.returned === null ? 'Unavailable' : ledger.returned + ' ' + ledger.asset}</dd>
+          </div>
+        </dl>
+        <p data-testid="scan-comparison" role="status">
+          {comparison(saved, ledger)}
+        </p>
+        {duplicate && <p>Possible duplicate of an earlier image. Check the reference before sharing.</p>}
+        {conflicts.length > 0 && (
+          <p>Multiple values for {conflicts.join(', ')}. Match the selected row manually.</p>
+        )}
+        {(!saved.address || !saved.order) && (
+          <small>Missing recipient or order. Confirm both independently.</small>
+        )}
+        <details>
+          <summary>Compare public references</summary>
+          <p>
+            Printed order · {saved.order || 'Unreadable'}
+            <br />
+            Selected order · {ledger.orderId}
+          </p>
+          <p>
+            Printed address · {saved.address || 'Unreadable'}
+            <br />
+            Original buyer · {ledger.buyer}
+          </p>
+          <p>
+            Printed transaction · {saved.hash || 'Unreadable'}
+            <br />
+            Refund reference · {saved.refund || 'Unreadable'}
+            <br />
+            Date · {saved.date || 'Unreadable'}
+          </p>
+        </details>
+        <details>
+          <summary>Correct this line</summary>
+          <p>Copy only what you can read. An edit affects this comparison alone.</p>
+          <label>
+            Status
+            <select value={draft.status} onChange={(e) => update('status', e.target.value)}>
+              {statuses.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+          {input('amount')}
+          <label>
+            {labels.asset}
+            <select value={draft.asset} onChange={(e) => update('asset', e.target.value)}>
+              <option value="">Unclear</option>
+              <option>XLM</option>
+              <option>USDC</option>
+            </select>
+          </label>
+          {editable.map(input)}
+          <div className="scan-controls">
+            <button type="button" onClick={() => edit(draft)}>
+              Apply correction
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                edit(null)
+                setDraft(original)
+              }}
+            >
+              Undo edits
+            </button>
+          </div>
+        </details>
+      </div>
+    </div>
+  )
+}
+
+const signature = (s: Sheet) =>
+  s.lines
+    .map((l) => l.raw)
+    .join('')
+    .toLowerCase()
+    .replace(/\s+/g, '')
+
+export default function Scan(ledger: Ledger) {
+  const [sheets, setSheets] = useState<Sheet[]>([])
+  const [selected, setSelected] = useState(0)
+  const [index, setIndex] = useState(0)
+  const [busy, setBusy] = useState('')
+  const [issue, setIssue] = useState('')
+  const running = useRef<AbortController | null>(null)
+  const picker = useRef<HTMLInputElement>(null)
+  function cancel() {
+    running.current?.abort()
+    running.current = null
+  }
+  useEffect(() => cancel, [])
+  const choose = (s: Sheet, n: number) => {
+    setSelected(n)
+    const candidate = s.lines.findIndex(
+      ({ claim: c }) => c.amount && !['Fee', 'Purchase', 'Balance'].includes(c.status),
+    )
+    const any = s.lines.findIndex((row) => row.claim.status !== 'Unclear')
+    setIndex(candidate >= 0 ? candidate : Math.max(0, any))
+  }
+  function clear() {
+    cancel()
+    setBusy('')
+    setSheets([])
+    setSelected(0)
+    setIndex(0)
+    setIssue('')
+    if (picker.current) picker.current.value = ''
+  }
+  async function open(files: File[], retry?: number, rotation = 0) {
+    if (running.current) return
+    setIssue('')
+    try {
+      if (retry === undefined)
+        validateBatch(
+          sheets.map((s) => s.file),
+          files,
+        )
+    } catch (e) {
+      setIssue((e as Error).message)
+      return
+    }
+    const session = new AbortController()
+    running.current = session
+    const list = [...sheets]
+    const problems: string[] = []
+    try {
+      for (const file of files) {
+        const n = retry ?? list.length
+        const progress = (message: string) => {
+          if (!session.signal.aborted) setBusy('Image ' + (n + 1) + ' · ' + message)
+        }
+        progress('Checking image…')
+        let canvas: HTMLCanvasElement
+        try {
+          canvas = await decode(file, rotation)
+        } catch (e) {
+          problems.push((e as Error).message)
+          continue
+        }
+        if (session.signal.aborted) return
+        const request = new AbortController()
+        const watchdog = window.setTimeout(() => request.abort(), 90000)
+        session.signal.addEventListener('abort', () => request.abort(), { once: true })
+        let lines: Row[] = []
+        let warning = ''
+        try {
+          const data = await recognize(canvas, request.signal, progress)
+          lines = rows(data)
+          if (!data.text.trim())
+            warning = 'Text unreadable. Rotate, retry or enter a visible line manually.'
+        } catch {
+          lines = [{ raw: '', confidence: 0, bbox: null, claim: parse('') }]
+          warning = request.signal.aborted
+            ? 'OCR timed out. Retry or check manually.'
+            : 'Reader unavailable. Retry when connected or check manually.'
+        } finally {
+          window.clearTimeout(watchdog)
+        }
+        if (session.signal.aborted) return
+        list[n] = { file, rotation, lines, edits: {}, warning }
+        setSheets([...list])
+        if (n === sheets.length || retry !== undefined) choose(list[n], n)
+      }
+    } finally {
+      if (running.current === session) {
+        running.current = null
+        setBusy('')
+        setIssue([...new Set(problems)].join(' '))
+      }
+    }
+  }
+  useEffect(() => {
+    function paste(event: ClipboardEvent) {
+      const files = Array.from(event.clipboardData?.files ?? [])
+      if (files.length) {
+        event.preventDefault()
+        void open(files)
+      }
+    }
+    window.addEventListener('paste', paste)
+    return () => window.removeEventListener('paste', paste)
+  })
+  const current = sheets[selected]
+  const duplicate =
+    current &&
+    signature(current) !== '' &&
+    sheets.slice(0, selected).some((s) => signature(s) === signature(current))
+  return (
+    <section className="scan" aria-label="Receipt comparison">
+      <div
+        className="scan-drop"
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault()
+          void open(Array.from(e.dataTransfer.files))
+        }}
+      >
+        <h3>Compare a receipt</h3>
+        <p>
+          Drop or paste English screenshots here. Text stays on your device. Only verified payments count
+          toward your refund.
+        </p>
+        <input
+          data-testid="receipt-input"
+          ref={picker}
+          hidden
+          type="file"
+          multiple
+          accept="image/png,image/jpeg"
+          aria-label="Receipt images"
+          onChange={(e) => {
+            void open(Array.from(e.target.files ?? []))
+            e.target.value = ''
+          }}
+        />
+        <div className="scan-controls">
+          {busy ? (
+            <button
+              type="button"
+              onClick={() => {
+                cancel()
+                setBusy('')
+                setIssue('Scan canceled.')
+              }}
+            >
+              Cancel scan
+            </button>
+          ) : (
+            <button type="button" onClick={() => picker.current?.click()}>
+              Choose images
+            </button>
+          )}
+          <a href={import.meta.env.BASE_URL + 'receipt.png'} download="synthetic-partial.png">
+            Download sample for the partial case
+          </a>
+        </div>
+        <small>PNG or JPEG · 4 MiB and 8 MP each · 12 images · 32 MiB total</small>
+        <div role="status" data-testid="scan-status">
+          {busy || (sheets.length ? sheets.length + ' scanned · Review the highlighted line.' : '')}
+        </div>
+        <details>
+          <summary>How private review works</summary>
+          <p>
+            English OCR uses a local worker. Low confidence or an unclear refund status can reveal an
+            optional QVAC model review. It never runs or downloads automatically.
+          </p>
+          <p>
+            Look at the printed line before making changes. If the image is blurry or clipped, use a
+            sharper copy. Clearing or leaving this view discards the images and edits. They stay out of
+            reports.
+          </p>
+        </details>
+        {issue && <p role="alert">{issue}</p>}
+      </div>
+      {current && !busy && (
+        <>
+          <div className="scan-controls">
+            <label>
+              Source{' '}
+              <select
+                aria-label="Source image"
+                value={selected}
+                onChange={(e) => {
+                  const n = Number(e.target.value)
+                  choose(sheets[n], n)
+                }}
+              >
+                {sheets.map((_, n) => (
+                  <option key={n} value={n}>
+                    Image {n + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              disabled={!!busy}
+              onClick={() => void open([current.file], selected, (current.rotation + 1) % 4)}
+            >
+              Rotate 90°
+            </button>
+            <button
+              type="button"
+              disabled={!!busy}
+              onClick={() => void open([current.file], selected, current.rotation)}
+            >
+              Retry scan
+            </button>
+            <button type="button" onClick={clear}>
+              Clear images
+            </button>
+          </div>
+          {Object.keys(current.edits).length > 0 && (
+            <small>Rotating or retrying discards edits for this image.</small>
+          )}
+          {current.warning && <p role="alert">{current.warning}</p>}
+          <label>
+            Source line
+            <select
+              aria-label="Source line"
+              value={index}
+              onChange={(e) => setIndex(Number(e.target.value))}
+            >
+              {current.lines.map((line, i) => (
+                <option key={i} value={i}>
+                  {i + 1} · {line.raw.slice(0, 80) || 'Manual review'}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Evidence
+            key={selected + '-' + index + '-' + current.rotation + '-' + current.lines[index].raw}
+            sheet={current}
+            index={index}
+            ledger={ledger}
+            duplicate={duplicate}
+            edit={(value) => {
+              const edits = { ...current.edits }
+              if (value) edits[index] = value
+              else delete edits[index]
+              setSheets((all) => all.map((s, i) => (i === selected ? { ...s, edits } : s)))
+            }}
+          />
+        </>
+      )}
+    </section>
+  )
+}

@@ -1,0 +1,40 @@
+# Mirage Lens · Stellar Edition
+
+**“The store says it refunded 40 XLM. How much reached my wallet?”**
+
+[Open the no-wallet replay](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/partial) · [Completed order](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/complete) · [Verify on Testnet](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify)
+
+The first order shows **25 XLM returned and 15 outstanding**. Open the included installment, then the unrelated 15 XLM transfer. **Check on Testnet** reads the current order and checks each movement. A merchant's approval moves no money. A screenshot can flag a discrepancy without changing a payment.
+
+[Contract](https://stellar.expert/explorer/testnet/contract/CAS35GAJGNVMCLHMC6VJJRQ6L2YSKT54WQGCJDLRCITVYBLVSQ3RX63B) · [25 XLM payout](https://stellar.expert/explorer/testnet/tx/3d672fd7584b101edf0bd86bd5c312aa594acc8e49ce960f1307fc4cf94cb409) · [Final 15 on the second order](https://stellar.expert/explorer/testnet/tx/e13f486cc9fce399d1e4e75f316f819ce610a36f6a2c2323abde127d7a68dd1e) · [All hashes and ledgers](evidence/testnet/README.md)
+
+## How to run
+
+Use Node 22.19 or newer with npm. No environment file, wallet, Rust installation or AI download is required for the examples.
+
+```sh
+npm ci
+npm run demo
+```
+
+Visit [the local app](http://127.0.0.1:4173/Mirage-Lens-Stellar/). If port 4173 is in use, run `npm run build` and `npx vite preview --port 4174`. Keep the project subpath. Use `npm run doctor` to check tools and the network. After install and build, the replay and local OCR work without RPC. For an outage, keep the dated replay separate from current state.
+
+| Task | Command |
+| --- | --- |
+| Check both public orders without signing | `npm run verify:testnet` |
+| Replay the captured XDR locally | `npm run verify:testnet -- --replay` |
+| Strict typecheck, lint, formatting, unit tests and static build | `npm run check` |
+| Browser tests after build | `npx playwright install chromium webkit` then `npm run test:e2e` |
+| Nine real OCR comparisons while the preview runs | `npm run test:ocr` |
+| Rebuild and exercise the contract | `npm run test:contracts` |
+| Combined check including live reads | `npm run check:release` |
+
+Contract developers need Rustup with a native linker, the pinned Rust 1.100.1 toolchain, wasm32v1-none and Stellar CLI 30.1.0. Use Linux, WSL or native Windows with build tools. [Contract and storage](docs/CONTRACT.md) · [Deployment and recovery](docs/RELEASE.md) · [Wallet guide](docs/WALLET.md).
+
+## What the evidence means
+
+This edition tracks purchases, one capped approval and multiple authorized payouts through a noncustodial Soroban contract. The browser checks the configured executable, ledger entries, transaction invocation, successful result, contract event and matching Stellar Asset Contract movement. Confirm the order and buyer against a separate purchase record. A link alone cannot establish ownership. Unrelated transfers are outside this protocol. Missing history or conflicting evidence requires review. No escrow or guaranteed payout.
+
+XLM is demonstrated live. Official Circle Testnet USDC is allowlisted with seven-place arithmetic and issuer checks. Trustlines are live. A funded live USDC purchase remains unverified. Testnet resets can erase history. Screenshots stay local. Optional VisionPsy2 downloads model assets only on request. The scanner, contract, proof verifier, wallet flows and UI are new. The earlier Mirage Lens row-review workflow inspired this work.
+
+[Judge guide](submission/JUDGE-GUIDE.md) · [Screenshots](submission/screenshots) · [Architecture and privacy](docs/ARCHITECTURE.md) · [OCR](docs/OCR.md) · [Test results](docs/TEST-RESULTS.md) · [Source boundary](PROVENANCE.md) · [License](LICENSE)

@@ -1,0 +1,52 @@
+# How Mirage Lens checks a refund
+
+A customer checks a merchant's promise against payments to the original wallet. A merchant can approve and pay in installments. A support agent can replay or recheck public evidence without a wallet. The static React app and [read-only CLI](../scripts/verify.ts) share the [ledger reader](../src/chain.ts) and [verifier](../src/verify.ts). There is no case database or application server.
+
+```mermaid
+sequenceDiagram
+    participant B as Buyer
+    participant M as Merchant
+    participant L as Refund Lens
+    participant S as Stellar Asset Contract
+    participant V as Verifier
+    participant R as Testnet RPC
+    B->>L: Sign purchase
+    L->>S: Transfer buyer to merchant
+    M->>L: Approve once, without transferring funds
+    loop Each authorized installment
+        M->>L: Submit payout with unique ID
+        L->>S: Transfer merchant to original buyer
+        L->>L: Commit receipt, total and event atomically
+    end
+    V->>R: Check network, executable, order and receipts
+    V->>R: Find events and fetch successful transactions
+    V->>R: Read state again to detect changes
+    V->>V: Match movements, deduplicate and reconcile
+```
+
+## What a result means
+
+The result applies to one order through the configured [contract](CONTRACT.md). Compare the order ID and full buyer address with an independent purchase record before attributing it to yourself. The recipient check runs locally. A match cannot establish control of the wallet, delivery of goods or the absence of payments elsewhere. Approval reserves no money.
+
+The reader pins the Testnet passphrase, RPC endpoint, contract ID and expected Wasm digest from code and [deployment metadata](../deployments/testnet.json). Deployment also checks the uploaded and retrieved code bytes. Live reads assume the published build, browser and RPC faithfully report ledger data. The verifier does not independently validate Stellar consensus.
+
+| Risk | Response |
+| --- | --- |
+| Forged screenshot or copied transaction | Local claims never enter the sum. Recompute the transaction hash and check successful single-operation XDR, v4 metadata, invocation, contract event and stored receipt. |
+| Wrong wallet, token or order | Match full parties, order, installment, amount, ledger and cumulative total. Require a unique same-operation SAC transfer with the native or exact Circle asset topic. Direct payments remain unlinked. |
+| Duplicate or stale evidence | Deduplicate by network, hash, operation and event position, then by installment within the matched order. Recheck state. Conflicts withhold a conclusion. |
+| Misleading signature request | The [wallet flow](WALLET.md) reviews intent, account, authorization tree and network. The contract fixes the refund recipient and caps payments. A compromised wallet or client remains a risk. |
+
+Amounts use seven-decimal integer units. Fees stay separate. A definitive remainder requires a positive approved amount, matching purchase and approval receipts, and a complete installment history that sums to the contract's paid total.
+
+## Retention and replay
+
+Live discovery searches recorded ledgers, limited to five pages of 40 events per ledger and 48 distinct transaction references per lookup. RPC history can expire before persistent storage. Missing receipts leave contract-reported and independently checked amounts separate. Missing state, timeouts or a reset cannot establish zero paid. See [rent and recovery](CONTRACT.md#rent-archival-and-recovery).
+
+Replay uses four dated snapshots of two orders. Browser JSON import accepts only the published v1 capture, up to 1,500,000 bytes and 40 transactions. The parser checks deployment identity and a pinned SHA-256 over reserialized JSON. Replay recomputes from the matching bundled XDR. This detects changes relative to the trusted release. It cannot authenticate a compromised release or establish current state. Live reference exports are lookup aids, outside this import format.
+
+## Privacy
+
+[Receipt review](OCR.md) keeps images, crops and edits in memory until cleared or the view closes. Optional model downloads disclose network metadata to the asset host. Explicit verification sends public chain references to RPC. Wallet actions also send transaction data. On-chain addresses and amounts are public.
+
+The [support pack](../src/pack.ts) includes shortened references and amounts. Disable browser print headers and footers to keep the page URL out of a PDF. Even masked amounts and times may identify a case. Full proof exports and receipt links allow public correlation. The app never sends a support message.

@@ -1,0 +1,11 @@
+[
+  ["A.png", "Paid", "40", "XLM", "15 XLM above"],
+  ["B.png", "Initiated", "15", "XLM", "pending"],
+  ["C.png", "Approved", "40", "XLM", "moves no money"],
+  ["D.png", "Failed", "10", "USDC", "failed transfer"],
+  ["E.png", "Paid", "15", "XLM", "Recipient differs"],
+  ["F.jpg", "Reversed", "2.5", "XLM", "reversal"],
+  ["G.png", "Paid", "25", "XLM", "incomplete"],
+  ["H.png", "Other rail", "", "", "different currency"],
+  ["I.png", "Paid", "40", "XLM", "15 XLM above"]
+]

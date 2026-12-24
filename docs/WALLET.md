@@ -1,0 +1,37 @@
+# Paying and refunding on Stellar Testnet
+
+The examples, proof lookup and merchant order inspection require no wallet. Use a dedicated **Testnet** account and the desktop Varial extension (formerly Freighter) to create transactions. Never enter a secret in this app. The [Stellar integration guide](https://developers.stellar.org/docs/build/guides/freighter/integrate-freighter-react) describes the extension. This client uses the [Varial SDK](https://www.npmjs.com/package/@stellar/varial-sdk) pinned in the lockfile.
+
+## Customer
+
+1. In **Create an order**, enter the merchant’s entire G address, a positive amount with up to seven decimal places and the asset. Use two distinct funded G accounts. The client generates a 32-byte purchase nonce.
+2. Connect Varial and choose **Review purchase**. Verify the full merchant address independently. Compare asset, issuer, amount, contract, order ID, maximum fee and network before requesting the signature.
+3. Sign only if Varial shows the intended Testnet action. Save the resulting order link and transaction hash. Anyone with the link can look up amounts and parties. It contains only the public order ID.
+
+## Merchant
+
+Use **Load order** with a 64-digit hexadecimal ID or **Find recent** to page through this deployment’s contract events. Searches use 8,000-ledger windows and 12 events per page. Connected searches filter for the wallet’s merchant address. Each distinct ID requires a separate current order read. **More events** follows a cursor or moves into an older retained window. A missing event may have aged out. The list also includes orders read in this tab and separately marked replay examples.
+
+Refresh a replay before reviewing any payment. Only the recorded merchant can approve a refund once, up to the original price. Approval records a promise and transfers nothing. For a payout, check the original buyer, token and approved remainder. Choose **Fill remaining** to close a refund. The final allowed slot, installment 32, must close the order. The contract chooses the destination and asset.
+
+## Reserves and USDC
+
+The fixed RPC supplies the latest ledger header, account state and Circle trustlines. The client computes the XLM reserve from the live base reserve, subentries, sponsorships and sponsored entries. It subtracts selling liabilities and checks the recipient’s buying liabilities. For USDC, both parties need an authorized trustline and the recipient needs room below its limit. Network fees remain in XLM. See [Stellar account balances and liabilities](https://developers.stellar.org/docs/learn/fundamentals/stellar-data-structures/accounts).
+
+If a line is absent, **Review trustline** proposes a separate classic change-trust transaction for Circle Testnet USDC up to the classic account limit. It needs a separate signature, one additional base reserve and a network fee. It cannot credit funds, authorize a restricted line or change an existing line. Only the issuer in `src/chain.ts` is accepted. There is no ticker-based fallback.
+
+## Signing and recovery
+
+Both wallet and RPC passphrases must match Stellar Testnet. The application rechecks the account and sequence before and after signing, verifies the configured contract, compares the source-account authorization tree including any token movement, and accepts one Ed25519 signature over exactly the reviewed transaction. Contract actions are simulated. The classic trustline action has a separate reserve preflight. Transaction review expires after three minutes. A changed sequence or order requires a new review.
+
+A submission acknowledgement is provisional. The client tracks the locally computed transaction hash, polls for its result and requests fresh state after confirmation. A timeout keeps the operation unresolved. Keep the tab open, preserve the order, installment and hash, and recheck the same transaction before another attempt. A duplicate installment ID cannot pay twice. On reload, in-memory order lists and retry keys are lost. Check the saved hash and order independently before starting any new payment. Avoid concurrent submissions from other tabs. No signer, password, private key or account log is stored.
+
+## Validation scope
+
+`npx vitest run tests/wallet.test.ts` uses isolated account pairs, SDK-generated transaction envelopes and RPC test doubles. `npx playwright test tests/wallet.spec.ts` runs the actual browser wallet library with simulated extension messages. These tests do not exercise an installed extension or send transactions. The separate Testnet deployment and evidence commands use dedicated throwaway accounts independently of this UI.
+
+### Unsigned live exercise
+
+Run `npx tsx tests/wallet-live.ts` after a locked install. This uses the seeded public account identities with a wallet test double and the real Testnet RPC. It checks the deployed Wasm identity, latest reserve and fee, account balances and liabilities, simulated authorization tree and the derived order ID. The adapter throws if asked to connect or sign. The script has no submission step.
+
+On 24 December 2026 UTC, the purchase preparation succeeded at ledger 6414909 with a fee ceiling of 0.0475901 XLM. The closing payout preparation succeeded at ledger 6414910 with a ceiling of 0.0439547 XLM. These were unsigned simulations. The partial order remained open. Fees vary with network and storage conditions.

@@ -1,0 +1,315 @@
+.desk {
+  --ink: #182b26;
+  --muted: #54665f;
+  --edge: #d9ded7;
+  --accent: #11654f;
+  max-width: 1130px;
+  margin: 0 auto;
+  padding: clamp(12px, 3vw, 36px) 0;
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.desk * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.desk :is(h1, h2, h3, p, form, section, aside) {
+  margin: 0;
+}
+.desk h1 {
+  font-weight: 730;
+  font-size: clamp(1.85rem, 4vw, 2.9rem);
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+}
+.desk h2 {
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+}
+.desk h3 {
+  font-size: 1rem;
+  letter-spacing: -0.015em;
+}
+.desk .dw-caption {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+  font-weight: 720;
+}
+.desk p,
+.desk small,
+.desk .dw-foot {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.desk small {
+  display: block;
+  font-size: 0.82rem;
+}
+.desk .dw-top,
+.desk .dw-head,
+.desk .dw-wallet,
+.desk .dw-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.desk .dw-top {
+  margin-bottom: 22px;
+}
+.desk .dw-actions {
+  justify-content: flex-start;
+}
+.desk .dw-columns {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(290px, 0.78fr) minmax(0, 1.46fr);
+  align-items: start;
+}
+.desk .dw-buy {
+  grid-template-columns: 1.25fr 1fr;
+}
+.desk .dw-card {
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: #fff;
+  padding: clamp(16px, 2.2vw, 28px);
+  display: grid;
+  gap: 16px;
+  box-shadow: 0 3px 9px #17302505;
+}
+.desk .dw-card form,
+.desk .dw-payment,
+.desk .dw-share,
+.desk .dw-wallet > span {
+  display: grid;
+  gap: 10px;
+}
+.desk .dw-notes,
+.desk .dw-wallet {
+  background: #edf4ed;
+}
+.desk .dw-wallet {
+  padding: 16px;
+  border-radius: 14px;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.desk .dw-wallet > span {
+  gap: 3px;
+  max-width: 100%;
+}
+.desk label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+.desk button,
+.desk input,
+.desk select,
+.desk summary {
+  border: 1px solid var(--edge);
+  background: white;
+  color: var(--ink);
+  border-radius: 10px;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-family: inherit;
+  line-height: 1.3;
+  font-size: 0.91rem;
+  font-weight: 620;
+  max-width: 100%;
+}
+.desk button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: normal;
+  transition: background 0.15s;
+}
+.desk :is(button, select, summary):hover:not(:disabled) {
+  background: #eef5f0;
+}
+.desk button.dw-solid {
+  color: #fff;
+  background: var(--accent);
+  border-color: transparent;
+  padding-inline: 18px;
+}
+.desk button.dw-solid:hover:not(:disabled) {
+  background: #094b3b;
+}
+.desk button:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+.desk :is(button, input, select, summary):focus-visible {
+  outline: 3px solid #a66003;
+  outline-offset: 3px;
+}
+.desk input {
+  width: 100%;
+  font-weight: 480;
+  cursor: text;
+  font-size: 1rem;
+}
+.desk svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.desk .dw-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.desk .dw-foot {
+  display: grid;
+  gap: 14px;
+  font-size: 0.83rem;
+  margin-top: 20px;
+  max-width: 780px;
+}
+.desk .dw-foot details > * {
+  margin-bottom: 12px;
+}
+.desk .dw-head select {
+  padding-right: 12px;
+}
+.desk .dw-row {
+  justify-content: space-between;
+  text-align: left;
+  padding: 14px;
+}
+.desk .dw-row[aria-pressed='true'] {
+  color: #0a5040;
+  background: #edf7f2;
+  border-color: #65a494;
+}
+.desk .dw-row span:last-child {
+  text-align: right;
+}
+.desk .dw-row small {
+  font-weight: 460;
+  margin-top: 5px;
+}
+.desk .dw-list .dw-head,
+.desk .dw-share {
+  border-top: 1px dashed #bbc5be;
+  padding-top: 18px;
+}
+.desk dl {
+  border-top: 0;
+  padding-top: 0;
+  display: grid;
+  grid-template-columns: minmax(100px, 0.32fr) 1fr;
+  gap: 9px;
+  margin: 0;
+  font-size: 0.88rem;
+}
+.desk :is(dt, dd) {
+  margin: 0;
+}
+.desk dt {
+  color: var(--muted);
+}
+.desk code {
+  display: block;
+  white-space: normal;
+  font:
+    500 0.83rem/1.55 ui-monospace,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+  color: var(--ink);
+}
+.desk details code {
+  margin-top: 8px;
+}
+.desk .dw-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 16px 0;
+  border-block: 1px dashed #bbc5be;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.desk .dw-numbers strong {
+  display: block;
+  color: var(--ink);
+  font-size: clamp(0.94rem, 2vw, 1.28rem);
+}
+.desk .dw-payment {
+  padding: 16px;
+  background: #f5f6ef;
+  border-radius: 10px;
+}
+.desk .dw-feedback {
+  max-width: 850px;
+  scroll-margin-top: 96px;
+  outline: none;
+}
+.desk .dw-feedback > :not(:empty) {
+  margin-bottom: 16px;
+}
+.desk [role='alert'] {
+  background: #fff2dd;
+  color: #803900;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.desk .dw-review dl {
+  border-block: 1px dashed #bbc5be;
+  padding-block: 18px;
+}
+@media (max-width: 820px) {
+  .desk .dw-columns {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .desk .dw-list {
+    gap: 12px;
+  }
+  .desk .dw-row {
+    padding: 11px;
+  }
+}
+@media (max-width: 520px) {
+  .desk .dw-pair,
+  .desk dl {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .desk dd {
+    text-align: left;
+    margin-bottom: 7px;
+  }
+  .desk :is(button, summary, select) {
+    padding-inline: 11px;
+  }
+  .desk .dw-numbers {
+    gap: 5px;
+  }
+  .desk .dw-numbers strong {
+    font-size: 0.91rem;
+  }
+  .desk .dw-share button {
+    flex-grow: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk button {
+    transition: none;
+  }
+}

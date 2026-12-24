@@ -1,0 +1,62 @@
+# Judge guide · Mirage Lens — Stellar Edition
+
+[Open the partial case](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/partial) with no wallet or sign-in. **15 XLM is still outstanding.** The first screen replays dated Stellar Testnet evidence from 24 December 2026. No transaction is sent when you explore a case.
+
+## The first 60 seconds
+
+| Time | Action | What to check |
+| --- | --- | --- |
+| 0–10 s | Read **Refund ledger** on the 100 XLM purchase. | The merchant approved 40 XLM. The buyer received 25 XLM. The remaining 15 XLM is the difference. |
+| 10–20 s | Select **Refund installment**, then **Full transaction details**. | The included 25 XLM has a distinct installment ID and token movement at ledger 6414892. The network fee is separate. |
+| 20–35 s | Select **Transfer to another wallet**. Compare **To** with **Expected buyer**. Then select **Repeated receipt**. | The separate 15 XLM transfer reached a different account. The repeated 25 XLM points to an event already counted. Returned stays at 25 XLM. |
+| 35–45 s | Select **Screenshot claims full refund** and **Refund initiated**. | The synthetic 40 XLM claim overstates the checked total by 15 XLM. An initiated claim has no second payment. |
+| 45–60 s | Choose **Try the completed case**. Open **1. Approval**, **2. First payout** and **3. Final payout**. | This is a different order. Returned advances from 0 to 25 to 40 XLM. Remaining falls from 40 to 15 to 0. Two installments support **Fully refunded**. |
+
+Use **Dispute pack → Masked JSON** on the final step to inspect both installments without disclosing full references. **Print / PDF** and **Copy support message** use the masked report. **Share full public proof** exposes linkable public activity.
+
+## Check the public record
+
+Open [Verify on Testnet](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify) and select **Recheck partial case**, then **Recheck completed case**. These actions read the network. Allow time for RPC responses. On an individual order link below, select **Check on Testnet** to start.
+
+| Order and expected returned / remaining | Purchase and approval | Payout evidence |
+| --- | --- | --- |
+| [Partial · 25 / 15 XLM](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify/7578e84eaf0984e6085752908195fec4fdb62c0ed9208d41088199e104316bea) | [Purchase 100](https://stellar.expert/explorer/testnet/tx/7d0d78861b053cfc3ece192c8074bf638ce52d688dbfeee15b13c4c45877ca97) · [Approve 40](https://stellar.expert/explorer/testnet/tx/98dea62cf57ce3705206908083c5d9e2344c8374948a0c32790f4f80eed9a00b) | [25 to the buyer](https://stellar.expert/explorer/testnet/tx/3d672fd7584b101edf0bd86bd5c312aa594acc8e49ce960f1307fc4cf94cb409) |
+| [Complete · 40 / 0 XLM](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify/1a1f762d771d5a76d2e565aeae5d55de2c014984f62adc47f071004aeac2618a) | [Purchase 100](https://stellar.expert/explorer/testnet/tx/b3f0b298aca9a86603f641c2b8dbb4c241db146be45c2eb141dd3a8ac5eebae1) · [Approve 40](https://stellar.expert/explorer/testnet/tx/163df842dc9b11486eed8db2d27e65e706bc44c0f788cc09735172bc39383da6) | [First 25](https://stellar.expert/explorer/testnet/tx/13b67074d82a374a1646b932f550a11af36e44666a05efa7f5a822075d078601) · [Final 15](https://stellar.expert/explorer/testnet/tx/e13f486cc9fce399d1e4e75f316f819ce610a36f6a2c2323abde127d7a68dd1e) |
+
+The [contract](https://stellar.expert/explorer/testnet/contract/CAS35GAJGNVMCLHMC6VJJRQ6L2YSKT54WQGCJDLRCITVYBLVSQ3RX63B) was [created at ledger 6414876](https://stellar.expert/explorer/testnet/tx/2832b3a9b95b5c7bd7bd77514fcd73725f6d54d8ef1a7c9e5f8f345b4dbf2ffb). The partial order snapshot is from ledger 6414892. The [separate wrong-wallet payment](https://stellar.expert/explorer/testnet/tx/ea3b2a050256a0d99199f1381f20b46905034ffa1b7f28edbfb76fbaf295d03d) occurred later at ledger 6414895 and is included as an exclusion example. It never changed the order.
+
+A lookup proves facts about the selected order. Before attributing a payout to yourself, expand **Confirm the recipient against my purchase receipt**, compare the order ID with an independent purchase reference and enter the expected customer’s full G address. Tick the checkbox only after checking the reference.
+
+## Try three edge cases
+
+1. **Duplicate or excessive payment.** In the [partial replay](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/partial), expand **What happens on a retry or overpayment?** Testnet simulation returned error 8 for the same installment ID and error 9 for 16 XLM with 15 remaining. Read-back still showed 25 XLM paid. Neither rejected call was submitted.
+2. **Misleading screenshot.** Download the [synthetic receipt](https://atharvdhiman.github.io/Mirage-Lens-Stellar/receipt.png). Choose **Scan receipt → Choose images** on the partial replay. Compare the 40 XLM line with 25 XLM returned. Open **Correct this line**, change the claim, select **Apply correction**, then **Undo edits**. The ledger stays at 25 XLM. Local OCR works without the optional model.
+3. **Merchant follow-up.** Open [Merchant](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/merchant). Filter **Orders** by **Partial**, then **Refunded**. Expand the two installment rows to compare their IDs. **Find recent** requests contract events. **Connect Varial** is only needed for wallet activity. A new [customer purchase](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/customer) needs funded Testnet accounts.
+
+## Reproduce from source or replay offline
+
+Use Node.js 22.19 or newer with npm. From the repository root, install dependencies while online and start the local production build.
+
+```sh
+npm ci
+npm run demo
+```
+
+Open [the local replay](http://127.0.0.1:4173/Mirage-Lens-Stellar/#/demo/partial). Once built, the local server can run offline with `npm run preview`. The [bundled public evidence](../evidence/testnet/bundle.json) supplies both examples. A second terminal can replay all four snapshots without RPC access.
+
+```sh
+npm run verify:testnet -- --replay
+```
+
+Expect returned amounts of **25, 0, 25 and 40 XLM** in order. For an independent live check while online, run `npm run verify:testnet`. This reads public data and signs nothing. If RPC history has expired or Testnet has reset, **Needs review** means the evidence is incomplete. The archive records past observations and cannot establish current state.
+
+## Judging criteria
+
+| Criterion | Inspect in the product | Code or reproducible evidence |
+| --- | --- | --- |
+| Working product · 30 | Move from the missing 15 XLM to the matching transfer, then check the two real orders. | [Testnet evidence](../evidence/testnet/) · [Browser walkthrough](../tests/app.spec.ts) |
+| Innovation · 25 | Inspect how the same successful operation connects a Soroban installment, a token movement and an indexed receipt. | [Contract](../contracts/refund-lens/src/lib.rs) · [XDR inspection and reconciliation](../src/verify.ts) |
+| Market fit · 25 | A customer checks a receipt, support receives a masked report and a merchant sees the unpaid balance. | [Local reader](../src/scan/Scan.tsx) · [Report](../src/pack.ts) · [Merchant desk](../src/wallet/Desk.tsx) |
+| Code quality · 20 | Reproduce duplicate handling, wrong-issuer rejection, exact amounts and incomplete-history behavior. | [Verifier tests](../tests/verify.test.ts) · [Wallet tests](../tests/wallet.test.ts) · [Contract tests](../contracts/refund-lens/src/tests.rs) |
+
+**Scope.** Live payment evidence covers XLM. Circle’s faucet bot check blocked Testnet USDC funding. Wallet tests used simulated extension responses, and mobile browser coverage used emulation. See [test results](../docs/TEST-RESULTS.md) and [the local reader’s limitations](../docs/OCR.md).
