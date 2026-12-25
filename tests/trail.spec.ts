@@ -26,6 +26,8 @@ test('a repeated receipt is flagged and can be inspected from the sample on a na
   await page.getByRole('button', { name: 'Review image 3' }).click()
   await expect(page.getByLabel('Source image')).toHaveValue('2')
   await expect(page.getByTestId('ocr-text')).toContainText('25 XLM')
+  await expect(page.getByText(/^Possible duplicate of an earlier image\./)).toBeVisible()
+  await expect(page.getByTestId('trail-image-3')).toContainText('Compare with image 2.')
   await expect(page.getByLabel('Source line', { exact: true })).toBeFocused()
   await expect(page.locator('.amount b')).toHaveText(['40', '25', '15'])
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

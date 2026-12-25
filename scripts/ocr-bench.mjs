@@ -52,7 +52,11 @@ for (const engine of [chromium, webkit]) {
     }
     console.log(results.filter(Boolean).length + ' / ' + results.length + ' OCR expectations matched')
     assert.equal(results.every(Boolean), true)
-    await area.getByText(/Possible duplicate/).waitFor()
+    // Check both warnings independently so one cannot mask a missing indicator.
+    const repeated = area.getByTestId('trail-image-9')
+    assert.equal(await repeated.getAttribute('data-state'), 'duplicate')
+    assert.match(await repeated.innerText(), /Compare with image 1\./)
+    await area.getByText(/^Possible duplicate of an earlier image\./).waitFor()
     await line.selectOption('0')
     await area.getByText('Correct this line').click()
     await area.getByLabel('Claim amount').fill('25')

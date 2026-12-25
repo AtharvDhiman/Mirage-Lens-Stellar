@@ -32,6 +32,8 @@ A second AI author, also isolated from the code, the earlier examples and all sc
 | Raw model | 80/96 | 11 | 5 | 0 |
 | With optional assistance | 80/96 | 10 | 6 | 0 |
 
+When rendered as PNG and JPEG lines, the 96 cases produced the same 80/96 assisted result on Chromium and WebKit. The reviewed 72 and 120 sets also retained their assisted scores of 72/72 and 120/120 in both browsers. These counts are per browser and do not double the number of examples.
+
 The assisted result includes 65 correct definitive labels and 15 necessary reviews. The four extra exact results over the parser come with one additional wrong classification. It would be misleading to report 95% accuracy on unseen wording. Reproduce with `npm run test:status -- --fresh` or render the lines with `npm run test:status:ocr -- --fresh`. Only the [separate public record and merchant tests](PLATFORMS.md) use non-synthetic inputs.
 
 ## Previous status regression checks
