@@ -17,6 +17,8 @@ The first order shows **25 XLM returned and 15 outstanding**. Open the included 
 
 The USDC order settled its approved amount. The net purchase cost was 1 USDC. The Varial order refunded the entire purchase price. Network fees are separate.
 
+The [public refund test](docs/PUBLIC-RECORDS.md) matched 115 of 116 captured contribution histories across both Chromium and WebKit. Four other selected pages were unavailable. A separate reimbursement check matched 58 of 58 captured status labels. These measurements cover one platform. To confirm a customer payment, verify the order on Testnet.
+
 On a cropped screenshot, open **Check a transaction link** and paste a public Stellar Expert Testnet link or a full transaction hash from the wallet. The app compares it to the displayed evidence locally. An explicit lookup checks the transaction on Testnet. A matching amount alone never adds a payout.
 
 ## How to run
@@ -41,6 +43,7 @@ Visit [the local app](http://127.0.0.1:4173/Mirage-Lens-Stellar/). If port 4173 
 | Score 120 synthetic regression cases as text or as images | `npm run test:status` or `npm run test:status:ocr` with a preview |
 | [Independent replay of public transaction evidence](docs/ASSURANCE.md) | `npx vitest run tests/independent-evidence.test.ts tests/receipt-envelope.test.ts` |
 | [Phone layout and touch checks](docs/PHONE.md) | `npx playwright test tests/phone.spec.ts` |
+| [Public refund entries and reimbursement status](docs/PUBLIC-RECORDS.md) | `npm run test:records` after preparing a separate redacted set |
 | [Real scan and field evaluation](docs/FIELD-VALIDATION.md) | `npm run test:receipts` after data preparation or `npm run test:field -- --self-test` after build |
 | [Volunteer tasks](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/study) and [offline summary](submission/USABILITY.md) | `npm run study:summary` with permissioned responses only |
 | Optional paired AI benchmark with a 358 MB download | `npm run test:ai -- --allow-download` |

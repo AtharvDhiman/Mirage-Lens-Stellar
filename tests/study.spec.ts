@@ -158,3 +158,43 @@ test('untimed practice never creates a volunteer response or exposes a download'
   await expect(page.getByRole('checkbox')).not.toBeChecked()
   await expect(page.getByLabel('Which task will you try?')).toHaveValue('')
 })
+
+test('scanner exercise separates the receipt claim from the checked return without exporting the image', async ({
+  page,
+}) => {
+  await ready(page, 'scan')
+  await expect(page.locator('.study')).toContainText('Try sample receipt')
+  await expect(page.locator('.study')).not.toContainText('25 XLM')
+  const [example] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByRole('link', { name: 'Open example' }).tap(),
+  ])
+  await expect(example).toHaveURL(new URL('#/scan', page.url()).href)
+  await example.getByRole('button', { name: 'Try sample receipt' }).tap()
+  await expect(example.getByTestId('scan-comparison')).toContainText('15 XLM above', { timeout: 60000 })
+  await example.close()
+  await page.bringToFront()
+  await page.getByText('Example didn’t open?').tap()
+  await expect(page.getByRole('link', { name: 'Reopen example' })).toHaveAttribute('href', '#/scan')
+  await page.getByLabel('What does the receipt').selectOption('xlm40')
+  await page.getByLabel('How much does the app').selectOption('xlm25')
+  await page.getByLabel('Which evidence would').selectOption('image')
+  await page.getByRole('button', { name: 'Record answers' }).tap()
+  const preview = await review(page, 'independent', 'scan', '3')
+  expect(preview).toEqual({
+    schema: 'mirage-study-v2',
+    task: 'scan',
+    device: 'phone',
+    answers: { claim: 'xlm40', returned: 'xlm25', proof: 'image' },
+    barrier: 'scan',
+    outcome: 'independent',
+    ease: 3,
+    elapsedSeconds: expect.any(Number),
+  })
+  await expect(page.locator('.study')).toContainText('Text alone cannot show funds arrived.')
+  await expect(page.locator('.study')).toContainText('use only mirage-study.json')
+  await page.setViewportSize({ width: 320, height: 680 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.getByRole('button', { name: 'Discard and clear' }).tap()
+  await expect(page.locator('.study pre')).toHaveCount(0)
+})

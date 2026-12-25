@@ -42,6 +42,15 @@ The wider review passed 82 tests in eight files with Vitest 5.1.2. It also inclu
 npm test -- tests/independent-evidence.test.ts tests/receipt-envelope.test.ts tests/assurance.test.ts tests/verify.test.ts tests/review.test.ts tests/archival.test.ts tests/usdc.test.ts tests/varial.test.ts
 ```
 
+## Consistency checks added in the public receipt review
+
+The [six additional tests](../tests/evidence-consistency.test.ts) use the archived XLM order and a local transport. Four assertions exposed two problems before the fix.
+
+- A transport could supply a contradictory optional `hash` field with a correct transaction reference. The verifier now checks it before assigning the requested reference. When the final payout cannot be supported, the earlier verified 25 XLM stays visible and the conclusion is withheld.
+- The state reader now compares the modification ledger of each order and installment with the payment or approval recorded inside it. A record cannot have been written before the action it describes. A later restoration remains acceptable.
+
+Run `npm test -- tests/evidence-consistency.test.ts`. This review did not require a new payment or deployment.
+
 ## Trust boundary
 
 An envelope signature authenticates the signed transaction. The execution result, modification ledger, actual inclusion time and balance metadata come from the captured RPC response. Internal agreement cannot prove ledger inclusion or freshness. The checker shares the locked SDK and repository data with the app. A coordinated replacement of evidence and pins, or an error common to both SDK users, may evade these checks. Compare the deployment and hashes with independently obtained public references, then run the [live rechecks](TEST-RESULTS.md) when history is available. Testnet can reset. A verified historical transfer cannot establish the identity of the person showing a receipt or their current balance.

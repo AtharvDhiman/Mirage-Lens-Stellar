@@ -79,7 +79,7 @@ describe('offline study summary with synthetic inputs', () => {
       wrong: 0,
       unsure: 0,
     })
-    expect(report.rows.map((r) => r.correctIndependent)).toEqual([0, 1, 1, 1])
+    expect(report.rows.map((r) => r.correctIndependent)).toEqual([0, 1, 1, 1, 0])
     expect(formatSummary(report)).toContain('Switching tabs 1')
     expect(formatSummary(report)).not.toContain('Incorrect buyer closures')
   })
@@ -180,6 +180,84 @@ describe('offline study summary with synthetic inputs', () => {
     })
     expect(formatSummary(report)).toContain('buyer | 6/9 | 3.5 | 40')
     expect(JSON.stringify(report)).not.toMatch(/300|400|500|600|900|correctSoloTimes|ratings/)
+  })
+
+  it('requires distinct response patterns even if repeated files reorder their answers', () => {
+    const response = current({ ease: 7, elapsedSeconds: 425 })
+    const reordered = current({
+      elapsedSeconds: 425,
+      ease: 7,
+      answers: { transfer: 'recipient', amount: 'xlm25', ticket: 'open' },
+    })
+    const report = summarize([response, reordered, response, response, response])
+    expect(report.rows[0]).toMatchObject({
+      files: 5,
+      independent: 5,
+      correctIndependent: 5,
+      rated: 5,
+      possibleRepeats: 4,
+      timePatterns: 1,
+      ratingPatterns: 1,
+      medianEase: null,
+      medianCorrectSoloSeconds: null,
+    })
+    expect(formatSummary(report)).toContain('Check repeated responses')
+    expect(JSON.stringify(report)).not.toMatch(/425|xlm25|recipient|ticket/)
+    expect(formatSummary(report)).not.toContain('425')
+  })
+
+  it('prevents repetitions from shifting medians while preserving the attempt denominator', () => {
+    const group = [1, 2, 3, 4, 5].map((ease) => current({ ease, elapsedSeconds: 10 * ease }))
+    const report = summarize([
+      ...group,
+      ...Array(10).fill(group[4]),
+      current({ outcome: 'technical', answers: {}, elapsedSeconds: null }),
+      current({ outcome: 'abandoned', answers: {} }),
+      current({ outcome: 'assisted' }),
+    ])
+    expect(report.rows[0]).toMatchObject({
+      files: 18,
+      independent: 15,
+      assisted: 1,
+      technical: 1,
+      abandoned: 1,
+      possibleRepeats: 10,
+      timePatterns: 5,
+      ratingPatterns: 5,
+      medianEase: 3,
+      medianCorrectSoloSeconds: 30,
+    })
+    expect(formatSummary(report)).toContain('buyer | 16/18 | 15/18 | 10')
+  })
+
+  it('separates mistaken reliance on an image or an edit from other scanner errors', () => {
+    const example = {
+      task: 'scan',
+      answers: { claim: 'xlm40', returned: 'xlm25', proof: 'payout' },
+      barrier: 'scan',
+    }
+    const report = summarize([
+      current(example),
+      ...['image', 'edit', 'unsure'].map((proof) =>
+        current({ ...example, answers: { ...example.answers, proof } }),
+      ),
+      current({ ...example, answers: { ...example.answers, returned: 'xlm40' } }),
+      current({ ...example, outcome: 'technical', answers: {}, elapsedSeconds: null }),
+      file(example),
+      file({ barrier: 'scan' }),
+      current({ ...example, answers: { ...example.answers, proof: 'unknown' } }),
+    ])
+    expect(report).toMatchObject({ valid: 6, rejected: 3, trustsText: 2, barriers: { scan: 6 } })
+    expect(report.rows.find((r) => r.task === 'scan')).toMatchObject({
+      files: 6,
+      independent: 5,
+      correctIndependent: 1,
+      technical: 1,
+      wrong: 3,
+      unsure: 1,
+    })
+    expect(formatSummary(report)).toContain('Accepted receipt text as payment evidence · 2 of 5')
+    expect(formatSummary(report)).not.toContain('Incorrect buyer closures')
   })
 
   it('keeps unrated correct sessions in time statistics while suppressing tiny rating groups', () => {

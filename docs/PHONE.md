@@ -1,6 +1,6 @@
 # Phone-sized refund review
 
-On 25 December 2026, Playwright ran six checks on the local production preview with Chromium and WebKit. These checks use touch emulation. No physical handset or human participant was involved.
+On 25 December 2026, Playwright ran eight checks on the local production preview with Chromium and WebKit. These checks use touch emulation. No physical handset or human participant was involved.
 
 ## What changed
 
@@ -15,6 +15,12 @@ At 320 × 640 CSS pixels, the first Chromium pass measured the following target 
 
 Sizes are rounded to the nearest CSS pixel. A separate 24px minimum text simulation on the USDC replay produced a 523px document in a 320px viewport before the layout change. The revised page fits 320px. Navigation wraps, the decorative artwork yields space, and narrow ledger rows place the label above the amount and currency.
 
+## Inspecting a scan after rotation
+
+On the earlier build `9592a69`, the full source pane measured 400 CSS pixels high including borders in a 640 × 320 viewport. A user panning the image could lose the top and bottom edges of the pane. The source and text panes now use at most 60% of the small viewport height. At that orientation the image pane fits within 192 pixels. The original pixels remain available by scrolling inside the pane.
+
+In the 320px portrait view, the corrected example amount `12345.1234567 XLM` split across two lines. Long amounts can now move below their labels. This example fits on one line at both default and 24px text sizes. Larger values can still wrap. On a wide landscape phone, the amount input and line selector now use 16px text.
+
 ## Repeat the checks
 
 With dependencies and Playwright browsers installed, run `npm run build` followed by `npx playwright test tests/phone.spec.ts`. The [tests](../tests/phone.spec.ts) run the following in both engines.
@@ -22,5 +28,6 @@ With dependencies and Playwright browsers installed, run `npm run build` followe
 - Tap the 15 XLM result and select the excluded transfer. Check focus and the selected action after rotating to 640 × 320. Read the full reference, return to portrait and open the dispute pack. The verified figures stay at 40 approved, 25 returned and 15 remaining.
 - Enlarge the example receipt. The test programmatically scrolls the image inside the viewer, checks that Close remains on screen in both orientations and taps it. The document stays within the viewport.
 - Increase small text to 24 CSS pixels in the replay, lookup, merchant queue and volunteer study. Check navigation, visible tap targets, currency labels and recipient fields. This is a CSS stress test. Actual operating system text scaling can differ.
+- Scan the fictional receipt, inspect its full source, edit the amount and rotate to 640 × 320 and 926 × 428. Check the scrollable pane dimensions, pan to the far corner, verify the edited amount survived and undo the edit. The checked returned total remains 25 XLM.
 
 For a follow-up on hardware, use the [volunteer protocol](../submission/USABILITY.md). Verify real swipe gestures, screen reader focus after selecting an exclusion, large system text, rotation while the viewer is open and a masked file export. Record device and browser versions with permission. Keep actual findings separate from automated results.

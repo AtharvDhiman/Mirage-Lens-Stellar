@@ -1,3 +1,5 @@
+import type { Badge, Box } from './badge'
+import { contributionHistory } from './activity'
 import { features, terms, type Term } from './context-features'
 import weights from './context-weights.json'
 
@@ -38,9 +40,13 @@ export function receiptContext(raw: string) {
     const lexical = x.slice(1, 7).some(Boolean) || x.slice(7, -6).filter(Boolean).length >= 2
     result[term] = lexical && logit > 0
   }
-  return { ...result, operation: explorerCall(raw) }
+  return { ...result, operation: explorerCall(raw), history: contributionHistory(raw, result.refund) }
 }
-export type Context = ReturnType<typeof receiptContext> & { enhanced?: Term[] }
+export type Context = ReturnType<typeof receiptContext> & {
+  enhanced?: Term[]
+  badge?: Badge
+  labelCrop?: Box & { confidence: number; text: string }
+}
 
 export function withExtraClues(first: Context | undefined, alternate: string): Context | undefined {
   const next = receiptContext(alternate)

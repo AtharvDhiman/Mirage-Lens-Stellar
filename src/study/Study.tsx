@@ -205,6 +205,13 @@ function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
           </a>
           {opened && (
             <>
+              <details className="study-help">
+                <summary>Example didn’t open?</summary>
+                <p>
+                  Copy the Reopen example link and open it in another tab. If you still can’t open the
+                  example, choose {practice ? 'Show the explanation' : 'I couldn’t finish'} below.
+                </p>
+              </details>
               {task.questions.map((q) => (
                 <Choice
                   key={q.id}
@@ -320,8 +327,8 @@ function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
                 <pre>{JSON.stringify(response, null, 2)}</pre>
               </details>
               <p className="study-note">
-                Sharing is optional. The file contains only the fields above. If you share it, use a
-                channel you trust.
+                Sharing is optional. If you agree to share feedback, use only mirage-study.json. Keep
+                receipt images, order reports and CSV files private.
               </p>
               <button
                 className="primary"

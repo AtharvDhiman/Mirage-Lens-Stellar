@@ -20,6 +20,7 @@ export const barriers = {
   proof: 'Checking payments',
   download: 'Saving or opening files',
   controls: 'Text or controls',
+  scan: 'Reading the scan result',
   other: 'Something else',
 }
 
@@ -176,5 +177,41 @@ export const tasks: Task[] = [
     ],
     debrief:
       'The two 1 USDC payments have different installment IDs. The buyer received the approved 2 USDC on a 3 USDC purchase, leaving a net cost of 1 USDC.',
+  },
+  {
+    id: 'scan',
+    title: 'Buyer · Read a scan',
+    href: '#/scan',
+    prompt:
+      'Choose “Try sample receipt”. Read the fictional receipt and compare it with the returned amount. Decide what you can confirm. Leave your own images and wallet out of this exercise.',
+    questions: [
+      {
+        id: 'claim',
+        label: 'What does the receipt say was paid?',
+        options: { xlm15: '15 XLM', xlm25: '25 XLM', xlm40: '40 XLM' },
+        expected: 'xlm40',
+        guidance: 'Look at the printed refund line. The store claims it paid 40 XLM.',
+      },
+      {
+        id: 'returned',
+        label: 'How much does the app show as returned?',
+        options: { xlm15: '15 XLM', xlm25: '25 XLM', xlm40: '40 XLM' },
+        expected: 'xlm25',
+        guidance: 'Returned shows the checked payments for this order. Their total is 25 XLM.',
+      },
+      {
+        id: 'proof',
+        label: 'Which evidence would confirm the rest reached the buyer?',
+        options: {
+          image: 'A receipt marked Paid',
+          edit: 'Corrected scan text',
+          payout: 'A verified payout to the buyer',
+        },
+        expected: 'payout',
+        guidance: 'Check the transfer, destination and order. Text alone cannot show funds arrived.',
+      },
+    ],
+    debrief:
+      'The printed 40 XLM exceeds the checked 25 XLM by 15 XLM. Reading or correcting the receipt leaves the payment history unchanged. Verify the missing payout against the order and the original buyer.',
   },
 ]

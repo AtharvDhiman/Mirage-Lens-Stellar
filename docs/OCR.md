@@ -16,6 +16,12 @@ If a tall sales receipt still lacks a clue, the reader can try a separate high-c
 
 Choose **Check a transaction link**. Paste an exact 64-character hexadecimal hash or a public HTTPS Stellar Expert Testnet transaction URL. The app compares the hash with the checked rows for the displayed order. Choosing **Check transaction on Testnet** sends the hash to the configured Stellar RPC. It never navigates to a pasted URL or sends the receipt. Editing or clearing the reference cancels a pending lookup and clears previous results. A successful lookup identifies the supplied transaction. It does not validate the photo or alter an order or exported totals. Follow the order link for the complete verification.
 
+### Reading a public payment history or reimbursement label
+
+The [public record tests](PUBLIC-RECORDS.md) cover two more layouts. A contribution list separates the paid order heading from a refund entry with a nearby movement. An order can include both. If a list is cropped, check the older transactions directly before concluding that there is no refund.
+
+A separate OCR pass can read a small tinted status label in a wide screenshot or a reimbursement header up to 2.8 megapixels. It uses the actual lettering with a minimum confidence of 75. Color only selects a region to inspect. Multiple candidates, ambiguous text and partial words cannot create this extra status. The viewer shows the corresponding crop and keeps dates, amounts and references separate. “Paid with” describes the payment method. “Submitted by” identifies a submitter. A printed Paid label can describe the original charge or an expense. Check the underlying order to verify a refund.
+
 ## Reading and privacy
 
 - A picker, drop target and clipboard paste accept English PNG and JPEG screenshots. Up to 12 images, 4 MiB per image, 32 MiB combined and 8 million decoded pixels per image are allowed. The maximum side length is 16,384 pixels. The app inspects image signatures and header dimensions before browser decoding and checks the decoded size again.

@@ -4,16 +4,18 @@ The public orders are Testnet transactions. Synthetic mutations, browser adapter
 
 | Check | Observed result |
 | --- | --- |
-| `npm ci`, `npm run check` | Node 22.19.0 on Windows. 229 unit tests passed in 18 files. The [internal evidence review](ASSURANCE.md) uses a second implementation for archived transactions. Other checks cover the [wording review](REVIEW.md), merged keyword flags and uncertainty in field scores. TypeScript, ESLint, Prettier and production build passed. 43 emitted files passed the static allowlist. npm audit reported zero known vulnerabilities. |
+| `npm ci`, `npm run check` | Node 22.19.0 on Windows. 258 unit tests passed in 20 files. The [internal evidence review](ASSURANCE.md) uses a second implementation for archived transactions. Other checks cover the [wording review](REVIEW.md), merged keyword flags and uncertainty in field scores. TypeScript, ESLint, Prettier and production build passed. 43 emitted files passed the static allowlist. npm audit reported zero known vulnerabilities. |
 | Contract | [13 passing Rust tests](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/actions/runs/51538293554). Authorization trees, two distinct parties, insufficient funds, rollback, replay protection, stale calls, cap and final-slot rules, storage, restoration, reset and compiled Wasm. Native and synthetic credit-asset tests used real SAC utilities. |
 | Build identity | The optimized 9,881-byte Wasm from Linux CI and the independent WSL CLI build matched. The executable and fetched code were checked against the [deployment digest](../deployments/testnet.json). |
-| Testnet reads | At ledgers 6436016, 6436017 and 6436018, the verifier confirmed 25/15 and 40/0 XLM and 2/0 USDC returned/remaining. It matched 17 transaction hashes. Net buyer transfers excluding fees were −75 XLM, −60 XLM and −1 USDC. Live Varial verification at ledger 6436021 confirmed another four hashes and 100/0 XLM. |
+| Testnet reads | At ledgers 6438063, 6438064 and 6438065, the verifier confirmed 25/15 and 40/0 XLM and 2/0 USDC returned/remaining. It matched 17 transaction hashes. Net buyer transfers excluding fees were −75 XLM, −60 XLM and −1 USDC. Live Varial verification at ledger 6438068 confirmed another four hashes and 100/0 XLM. |
 | Testnet simulation | Duplicate installment and overpayment returned contract errors 8 and 9. Read-back stayed at 25. These failures were simulated. [Captured observations](../evidence/testnet/bundle.json). |
 | Release pipeline | [Check and publish](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/actions/workflows/release.yml) uses a clean checkout, locked install, web checks, browser tests and compiled contract tests before Pages deployment. |
-| Browser suite | 46 deterministic tests plus six opt-in live checks passed on the production preview. Chromium 161.0.8219.4 and WebKit 27.2 ran in new contexts. Emulated widths included 320, 360, 390, 768, 860, 1024 and 1440 pixels. Physical phones remain untested. |
+| Browser suite | 54 deterministic tests plus six opt-in live checks passed on the production preview. Chromium 161.0.8219.4 and WebKit 27.2 ran in new contexts. Emulated widths included 320, 360, 390, 768, 860, 1024 and 1440 pixels. Physical phones remain untested. |
 | Public links | Stellar Expert rendered the expected Testnet contract and all 21 transaction summaries with successful status. The downloaded sample PNG matched the repository file byte for byte. Local OCR found its 40 XLM claim and a 15 XLM discrepancy. |
 
 The [phone review](PHONE.md) covers tap targets, keyboard focus, landscape scrolling and enlarged text. The [link comparison](FIELD-VALIDATION.md#checking-cropped-captures-with-a-reference) identifies four purchases when supplied with their public references. They remain four abstentions in the phone screenshot benchmark.
+
+The [public record evaluation](PUBLIC-RECORDS.md) measures contribution refund entries and expense reimbursement badges separately. The [new UI tests](../tests/public-records.spec.ts) exercise a paid header with a later refund row and a deliberately unexpected label color. They check local processing, clearing the images and preserving the 25/15 XLM result. The scanner volunteer task uses only the included fictional receipt. We collected no human responses.
 
 ## Stellar interface update
 

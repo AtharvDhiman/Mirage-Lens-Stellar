@@ -124,3 +124,51 @@ test('a 24px minimum text size reflows navigation, currency labels and receipt l
     }
   }
 })
+
+test('a correction stays legible while inspecting a full receipt across rotation', async ({ page }) => {
+  await page.goto('#/scan')
+  await page.getByRole('button', { name: 'Try sample receipt' }).tap()
+  await expect(page.getByTestId('scan-comparison')).toContainText('15 XLM above', { timeout: 60000 })
+  await page.getByText('Inspect full source', { exact: true }).tap()
+  await page.getByText('Correct this line', { exact: true }).tap()
+  const claim = page.getByLabel('Claim amount')
+  await claim.fill('12345.1234567')
+  await page.getByRole('button', { name: 'Apply correction' }).tap()
+  const amount = page.locator('.scan dd').first()
+  await expect(amount).toHaveText('12345.1234567 XLM')
+  for (const size of ['default', '24px']) {
+    if (size === '24px') {
+      await page.locator('.scan dl :is(dd, dt)').evaluateAll((nodes) => {
+        for (const node of nodes) (node as HTMLElement).style.fontSize = '24px'
+      })
+    }
+    await pageFits(page)
+    expect(
+      await amount.evaluate((node) => {
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        return range.getClientRects().length
+      }),
+    ).toBe(1)
+  }
+
+  const full = page.getByRole('region', { name: 'Original receipt at source resolution' })
+  for (const viewport of [landscape, { width: 926, height: 428 }]) {
+    await page.setViewportSize(viewport)
+    await pageFits(page)
+    for (const pane of [full, page.locator('.scan pre')])
+      await expect
+        .poll(() => pane.evaluate((node) => node.getBoundingClientRect().height))
+        .toBeLessThanOrEqual(Math.ceil(viewport.height * 0.6))
+    await full.evaluate((node) => node.scrollTo(node.scrollWidth, node.scrollHeight))
+    await expect
+      .poll(() => full.evaluate((node) => node.scrollLeft > 0 && node.scrollTop > 0))
+      .toBe(true)
+    await expect(claim).toHaveCSS('font-size', '16px')
+    await expect(page.getByLabel('Source line')).toHaveCSS('font-size', '16px')
+    await expect(amount).toHaveText('12345.1234567 XLM')
+    await expect(page.locator('.scan dd').last()).toHaveText('25 XLM')
+  }
+  await page.getByRole('button', { name: 'Undo edits' }).tap()
+  await expect(page.getByTestId('scan-comparison')).toContainText('15 XLM above')
+})

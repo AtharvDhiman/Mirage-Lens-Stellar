@@ -230,6 +230,12 @@ export function decodeOrder(id: string, state: Entries): Order {
 }
 
 function decodeRecords(id: string, state: Entries, allowPrefix: boolean): Order {
+  // A restored record can be newer than its contents, but cannot predate
+  // the payment or approval already reflected in its stored counters.
+  const recorded = (entry: Entry, ledger: number) =>
+    Number.isInteger(entry.lastModifiedLedgerSeq) &&
+    entry.lastModifiedLedgerSeq >= ledger &&
+    entry.lastModifiedLedgerSeq <= state.latestLedger
   const o = decodeEntry(state.entries[0], storage(id))
   if (
     !Number.isInteger(o.count) ||
@@ -262,7 +268,7 @@ function decodeRecords(id: string, state: Entries, allowPrefix: boolean): Order 
     throw Error('Inconsistent order')
   // The wallet also consumes these records without first reconciling transactions.
   const seen = new Set<string>()
-  let ledger = o.approval_ledger
+  let ledger = o.approval_ledger || o.ledger
   let total = 0n
   const parts = state.entries.slice(1).map((e, i) => {
     const p = decodeEntry(e, storage(id, i))
@@ -273,7 +279,7 @@ function decodeRecords(id: string, state: Entries, allowPrefix: boolean): Order 
       seen.has(part) ||
       !Number.isInteger(p.ledger) ||
       p.ledger < ledger ||
-      p.ledger > state.latestLedger ||
+      !recorded(e, p.ledger) ||
       typeof p.amount !== 'bigint' ||
       p.amount <= 0n ||
       total + p.amount !== p.paid
@@ -284,6 +290,7 @@ function decodeRecords(id: string, state: Entries, allowPrefix: boolean): Order 
     total += p.amount
     return { ...p, id: part }
   })
+  if (!recorded(state.entries[0], ledger)) throw Error('Inconsistent order write ledger')
   if (parts.length === o.count ? total !== o.paid : total >= o.paid)
     throw Error('Installments conflict with the contract total')
   return { ...o, id, parts }

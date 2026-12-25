@@ -73,6 +73,32 @@
   .frame .desk :is(input, select) {
     font-size: 16px;
   }
+  .frame .scan select,
+  .frame .scan input:not([type='checkbox']):not([hidden]) {
+    font-size: 16px;
+  }
+  .frame .scan .ref-check a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* Move a long value below its label before breaking up the digits. */
+  .frame .scan dl {
+    padding-inline: 12px;
+  }
+  .frame .scan dl div {
+    flex-wrap: wrap;
+  }
+  .frame .scan dd {
+    margin-inline-start: auto;
+  }
+  /* Leave room outside the two independently scrollable receipt panes. */
+  .frame .scan .scan-full {
+    max-height: min(400px, 60svh);
+  }
+  .frame .scan pre {
+    max-height: min(20rem, 60svh);
+  }
   .frame .sectionhead,
   .toggle,
   .jumps {

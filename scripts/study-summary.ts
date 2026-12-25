@@ -46,6 +46,7 @@ function parse(text: string) {
   const { task: taskId, device, barrier, outcome, answers, elapsedSeconds: seconds } = data
   const task = tasks.find((t) => t.id === taskId)
   if (!task || !code(devices, device) || !code(barriers, barrier)) return
+  if (legacy && (task.id === 'scan' || barrier === 'scan')) return
   if (!code(answeredOutcomes, outcome) && !code(stoppedOutcomes, outcome)) return
   const answered = code(answeredOutcomes, outcome)
   if (
@@ -84,6 +85,16 @@ function parse(text: string) {
     wrong,
     unsure,
     closed: task.id === 'buyer' && answers.ticket === 'close',
+    trustsText: task.id === 'scan' && (answers.proof === 'image' || answers.proof === 'edit'),
+    // Group by task, then by validated response values in fixed order. Never emit these keys.
+    pattern: JSON.stringify([
+      device,
+      outcome,
+      barrier,
+      seconds,
+      ease,
+      ...task.questions.map((q) => answers[q.id]),
+    ]),
   }
 }
 
@@ -100,10 +111,15 @@ function zeros(labels: object): Record<string, number> {
 }
 
 export function summarize(files: Iterable<string>) {
-  const groups = tasks.map(() => ({ ratings: [] as number[], correctSoloTimes: [] as number[] }))
+  const groups = tasks.map(() => ({
+    patterns: new Set<string>(),
+    ratings: [] as number[],
+    correctSoloTimes: [] as number[],
+  }))
   const rows = tasks.map((t) => ({
     task: t.id,
     files: 0,
+    possibleRepeats: 0,
     independent: 0,
     assisted: 0,
     correctIndependent: 0,
@@ -119,6 +135,7 @@ export function summarize(files: Iterable<string>) {
     valid: 0,
     rejected: 0,
     unsafeClosures: 0,
+    trustsText: 0,
     devices: zeros(devices),
     barriers: zeros(barriers),
   }
@@ -136,11 +153,17 @@ export function summarize(files: Iterable<string>) {
     report.devices[response.device]++
     report.barriers[response.barrier]++
     if (response.closed) report.unsafeClosures++
+    if (response.trustsText) report.trustsText++
+    // Coinciding exports might come from different people. Count every valid file,
+    // but identical patterns cannot unlock or dominate a median.
+    const repeat = group.patterns.has(response.pattern)
+    if (repeat) row.possibleRepeats++
+    else group.patterns.add(response.pattern)
     row.files++
     if (response.eligible) row.eligible++
     if (response.ease !== null) {
       row.rated++
-      group.ratings.push(response.ease)
+      if (!repeat) group.ratings.push(response.ease)
     }
     row[outcome]++
     if (wrong) row.wrong++
@@ -148,7 +171,7 @@ export function summarize(files: Iterable<string>) {
     if (!wrong && !unsure) {
       if (outcome === 'independent' && typeof response.seconds === 'number') {
         row.correctIndependent++
-        group.correctSoloTimes.push(response.seconds)
+        if (!repeat) group.correctSoloTimes.push(response.seconds)
       }
       if (outcome === 'assisted') row.correctAssisted++
     }
@@ -159,6 +182,8 @@ export function summarize(files: Iterable<string>) {
       const time = median(groups[i].correctSoloTimes)
       return {
         ...row,
+        timePatterns: groups[i].correctSoloTimes.length,
+        ratingPatterns: groups[i].ratings.length,
         medianEase: median(groups[i].ratings),
         medianCorrectSoloSeconds: time === null ? null : Math.round(time / 5) * 5,
       }
@@ -189,9 +214,30 @@ export function formatSummary(report: ReturnType<typeof summarize>) {
     )
   }
   lines.push(
-    'Medians require at least ' + minimumGroup + ' files in the relevant group for a task.',
+    'Every valid file counts toward the next ratios, including blocked and abandoned attempts.',
+    'Task | Answered / all | Correct without help / all | Possible repeats',
+  )
+  for (const row of report.rows) {
+    if (!row.files) continue
+    lines.push(
+      [
+        row.task,
+        row.independent + row.assisted + '/' + row.files,
+        row.correctIndependent + '/' + row.files,
+        row.possibleRepeats,
+      ].join(' | '),
+    )
+  }
+  if (report.rows.some((row) => row.possibleRepeats))
+    lines.push(
+      'Check repeated responses before reporting results. Identical patterns can also occur by chance.',
+    )
+  lines.push(
+    'Medians require at least ' +
+      minimumGroup +
+      ' distinct response patterns per group. Each pattern counts once.',
     'Ease runs from 1 (very difficult) to 7 (very easy). Eligible attempts include early stops after opening.',
-    'Task | Rated / eligible | Median ease | Fully correct independent median (nearest 5 s)',
+    'Task | Rated / eligible | Median ease | Fully correct independent median (nearest 5 s) | Rating patterns | Time patterns',
   )
   for (const row of report.rows) {
     if (!row.files) continue
@@ -201,6 +247,8 @@ export function formatSummary(report: ReturnType<typeof summarize>) {
         row.eligible ? row.rated + '/' + row.eligible : '—',
         row.medianEase ?? '—',
         row.medianCorrectSoloSeconds ?? '—',
+        row.ratingPatterns,
+        row.timePatterns,
       ].join(' | '),
     )
   }
@@ -213,6 +261,16 @@ export function formatSummary(report: ReturnType<typeof summarize>) {
         (buyer.independent + buyer.assisted) +
         ' buyer responses' +
         (report.unsafeClosures ? ' · Review before expanding the pilot.' : ''),
+    )
+  const scanner = report.rows.find((r) => r.task === 'scan')
+  if (scanner && scanner.independent + scanner.assisted > 0)
+    lines.push(
+      'Accepted receipt text as payment evidence · ' +
+        report.trustsText +
+        ' of ' +
+        (scanner.independent + scanner.assisted) +
+        ' scanner responses' +
+        (report.trustsText ? ' · Review the difference between a claim and a checked payment.' : ''),
     )
   for (const [label, choices, counts] of [
     ['Device class', devices, report.devices],

@@ -254,6 +254,22 @@ export default function Scan(ledger: Ledger) {
   useEffect(() => cancel, [])
   const choose = (s: Sheet, n: number) => {
     setSelected(n)
+    if (s.signals?.history) {
+      const line = s.lines.findIndex((r) =>
+        s.signals?.history === 'Refund entry'
+          ? /\brefund of\b/i.test(r.raw)
+          : /\bcontribution\b/i.test(r.raw),
+      )
+      if (line >= 0) {
+        setIndex(line)
+        return
+      }
+    }
+    // A standalone status crop should be inspectable without inheriting a nearby amount.
+    if (s.signals?.badge && s.signals.labelCrop && !s.lines.some((r) => r.claim.amount)) {
+      setIndex(0)
+      return
+    }
     const payment = s.lines.findIndex(({ claim: c }) => c.amount && c.status === 'Paid')
     const candidate =
       payment >= 0
@@ -343,7 +359,28 @@ export default function Scan(ledger: Ledger) {
           const data = reading.page
           lines = rows(data)
           signals = reading.signals
-          if (!data.text.trim())
+          const box = signals?.labelCrop
+          if (box) {
+            const { x, y, width, height, text, confidence } = box
+            lines = [
+              {
+                raw: text,
+                bbox: { x0: x, y0: y, x1: x + width, y1: y + height },
+                confidence: Math.round(confidence),
+                claim: parse(text),
+              },
+              ...lines.filter(
+                (r) =>
+                  r.raw.toLowerCase() !== text.toLowerCase() ||
+                  !r.bbox ||
+                  r.bbox.x1 < x ||
+                  r.bbox.x0 > x + width ||
+                  r.bbox.y1 < y ||
+                  r.bbox.y0 > y + height,
+              ),
+            ].slice(0, 80)
+          }
+          if (!data.text.trim() && !box)
             warning = 'Text unreadable. Rotate, retry or enter a visible line manually.'
         } catch {
           lines = [{ raw: '', confidence: 0, bbox: null, claim: parse('') }]

@@ -11,6 +11,7 @@
 - [x] Checked the four-order merchant queue, unpaid filter and masked export. [Volunteer tasks and feedback export](submission/USABILITY.md) tested in emulation.
 - [x] [Real retail scan and Testnet screenshot evaluation](docs/FIELD-VALIDATION.md) completed. [Scoped AI review](docs/REVIEW.md) found ambiguous wording for partial approvals. Corrected the buyer and merchant views.
 - [x] [Reconstructed 21 signed transactions and eight order snapshots](docs/ASSURANCE.md) in a separate internal checker. [Touch and large-text checks](docs/PHONE.md) ran in Chromium and WebKit. All four clipped purchases were identified via explicitly supplied references.
+- [x] [Refund entries and reimbursement labels](docs/PUBLIC-RECORDS.md) have separate offline scoring. Added checks for conflicting transaction references, impossible record dates, phone rotation and feedback duplicates.
 - [ ] Independent customer refund status accuracy remains unmeasured. A 95% keyword score cannot establish settlement accuracy.
 - [ ] Human participant feedback and an independent external audit remain outstanding.
 - [ ] Physical phone testing remains unverified. Browser tests used emulated viewports.

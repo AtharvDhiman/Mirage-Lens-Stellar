@@ -536,11 +536,12 @@ export async function findEvents(
 }
 export async function receipt(h: string, signal?: AbortSignal, call: Transport = rpcCall) {
   bytes(h)
-  const tx = await call<Capture>('getTransaction', { hash: h }, signal)
+  const tx = await call<Omit<Capture, 'hash'> & { hash?: string }>('getTransaction', { hash: h }, signal)
   requireThat(
     tx.status === 'SUCCESS',
     tx.status === 'FAILED' ? 'Failed transaction' : 'Receipt unavailable or outside RPC history',
   )
+  requireThat(tx.hash === undefined || tx.hash === h, 'Mismatched response hash')
   return inspect({ ...tx, hash: h })
 }
 export async function byHash(h: string, signal?: AbortSignal) {

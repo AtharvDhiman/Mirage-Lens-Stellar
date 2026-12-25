@@ -1,5 +1,6 @@
 import type { Page } from 'tesseract.js'
 import { pixels } from './images'
+import { badgeCrop, findBadges, readBadge } from './badge'
 import { boostInk } from './ink'
 import { receiptContext, withExtraClues, type Context } from './receipt-context'
 
@@ -85,7 +86,7 @@ export async function recognize(
     }
     // A high-contrast pass can supply missing keyword hints. It has no path to
     // the row parser, transaction references, confidence scores or totals.
-    let signals = page.text.trim() ? receiptContext(page.text) : undefined
+    let signals: Context | undefined = page.text.trim() ? receiptContext(page.text) : undefined
     const area = canvas.width * canvas.height
     if (
       canvas.height >= 420 &&
@@ -105,6 +106,43 @@ export async function recognize(
           output: { text: true, blocks: false },
         })
         if (extra.text.trim()) signals = withExtraClues(signals, extra.text)
+      } catch {
+        signal.throwIfAborted()
+      }
+    }
+    // Re-read the text in small status labels that block OCR can miss.
+    // No image colour, status label or derived hint can change the underlying claim.
+    if (
+      !signals?.history &&
+      !signals?.operation &&
+      area <= 2_800_000 &&
+      canvas.width >= 280 &&
+      canvas.height >= 90 &&
+      (canvas.width > canvas.height * 1.5 ||
+        /\b(?:submitted by|reimbursement|refund status|status of refund)\b/i.test(page.text))
+    ) {
+      try {
+        const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
+        const boxes = findBadges(data.data, data.width, data.height)
+        if (boxes.length === 1) {
+          progress('Reading the status label…')
+          await send('setParameters', {
+            params: { tessedit_pageseg_mode: '7', user_defined_dpi: '300' },
+          })
+          const crop = badgeCrop(canvas, boxes[0])
+          const alt = await send<Pick<Page, 'text' | 'confidence'>>('recognize', {
+            image: await pixels(crop),
+            options: {},
+            output: { text: true, blocks: true },
+          })
+          const badge = readBadge(alt.text, alt.confidence)
+          if (badge)
+            signals = {
+              ...(signals ?? receiptContext('')),
+              badge,
+              labelCrop: { ...boxes[0], confidence: alt.confidence, text: alt.text.trim() },
+            }
+        }
       } catch {
         signal.throwIfAborted()
       }

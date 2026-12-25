@@ -2,6 +2,10 @@
 
 A person asking “Did my money arrive?” needs the order timeline. A store's return policy, a sales receipt marked paid and a successful contract invocation are different observations. The scanner can highlight each. Only checked ledger records change the refund total.
 
+## Real contribution refunds and reimbursements
+
+The [public record evaluation](PUBLIC-RECORDS.md) pairs masked screenshots with structured records. It tests refund entries on contribution histories and four printed reimbursement statuses. The same platform supplies both the pages and the structured reference. These results do not establish six-state accuracy on customer banking apps.
+
 ## Real retail scans
 
 We used the [ICDAR 2019 SROIE extension](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE/tree/bffe40c26759f3376ec2b3ae9031dbba54cd587c). The pinned Parquet files contain 626 training and 361 test records. These retail receipts and invoices have human transcriptions. They have no ground truth for money returning to a wallet. [Attribution, changes and CC BY 4.0 terms](../NOTICES.md).

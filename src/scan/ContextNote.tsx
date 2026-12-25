@@ -27,10 +27,28 @@ export function ContextNote({ signals }: { signals: Context }) {
       </div>
     )
   }
+  if (signals.history)
+    return (
+      <div className="context-note" data-testid="context-note" data-history={signals.history}>
+        <div>
+          <strong>Contribution history</strong>
+          <span>{signals.history}</span>
+        </div>
+        <p>
+          {signals.history === 'Refund entry'
+            ? 'A refund row appears in this activity. Check the original charge, recipient and reason. A reversal can also follow a rejection or dispute.'
+            : signals.history === 'No refund visible'
+              ? 'The visible rows show payments. An older refund may be outside the screenshot.'
+              : 'Refund wording is visible but the activity is incomplete. Check a wider capture.'}{' '}
+          The payment method and order status cannot establish a wallet credit.
+        </p>
+      </div>
+    )
   const labels = [refund && 'Refund wording', change && 'Change', paid && 'Paid wording'].filter(Boolean)
   return (
     <div
       data-testid="context-note"
+      data-badge={signals.badge}
       data-refund={refund}
       data-change={change}
       data-paid={paid}
@@ -38,12 +56,19 @@ export function ContextNote({ signals }: { signals: Context }) {
     >
       <div>
         <strong>Receipt clues</strong>
-        {labels.length ? (
+        {signals.badge && <span>Printed status · {signals.badge}</span>}
+        {labels.length || signals.badge ? (
           labels.map((label) => <span key={String(label)}>{label}</span>)
         ) : (
           <span>No clear keywords</span>
         )}
       </div>
+      {signals.badge && (
+        <p>
+          Check which payment the label refers to. It may describe the original charge or a
+          reimbursement. It cannot confirm a wallet credit.
+        </p>
+      )}
       {signals.enhanced && (
         <small>
           Extra contrast suggested {signals.enhanced.join(', ')}. Check the original print. This pass

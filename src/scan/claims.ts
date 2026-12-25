@@ -94,6 +94,11 @@ function classify(raw: string): Status {
   if (/^(?:cash )?change(?: due| returned)?\s*(?::|[0-9]|rm\b|xlm\b|usdc\b)/.test(line))
     return 'Cash change'
   if (/\b(upi|inr|usd|bank|card|ach|wire|eur|usdt|btc|eth)\b|[₹$€£]/.test(line)) return 'Other rail'
+  if (/\b(?:paid (?:with|using)|payment method|financial contribution to)\b/.test(line))
+    return /\b(?:refund|payout|reimbursement)\b/.test(line) ? 'Unclear' : 'Purchase'
+  if (/^submitted by\b/.test(line)) return 'Unclear'
+  if (/^(?:paid|received) by\b/.test(line) && !/\b(?:refund|payout|reimbursement)\b/.test(line))
+    return 'Unclear'
   if (/\b(fee|fees|costs?)\b/.test(line)) return 'Fee'
   if (
     /\b(purchase|bought|sale)\b/.test(line) &&

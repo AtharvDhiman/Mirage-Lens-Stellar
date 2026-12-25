@@ -1,31 +1,14 @@
 // Fixed paths, aggregate results only. Fulfil static requests directly from the build.
 // No preview server, real origin, persistent browser profile, trace or screenshots.
-import { chromium, type Page } from '@playwright/test'
+import { type Page } from '@playwright/test'
 import { readFileSync, lstatSync, readdirSync } from 'node:fs'
-import { extname, join, sep } from 'node:path'
+import { join } from 'node:path'
 import { breakdown, labels, manifest, measure, unique, type Outcome, type Label } from './field-score'
-import { header } from '../src/scan/images'
+import { local, openImage, offlineScanner } from './offline-scanner'
 import { statuses } from '../src/scan/claims'
 
-const base = 'http://127.0.0.1:4294/Mirage-Lens-Stellar/'
 const fixture = process.argv[2] === '--self-test'
 const dir = '.local/field'
-const types: Record<string, string> = {
-  '.html': 'text/html',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.woff2': 'font/woff2',
-  '.wasm': 'application/wasm',
-  '.gz': 'application/octet-stream',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-}
-function local(path: string, limit: number) {
-  const stat = lstatSync(path)
-  if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size > limit) throw Error()
-  return readFileSync(path)
-}
-
 function sources() {
   if (fixture) {
     const expected: [string, Label][] = JSON.parse(readFileSync('fixtures/ocr/expected.json', 'utf8'))
@@ -45,21 +28,7 @@ function sources() {
   })
 }
 async function scan(page: Page, path: string, expected: Label): Promise<Outcome> {
-  const ext = extname(path)
-  const buffer = local(path, 4194304)
-  header(Uint8Array.from(buffer).buffer)
-  await page.getByTestId('receipt-input').setInputFiles({
-    name: 'receipt' + ext,
-    mimeType: ext === '.png' ? 'image/png' : 'image/jpeg',
-    buffer,
-  })
-  await page
-    .locator('[data-testid="scan-status"]')
-    .filter({ hasText: /^1 scanned/ })
-    .or(page.locator('.scan-drop [role="alert"]'))
-    .first()
-    .waitFor({ timeout: 105000 })
-  if (!(await page.getByTestId('context-note').count())) throw Error()
+  await openImage(page, path)
   const value = await page.locator('.scan dt').first().textContent()
   const status = statuses.find((s) => value === 'OCR · ' + s)
   if (!status) throw Error()
@@ -83,47 +52,18 @@ async function main() {
   const rows = sources()
   const seen = new Set<string>()
   for (const { path } of rows) unique(local(path, 4194304), seen)
-  const assets = new Map<string, string>()
-  for (const f of readdirSync('dist', { recursive: true, encoding: 'utf8' })) {
-    const path = join('dist', f)
-    if (lstatSync(path).isFile() && types[extname(path)])
-      assets.set(base + (f === 'index.html' ? '' : f.split(sep).join('/')), path)
-  }
-  let blocked = 0
   const results: Outcome[] = []
-  const browser = await chromium.launch()
-  try {
-    const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: false })
-    await context.routeWebSocket('**/*', (ws) => {
-      blocked++
-      void ws.close()
-    })
-    await context.route('**/*', (route) => {
-      const req = route.request()
-      const path = assets.get(req.url())
-      if (!path || req.method() !== 'GET' || req.postData()) {
-        blocked++
-        return route.abort()
-      }
-      return route.fulfill({ path, contentType: types[extname(path)] })
-    })
-    const page = await context.newPage()
-    await page.goto(base + '#/scan')
-    await page.getByTestId('receipt-input').waitFor({ state: 'attached' })
+  await offlineScanner(async (page) => {
     for (const { path, expected } of rows) {
       try {
         results.push(await scan(page, path, expected))
       } catch {
         results.push({ expected, rules: null, assisted: null })
       }
-      if (blocked) throw Error()
       await page.reload()
       await page.getByTestId('receipt-input').waitFor({ state: 'attached' })
     }
-  } finally {
-    await browser.close()
-  }
-  if (blocked) throw Error()
+  })
   const summary = { rules: measure(results, 'rules'), assisted: measure(results, 'assisted') }
   console.log(
     fixture
