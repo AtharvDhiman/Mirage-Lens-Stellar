@@ -1,0 +1,442 @@
+[
+  {
+    "group": "Published",
+    "brand": "Amazon",
+    "stage": "Return started",
+    "sha256": "6d2c2164a9a966a65a63d6259319b4ac464ab06deebf0caf331cd87941b44777"
+  },
+  {
+    "group": "Published",
+    "brand": "Amazon",
+    "stage": "Issued",
+    "sha256": "3d5de1c662d287fbdd813df04ee950290668771afb3d31da2ab17fefd4707353"
+  },
+  {
+    "group": "Published",
+    "brand": "Amazon",
+    "stage": "Issued",
+    "sha256": "65b3efd81d5d894dcc8ade029bd3ed96857e251f71a92ac1b7b54bbd40dd58cd"
+  },
+  {
+    "group": "Published",
+    "brand": "Steam",
+    "stage": "Requested",
+    "sha256": "5bffc9bf1443d81ba728ac46a3c2be7ec2037b36b12a1281e00e1d505e2a4ce7"
+  },
+  {
+    "group": "Published",
+    "brand": "Target",
+    "stage": "None",
+    "sha256": "ff1fbf9402b8fb248f32e3011564de2e2c247b7a6c8a0c7a73678c8e844c2dd9"
+  },
+  {
+    "group": "Published",
+    "brand": "Delta",
+    "stage": "Refund document",
+    "sha256": "6be2a47f074aaf6f61babb60e57cadbfc8a0ddd5c346b51cf4a34926f65e0783"
+  },
+  {
+    "group": "Published",
+    "brand": "Delta",
+    "stage": "Issued",
+    "sha256": "4784c87e72d9dbd78f701f246454ac31f256d4bdaf055d308ddd5829f24ce7e1"
+  },
+  {
+    "group": "Published",
+    "brand": "Korean Air",
+    "stage": "Refund document",
+    "sha256": "3d756e1a0c890270bfe3bb9b26f020d3763aeeaf3c3b46c52777a8def5c478c9"
+  },
+  {
+    "group": "Published",
+    "brand": "Korean Air",
+    "stage": "Refund document",
+    "sha256": "e2b1feb36f3771544521d7bd456f1b745f0a5cc6e89c0134997069bd862e5cfd"
+  },
+  {
+    "group": "Published",
+    "brand": "Korean Air",
+    "stage": "Refund document",
+    "sha256": "f785737fa311f2236a4c713e55fb9e33e87d6d7d77e8868d23b37eb45c45fb3f"
+  },
+  {
+    "group": "Published",
+    "brand": "KLM",
+    "stage": "Requested",
+    "sha256": "a3e4649db22f5bfac8fb8f9b8f537176a5b776e19070a9ce0eb81053a499019c"
+  },
+  {
+    "group": "Published",
+    "brand": "KLM",
+    "stage": "Processing",
+    "sha256": "12ae22031d2a5a658a820762756536105118b234e9740e039a14f7d1a7bc9451"
+  },
+  {
+    "group": "Published",
+    "brand": "Air Canada",
+    "stage": "Refund document",
+    "sha256": "64a115e3ead0fcff015a0f365a188f68904ae7556affd37b9c80b45d73c5da94"
+  },
+  {
+    "group": "Published",
+    "brand": "Air Canada",
+    "stage": "Refund document",
+    "sha256": "a5d8c250d39c4c928f02d92edeb869b79fdd45dbbace2d049722d3e24cf7328b"
+  },
+  {
+    "group": "Published",
+    "brand": "Air Canada",
+    "stage": "Issued",
+    "sha256": "989bab4c2b978910abff3ef439db95b2aa55a9bc92a4203f1e82673e0979ad2b"
+  },
+  {
+    "group": "Published",
+    "brand": "Air Canada",
+    "stage": "Issued",
+    "sha256": "72175255f439eb08ca854d06468ecd42f9e7809e52a32f637854690cc67ce18c"
+  },
+  {
+    "group": "Example",
+    "brand": "Antom",
+    "stage": "Issued",
+    "sha256": "7a52c827758473a1ffc7e3bf5a1b86cecdd9ade144772e2c1661b00e5cc83bbc"
+  },
+  {
+    "group": "Example",
+    "brand": "Antom",
+    "stage": "Issued",
+    "sha256": "c50dd898abea61c18b1bf2a54324c99e3fce0562fb082d905ad6736b25c9b8ec"
+  },
+  {
+    "group": "Example",
+    "brand": "Antom",
+    "stage": "Issued",
+    "sha256": "98ccf49e924606952a74750600acdac1f407453c6633a26b0583a47d1a4135ff"
+  },
+  {
+    "group": "Example",
+    "brand": "Email examples",
+    "stage": "None",
+    "sha256": "7c232dd7e7f866c5f4d6444787a8e658e3ac732bde66f4c41f4362a5194a3aed"
+  },
+  {
+    "group": "Example",
+    "brand": "Email examples",
+    "stage": "Issued",
+    "sha256": "9c78bafcb653cb9d374f79e20460fe49d25310d4c03d6ae7bde304ddd324db7a"
+  },
+  {
+    "group": "Example",
+    "brand": "Email examples",
+    "stage": "None",
+    "sha256": "ce9207d0347161dfab055b80a3a020f784ed7a0cc8667129001b2b05e0ab41a1"
+  },
+  {
+    "group": "Example",
+    "brand": "Email examples",
+    "stage": "Processing",
+    "sha256": "d8819560784f2f103ec31472db88fc347a9b1fc8484bf68a78ab7e30ae7915ce"
+  },
+  {
+    "group": "Example",
+    "brand": "Email examples",
+    "stage": "None",
+    "sha256": "1b0fd9b5585bf4e817ceaf759e1f65751caae92bcabe4b245f4978db1407c4b4"
+  },
+  {
+    "group": "Sale",
+    "brand": "Cline’s Hallmark",
+    "stage": "None",
+    "keywords": {
+      "refund": true,
+      "paid": false,
+      "change": true
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Cline%27s_Hallmark_recipt_2010-11-20.jpg",
+    "license": "Public domain",
+    "crop": {
+      "width": 480,
+      "top": 215,
+      "bottom": 756,
+      "stripTop": 570,
+      "stripBottom": 615
+    },
+    "sha256": "6945475a7cc2fc5293bea8bb63adcc10ece34a34203e1443141b3ed00a45ee52"
+  },
+  {
+    "group": "Sale",
+    "brand": "Shiekh Shoes",
+    "stage": "None",
+    "keywords": {
+      "refund": true,
+      "paid": true,
+      "change": true
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Shiekh_Shoes_at_Westminster_Mall_receipt_(2002-06-19).jpg",
+    "license": "Public domain",
+    "crop": {
+      "width": 968,
+      "top": 608,
+      "bottom": 1170
+    },
+    "sha256": "ab2ebc3899684618f535a395831444287784a42e520d752f9b253e956be7d94d"
+  },
+  {
+    "group": "Sale",
+    "brand": "J.K. Gill",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": true
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Receipt_J.K.Gill_Lloyds_Center_Portland_OR_1989.jpg",
+    "license": "Public domain",
+    "crop": {
+      "width": 610,
+      "top": 400,
+      "bottom": 643
+    },
+    "sha256": "2f3137a12e110e1e2a9c59ed77c966c6a1310540cc2aa49c26adda888e9de300"
+  },
+  {
+    "group": "Sale",
+    "brand": "Save Mart",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": true
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Save_Mart_recipt_2010-10-23.jpg",
+    "license": "Public domain",
+    "crop": {
+      "width": 1038,
+      "top": 655,
+      "bottom": 1100
+    },
+    "sha256": "0455ab4a10f3b82a62f782ed50c57fe874ed98eca19b6d8a72d3dcd1bcb47ff6"
+  },
+  {
+    "group": "Sale",
+    "brand": "ARCO",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": false
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Arco_3076_receipt_(2003-09-16).jpg",
+    "license": "Public domain",
+    "crop": {
+      "width": 676,
+      "top": 880,
+      "bottom": 1280
+    },
+    "sha256": "b93fb52ac536805a42e6c6d6e2bf70d2451c5f6de7811251ac3f640149bc229a"
+  },
+  {
+    "group": "Sale",
+    "brand": "ARCO",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": false
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Arco_9714_receipt_(2003-10-20).jpg",
+    "license": "Public domain",
+    "crop": {
+      "width": 669,
+      "top": 935,
+      "bottom": 1348
+    },
+    "sha256": "6b2c78657f4fed3b8bd0a6fd5fd16ddd03fcec1001a0b14c5fc0f54d7e558495"
+  },
+  {
+    "group": "Sale",
+    "brand": "Love’s",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": false
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Love%27s_207_(Coachella,_California)_(2011-12-31).jpg",
+    "license": "Public domain",
+    "crop": {
+      "width": 568,
+      "top": 354,
+      "bottom": 530
+    },
+    "sha256": "78876f9a5fe2787e5ad4329eecafd4c41ab8e3756c46774a074566895f4fb607"
+  },
+  {
+    "group": "Sale",
+    "brand": "G&M Oil (Chevron)",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": false
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:G%26M_Oil_(Chevron)_145_(Palm_Desert,_California).jpg",
+    "license": "Public domain",
+    "crop": {
+      "width": 390,
+      "top": 256,
+      "bottom": 457
+    },
+    "sha256": "69e3328210d6c2b9baf0709f8bd96e1709fc1d9010db10a5588d3ce194a02562"
+  },
+  {
+    "group": "Sale",
+    "brand": "NB Oil Co (Shell)",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": false
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:NB_Oil_Co_(Shell)_1_receipt_(2007-02-18).jpg",
+    "license": "Public domain",
+    "crop": {
+      "width": 672,
+      "top": 1450,
+      "bottom": 1860
+    },
+    "sha256": "c275675ca2f3e7d397074e283aa480d0671cf68dcee88a0d05879b3e971a9ece"
+  },
+  {
+    "group": "Sale",
+    "brand": "99 Cents Only",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": true
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:99_cents_only_store_receipt_2021.jpg",
+    "author": "Downtowngal",
+    "license": "CC BY-SA 4.0",
+    "crop": {
+      "width": 768,
+      "top": 720,
+      "bottom": 1900
+    },
+    "sha256": "22e809e81c680e643f8f480ef5bc6e046a88071caa268c050b2253a0506872f7"
+  },
+  {
+    "group": "Sale",
+    "brand": "TK Maxx",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": false
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:TK_Maxx,_Trafford_Retail_Park_receipt_(2013-05-12).jpg",
+    "license": "Public domain",
+    "crop": {
+      "width": 762,
+      "top": 368,
+      "bottom": 1248,
+      "stripTop": 1124,
+      "stripBottom": 1162
+    },
+    "sha256": "8946079c68d8a03cb5276bcbdf01741570b3647ebc05208239934c55db977ccc"
+  },
+  {
+    "group": "Sale",
+    "brand": "Target",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": false
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Target_Receipt_5-12-2018.jpg",
+    "author": "123TheBusHonolulu696969",
+    "license": "CC BY-SA 4.0",
+    "crop": {
+      "width": 960,
+      "top": 420,
+      "bottom": 766
+    },
+    "sha256": "71a42398c50d8e9d6b1a1c6fc87499940978c57bb3b0a9cc6244c38cf49bf072"
+  },
+  {
+    "group": "Sale",
+    "brand": "Fanzz",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": true
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Fanzz,_Westminster_Mall_receipt_(2002-12-26).jpg",
+    "license": "Public domain",
+    "crop": {
+      "width": 947,
+      "top": 989,
+      "bottom": 1360
+    },
+    "sha256": "863e3f4bb2db0f2ce531c3a5fe0d7ec98c639004525962daee800b637dc75d8f"
+  },
+  {
+    "group": "Sale",
+    "brand": "Smith’s Food and Drug",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": false
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Smith%27s_Food_and_Drug_190_recipt_(2012-01-02).jpg",
+    "license": "Public domain",
+    "crop": {
+      "width": 800,
+      "top": 578,
+      "bottom": 738
+    },
+    "sha256": "1e4d23c2457294aec82baf32a9575d02338b5b55a7d9cfc355519c4bbdfc83fa"
+  },
+  {
+    "group": "Sale",
+    "brand": "California restaurant (anonymous)",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": false
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:Receipt_California_restaurant_2006.jpg",
+    "author": "Peter Merholz from Berkeley, CA, United States",
+    "license": "CC BY-SA 2.0",
+    "crop": {
+      "width": 300,
+      "top": 211,
+      "bottom": 567
+    },
+    "sha256": "627c93e77e75de84826195659e872fe19999f679a3124fead59dd4a6e689b803"
+  },
+  {
+    "group": "Sale",
+    "brand": "Cameron Market",
+    "stage": "None",
+    "keywords": {
+      "refund": false,
+      "paid": false,
+      "change": false
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:OSE_Food_Receipt_-_Cameron_Market_21_July_2021.jpeg",
+    "author": "Cryptogoth",
+    "license": "CC BY-SA 4.0",
+    "crop": {
+      "width": 960,
+      "top": 485,
+      "bottom": 980
+    },
+    "sha256": "42480874769c3f553549c040802b4b8cb2ab0600a98b2f7349a653490b3588b8"
+  }
+]

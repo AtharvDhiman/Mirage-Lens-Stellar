@@ -7,7 +7,10 @@ export function features(input: string, term: Term) {
   // Exclude whole words where the same substring would change the meaning.
   const text =
     term === 'change'
-      ? raw.replace(/\b(?:exchanges?|exchangeable|changed|unchanged)\b/gi, ' ')
+      ? raw.replace(
+          /\b(?:exchanges?|exchangeable|changed|unchanged|orang(?:es?)?|ranges?|strange|arrange(?:ment)?s?)\b/gi,
+          ' ',
+        )
       : term === 'paid'
         ? raw.replace(/\b(?:un|pre|over|under|post|re)pa[i1]d\b/gi, ' ')
         : raw

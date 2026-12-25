@@ -400,6 +400,11 @@
   border-radius: 6px;
   padding: 3px 8px;
 }
+.scan .context-note .printed-stage {
+  color: var(--gold);
+  background: #edb77415;
+  font-weight: 600;
+}
 .scan .context-note p {
   margin: 7px 0 0;
   font-size: 14px;

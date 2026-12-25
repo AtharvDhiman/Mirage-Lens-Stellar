@@ -72,7 +72,19 @@
     "amount credited to wallet balance",
     "your funds came back",
     "transfer has cleared",
-    "funds posted to balance"
+    "funds posted to balance",
+    "money is visible again",
+    "proceeds delivered to beneficiary",
+    "client received the deposit",
+    "the customer confirms receipt",
+    "deposit is now available",
+    "repaid to the original buyer",
+    "credit is reflected",
+    "amount posted to the customer",
+    "reimbursement posted today",
+    "credited to cardholder",
+    "deposit has gone through",
+    "funds are back in your balance"
   ],
   "Approved": [
     "approved",
@@ -147,7 +159,19 @@
     "permission to refund confirmed",
     "return cleared for payment",
     "seller has agreed to the return",
-    "approved and waiting for payment"
+    "approved and waiting for payment",
+    "supplier gave permission",
+    "vendor has authorised the credit",
+    "return has been sanctioned",
+    "credit approval on file",
+    "permission was given to pay",
+    "refund was OK’d",
+    "consent was obtained",
+    "approved but waiting to send",
+    "store accepted and agreed",
+    "merchant accepted the refund application",
+    "permission for repayment received",
+    "merchant confirmation granted"
   ],
   "Initiated": [
     "initiated",
@@ -222,7 +246,19 @@
     "payment started processing",
     "queued for disbursement",
     "in the payout queue",
-    "funds heading to account"
+    "funds heading to account",
+    "deposit being sent",
+    "being handled by the supplier",
+    "repayment underway today",
+    "payout underway now",
+    "held for processing",
+    "waiting to be posted",
+    "approval is pending review",
+    "transfer in the pipeline",
+    "queued for review",
+    "awaiting the result",
+    "item in processing queue",
+    "refund begun and pending"
   ],
   "Failed": [
     "denied",
@@ -297,7 +333,19 @@
     "reimbursement unsuccessful",
     "decline due to insufficient funds",
     "transfer was rejected by wallet",
-    "payment was not authorized"
+    "payment was not authorized",
+    "execution was unsuccessful",
+    "cannot send the payout",
+    "posting did not succeed",
+    "refund application was declined",
+    "the bank refused it",
+    "credit process failed",
+    "unable to deliver the payment",
+    "processing ended in an error",
+    "the request was turned down",
+    "disbursement denied",
+    "payout has bounced",
+    "error completing the refund"
   ],
   "Reversed": [
     "reversed",
@@ -372,7 +420,19 @@
     "payment rescinded",
     "payer recalled transfer",
     "credit was clawed back",
-    "refunded funds went back to sender"
+    "refunded funds went back to sender",
+    "rolled the transfer back",
+    "transfer was taken back",
+    "debit returned to sender",
+    "credit was undone later",
+    "payment went back to the shop",
+    "return to the originator",
+    "deposit canceled by customer",
+    "money returned to the store",
+    "payment redacted and withdrawn",
+    "reimbursement revoked by shop",
+    "credit applied then canceled",
+    "transfer reversed after posting"
   ],
   "Unclear": [
     "refund request",
@@ -447,6 +507,18 @@
     "empty status field",
     "decision not displayed",
     "uncertain if issued",
-    "check again for an update"
+    "check again for an update",
+    "was the deposit paid?",
+    "can you reverse this?",
+    "is it still pending?",
+    "has it failed?",
+    "refund approved or rejected?",
+    "has this been completed?",
+    "did the credit arrive?",
+    "what is the status?",
+    "could be paid or denied",
+    "possible credit only",
+    "has not been reversed",
+    "not yet authorized"
   ]
 }

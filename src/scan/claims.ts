@@ -136,6 +136,23 @@ function classify(raw: string): Status {
     )
   )
     return 'Reversed'
+  // A later clawback takes precedence over the original credit. Do not infer
+  // direction from a removed document or from a proposed future reversal.
+  if (
+    /\b(?:refund|payment|payout|funds|credit|transfer|xlm|usdc)\b/.test(line) &&
+    (/\b(?:reclaimed|clawed back|pulled back|taken back|rescinded)\b/.test(line) ||
+      /\b(?:paid|settled|credited|posted|received|refunded)\b.{0,70}\b(?:then|later|subsequently|afterwards)\s+(?:was |were |got )?removed\b/.test(
+        line,
+      ))
+  ) {
+    if (
+      /\b(?:not|never|wasnt|isnt|hasnt|will|could|cannot|didnt|might|should|pending|document|email|receipt|notification|message|link|item|method|card details|address|attachment|remove[d]? from (?:a |the )?(?:list|view|history))\b/.test(
+        line,
+      )
+    )
+      return 'Unclear'
+    return 'Reversed'
+  }
   if (
     /\b(reversal|reversed|canceled|cancelled|voided|reverted|rolled back|recalled|revoked|undone|undid|called off|cancell?ation (?:confirmed|complete|successful)|retracted|rescinded|invalidated|annulled|(?:credit|refund|payment|payout) (?:was )?removed from|chargeback|taken back|clawed back|withdrew|withdrawn)\b/.test(
       line,
@@ -165,7 +182,7 @@ function classify(raw: string): Status {
   )
     return 'Unclear'
   const approved =
-    /\b(approved|approval|authori[sz]ed|authori[sz]ation|signed off|cleared for (?:a |the )?(?:refund|payment|release|disbursement|processing)|received (?:the |your )?(?:merchant |seller )?(?:consent|permission)|(?:consent|permission) (?:was |has been )?(?:given|received|granted|confirmed)|(?:ok|authori[sz]ed) to (?:send|issue|release|refund)|granted (?:your |the )?(?:refund|request|claim)|(?:request|claim|refund) (?:was |has been )?granted|agreed to refund|(?:return|refund|claim) (?:request )?accepted)\b/.test(
+    /\b(approved|approval|authori[sz]ed|authori[sz]ation|signed off|cleared for (?:a |the )?(?:refund|payment|release|payout|disbursement|processing)|received (?:the |your )?(?:merchant |seller )?(?:consent|permission)|(?:consent|permission) (?:was |has been )?(?:given|received|granted|confirmed)|(?:ok|authori[sz]ed) to (?:send|issue|release|refund)|granted (?:your |the )?(?:refund|request|claim)|(?:request|claim|refund) (?:was |has been )?granted|agreed to refund|(?:return|refund|claim) (?:request )?accepted)\b/.test(
       line,
     )
   if (
@@ -199,11 +216,19 @@ function classify(raw: string): Status {
   if (
     /\bbalance\b/.test(line) &&
     !restoredBalance &&
-    !/\b(?:(?:credited|posted|added|returned) to (?:your |the )?(?:available |wallet )?balance|balance (?:was |has been )?credited|balance increased\b.*\brefund)\b/.test(
+    !/\b(?:(?:credited|posted|added|returned) to (?:your |the )?(?:available |wallet |buyers |customers )?balance|balance (?:was |has been )?credited|balance increased\b.*\brefund)\b/.test(
       line,
     )
   )
     return 'Balance'
+  if (
+    /\b(?:refund|payout|transfer|payment)\b.*\b(?:ended in|stopped with|returned an) (?:an )?error\b/.test(
+      line,
+    )
+  )
+    return approved || /\b(?:yet|never|not|successful|credited|completed|paid)\b/.test(line)
+      ? 'Unclear'
+      : 'Failed'
   if (approved) return 'Approved'
   if (
     /\b(not|wasnt|never|isnt|hasnt|havent|didnt)\s+(?:yet\s+)?(?:been )?(?:started|initiated|submitted|processing|requested|queued|scheduled|sent)\b/.test(
@@ -232,6 +257,9 @@ function classify(raw: string): Status {
     return 'Unclear'
   if (
     restoredBalance ||
+    /^(?:(?:refund|payment|payout|funds) (?:of )?)?(?:\d+(?:\.\d+)? (?:xlm|usdc)|(?:xlm|usdc) \d+(?:\.\d+)?) (?:is back in|landed in|reached|has reached|returned to) (?:your|the buyers|the customers) (?:account|wallet|balance)[.! ]*$/.test(
+      line,
+    ) ||
     /\b(?:returned(?: (?:xlm|usdc|\d+(?:\.\d+)?)){0,2} to (?:the )?(?:buyer|customer|you)|(?:refund|funds|payout|reimbursement)\b.{0,32}\b(?:has arrived|have arrived|reached (?:the |your )?(?:wallet|buyer|customer|customers wallet|buyers wallet))|(?:buyer|customer) confirm(?:s|ed) receipt|funds back with (?:the )?(?:customer|buyer))\b/.test(
       line,
     )

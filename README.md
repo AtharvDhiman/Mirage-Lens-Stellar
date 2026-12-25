@@ -8,6 +8,10 @@ The first order shows **25 XLM returned and 15 outstanding**. Open the included 
 
 [Scan a sample receipt](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/scan) with **Try sample receipt** to compare a 40 XLM claim with the 25 XLM returned. In the [merchant queue](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/merchant), choose **1 unpaid · View** to isolate the open order and export a masked CSV.
 
+**Try a duplicate refund case.** Open [the scanner](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/scan) and select **Try 3 receipts**. Review the approval, a payment claim and a second copy. Receipt trail pairs each image with at most one checked payout and flags incomplete references. Download a masked comparison for support.
+
+The [cross-platform check](docs/PLATFORMS.md) covers 16 published excerpts across seven platforms, eight provider and email examples and 16 sales controls. The [local model evaluation](docs/STATUS-EVALUATION.md) reports 80/96 correct on a new synthetic challenge after debugging, with no false Paid labels. It does not establish 95% accuracy on customer refunds.
+
 [Contract](https://stellar.expert/explorer/testnet/contract/CAS35GAJGNVMCLHMC6VJJRQ6L2YSKT54WQGCJDLRCITVYBLVSQ3RX63B) · [25 XLM payout](https://stellar.expert/explorer/testnet/tx/3d672fd7584b101edf0bd86bd5c312aa594acc8e49ce960f1307fc4cf94cb409) · [Final 15 on the second order](https://stellar.expert/explorer/testnet/tx/e13f486cc9fce399d1e4e75f316f819ce610a36f6a2c2323abde127d7a68dd1e) · [All hashes and ledgers](evidence/testnet/README.md)
 
 | Additional Testnet order | Purchase | Approved | Paid back | Outstanding |
@@ -41,6 +45,7 @@ Visit [the local app](http://127.0.0.1:4173/Mirage-Lens-Stellar/). If port 4173 
 | Browser tests after build | `npx playwright install chromium webkit` then `npm run test:e2e` |
 | Nine real OCR comparisons while the preview runs | `npm run test:ocr` |
 | Score 120 synthetic regression cases as text or as images | `npm run test:status` or `npm run test:status:ocr` with a preview |
+| [Merchant wording from permitted local excerpts](docs/PLATFORMS.md) | `npm run test:platforms` or `npm run test:platforms -- --webkit` |
 | [Independent replay of public transaction evidence](docs/ASSURANCE.md) | `npx vitest run tests/independent-evidence.test.ts tests/receipt-envelope.test.ts` |
 | [Phone layout and touch checks](docs/PHONE.md) | `npx playwright test tests/phone.spec.ts` |
 | [Public refund entries and reimbursement status](docs/PUBLIC-RECORDS.md) | `npm run test:records` after preparing a separate redacted set |

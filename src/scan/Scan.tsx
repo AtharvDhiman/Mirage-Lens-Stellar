@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Context } from './receipt-context'
+import ReceiptTrail from './ReceiptTrail'
+import { exampleSet } from './example-set'
 import { ContextNote } from './ContextNote'
 import ReferenceCheck from './ReferenceCheck'
 import { Assist } from './Assist'
@@ -59,7 +61,8 @@ function Evidence({
   const original = { ...row.claim }
   for (const field of editable) original[field] ||= result[field]
   const saved = sheet.edits[index] ?? original
-  const match = matchPayout(saved, ledger, conflicts)
+  const external = sheet.signals?.stage && !saved.asset && !sheet.edits[index]
+  const match = external ? undefined : matchPayout(saved, ledger, conflicts)
   const [draft, setDraft] = useState(saved)
   const update = (key: keyof Claim, value: string) => setDraft({ ...draft, [key]: value })
   useEffect(() => {
@@ -146,7 +149,8 @@ function Evidence({
         <dl>
           <div>
             <dt>
-              {sheet.edits[index] ? 'Edited' : 'OCR'} · {saved.status}
+              {external ? 'Merchant wording' : sheet.edits[index] ? 'Edited' : 'OCR'} ·{' '}
+              {external ? sheet.signals?.stage : saved.status}
             </dt>
             <dd>{saved.amount && saved.asset ? saved.amount + ' ' + saved.asset : 'Needs review'}</dd>
           </div>
@@ -156,7 +160,9 @@ function Evidence({
           </div>
         </dl>
         <p data-testid="scan-comparison" role="status">
-          {comparison(saved, ledger)}
+          {external
+            ? 'No Stellar payment amount is attached to this status. The returned total stays unchanged.'
+            : comparison(saved, ledger)}
         </p>
         {match && (
           <div className="payout-match" data-testid="payout-match">
@@ -254,6 +260,13 @@ export default function Scan(ledger: Ledger) {
   useEffect(() => cancel, [])
   const choose = (s: Sheet, n: number) => {
     setSelected(n)
+    if (s.signals?.stage) {
+      const row = s.lines.findIndex((l) => /\b(?:refund(?:ed)?|return started)\b/i.test(l.raw))
+      if (row >= 0) {
+        setIndex(row)
+        return
+      }
+    }
     if (s.signals?.history) {
       const line = s.lines.findIndex((r) =>
         s.signals?.history === 'Refund entry'
@@ -291,13 +304,21 @@ export default function Scan(ledger: Ledger) {
     setIssue('')
     if (picker.current) picker.current.value = ''
   }
-  async function sample() {
+  async function sample(multiple = false) {
     if (running.current) return
     const request = new AbortController()
     running.current = request
     setBusy('Opening fictional receipt…')
     setIssue('')
     try {
+      if (multiple) {
+        const files = await exampleSet()
+        if (request.signal.aborted) return
+        running.current = null
+        setBusy('')
+        await open(files)
+        return
+      }
       const response = await fetch(import.meta.env.BASE_URL + 'receipt.png', {
         signal: request.signal,
         redirect: 'error',
@@ -471,6 +492,11 @@ export default function Scan(ledger: Ledger) {
                   Try sample receipt
                 </button>
               )}
+              {!busy && !sheets.length && (
+                <button type="button" onClick={() => void sample(true)}>
+                  Try 3 receipts
+                </button>
+              )}
               <a href={import.meta.env.BASE_URL + 'receipt.png'} download="synthetic-partial.png">
                 Download sample for the partial case
               </a>
@@ -482,6 +508,11 @@ export default function Scan(ledger: Ledger) {
           {ledger.payouts?.length ?? 0} checked {ledger.payouts?.length === 1 ? 'payout' : 'payouts'} ·{' '}
           {ledger.asset}
         </small>
+        {!sheets.length && ledger.orderId === DEMO && (
+          <small>
+            Try 3 receipts to spot a duplicate and separate approval from payment in a fictional case.
+          </small>
+        )}
         <small>PNG or JPEG · 4 MiB and 8 MP each · 12 images · 32 MiB total</small>
         <div role="status" data-testid="scan-status">
           {busy || (sheets.length ? sheets.length + ' scanned · Review the highlighted line.' : '')}
@@ -546,6 +577,15 @@ export default function Scan(ledger: Ledger) {
           )}
           {current.signals && <ContextNote signals={current.signals} />}
           {current.warning && <p role="alert">{current.warning}</p>}
+          <ReceiptTrail
+            ledger={ledger}
+            sheets={sheets}
+            selected={selected}
+            onSelect={(image, line) => {
+              setSelected(image)
+              setIndex(line)
+            }}
+          />
           <ReferenceCheck
             key={selected}
             ledger={ledger}

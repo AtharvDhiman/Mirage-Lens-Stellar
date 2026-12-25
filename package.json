@@ -30,6 +30,7 @@
     "test:status:ocr": "tsx scripts/wording-bench.ts",
     "test:receipts": "node scripts/sroie-bench.mjs",
     "test:field": "tsx scripts/field.ts",
+    "test:platforms": "tsx scripts/platforms.ts",
     "test:records": "tsx scripts/records.ts",
     "study:summary": "tsx scripts/study-summary.ts"
   },

@@ -1,17 +1,23 @@
-// A small supervised nearest-neighbour text model for opt-in review.
-// Learn document frequencies exclusively from the labelled English training set.
-// Never index a customer's line, retain queries or let predictions change evidence.
+// Train a compact six-class softmax model locally from the bundled examples.
+// Receipt text never updates its weights or vocabulary.
 import examples from './status-examples.json'
 import { mixedStatus } from './claims'
 
 type Label = keyof typeof examples
-type Vector = Map<string, number>
+type Vector = [number, number][]
+const labels = Object.keys(examples) as Label[]
+const vocabulary = new Map<string, number>()
+const frequency: number[] = []
 
 export function normalizeStatus(line: string) {
   return line
     .slice(0, 500)
     .normalize('NFKC')
     .toLowerCase()
+    .replace(/\?/g, ' questionmark ')
+    .replace(/\bcan[’']?t\b/g, 'cannot')
+    .replace(/\bwon[’']?t\b/g, 'will not')
+    .replace(/\b(could|would|do|did|is|was|were|have|has|had|should)n[’']?t\b/g, '$1 not')
     .replace(/[’']/g, '')
     .replace(/\b(?:xlm|usdc|testnet|stellar|status)\b|\b[a-f0-9]{12,}\b|\b[a-z2-7]{48,}\b/g, ' ')
     .replace(/\b(?:[a-z]{2,}[01][a-z]+)\b/g, (s) => s.replaceAll('0', 'o').replaceAll('1', 'i'))
@@ -24,59 +30,77 @@ export function normalizeStatus(line: string) {
     .replace(/\s+/g, ' ')
 }
 
-function features(text: string) {
-  const vector: Vector = new Map()
-  const words = text.split(' ').filter(Boolean)
+function encode(line: string, train = false): Vector {
+  const values = new Map<number, number>()
+  function put(feature: string, weight: number) {
+    if (train && !vocabulary.has(feature)) {
+      vocabulary.set(feature, frequency.length)
+      frequency.push(0)
+    }
+    const index = vocabulary.get(feature)
+    if (index !== undefined) values.set(index, weight)
+  }
+  const words = normalizeStatus(line).split(' ').filter(Boolean)
   for (const [i, word] of words.entries()) {
-    vector.set('w:' + word, 2)
-    if (i) vector.set('b:' + words[i - 1] + ' ' + word, 1.5)
+    put('w:' + word, 1)
+    if (i) put('b:' + words[i - 1] + ' ' + word, 0.8)
     const marked = '^' + word + '$'
     for (let n = 3; n <= 5; n++)
-      for (let j = 0; j + n <= marked.length; j++) vector.set('c:' + marked.slice(j, j + n), 0.45)
+      for (let j = 0; j + n <= marked.length; j++) put('c:' + marked.slice(j, j + n), 0.25)
   }
+  if (train) for (const index of values.keys()) frequency[index]++
+  return Array.from(values)
+}
+
+const rows = labels.flatMap((label, index) =>
+  examples[label].map((text) => ({ vector: encode(text, true), index })),
+)
+const weights = labels.map(() => new Float64Array(frequency.length))
+
+function normalize(vector: Vector) {
+  let norm = 0
+  for (const item of vector) {
+    item[1] *= 1 + Math.log((rows.length + 1) / (1 + frequency[item[0]]))
+    norm += item[1] ** 2
+  }
+  if (norm) for (const item of vector) item[1] /= Math.sqrt(norm)
   return vector
 }
 
-const rows = (Object.keys(examples) as Label[]).flatMap((label) =>
-  examples[label].map((line) => ({ label, vector: features(normalizeStatus(line)) })),
-)
-const df: Vector = new Map()
-for (const { vector } of rows) for (const key of vector.keys()) df.set(key, 1 + (df.get(key) ?? 0))
-
-function weight(v: Vector) {
-  let norm = 0
-  for (const [key, tf] of v) {
-    const freq = df.get(key) ?? 0
-    // Include unseen features in the norm so random text does not look familiar.
-    const value = tf * (1 + Math.log((rows.length + 1) / (1 + freq)))
-    v.set(key, value)
-    norm += value * value
-  }
-  if (norm) for (const [k, val] of v) v.set(k, val / Math.sqrt(norm))
-  return v
+function logits(vector: Vector) {
+  return weights.map((w) => vector.reduce((sum, [i, value]) => sum + w[i] * value, 0))
 }
-for (const row of rows) weight(row.vector)
 
-function similarity(query: Vector, v: Vector) {
-  let sum = 0
-  for (const [key, value] of v) sum += value * (query.get(key) ?? 0)
-  return sum
+// Fixed shuffle for reproducible stochastic gradient descent across all classes.
+for (const row of rows) normalize(row.vector)
+let seed = 2026
+for (let epoch = 0; epoch < 12; epoch++) {
+  for (let i = rows.length - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    const j = seed % (i + 1)
+    ;[rows[i], rows[j]] = [rows[j], rows[i]]
+  }
+  for (const { vector, index } of rows) {
+    const scores = logits(vector).map(Math.exp)
+    const sum = scores.reduce((a, b) => a + b)
+    weights.forEach((w, label) => {
+      const step = Number(label === index) - scores[label] / sum
+      for (const [i, value] of vector) w[i] += value * step
+    })
+  }
 }
 
 export function classifyText(raw: string) {
-  const query = weight(features(normalizeStatus(raw)))
-  const neighbours = rows
-    .map(({ label, vector }) => ({ label, similarity: similarity(query, vector) }))
-    .sort((a, b) => b.similarity - a.similarity)
-    .slice(0, 5)
-  const votes = new Map<Label, number>()
-  for (const n of neighbours) votes.set(n.label, (votes.get(n.label) ?? 0) + n.similarity ** 4)
-  const ranking = [...votes].sort((a, b) => b[1] - a[1])
-  const [winner, score] = ranking[0]
-  const prediction = score === 0 ? 'Unclear' : winner
-  const top = neighbours[0].similarity
-  const uncertain = top < 0.37 || (ranking[1]?.[1] ?? 0) > score * 0.6
-  return { prediction, uncertain }
+  const scores = logits(normalize(encode(raw)))
+  // A false Paid suggestion is especially costly. Penalize it and require
+  // separation from the next class. Scores are margins, not probabilities.
+  scores[labels.indexOf('Paid')] -= 0.8
+  const top = Math.max(...scores)
+  const index = scores.indexOf(top)
+  const margin = top - Math.max(...scores.filter((_, i) => i !== index))
+  const winner = labels[index]
+  const prediction = top <= 1 || (winner === 'Paid' && margin < 1.2) ? 'Unclear' : winner
+  return { prediction, uncertain: top < 2 || margin < 1 }
 }
 
 // Deliberately separate the classifier's raw result from the presentation policy.

@@ -2,21 +2,30 @@ import { parse, reviewableWording } from '../src/scan/claims'
 import { classifyText, normalizeStatus, reviewText } from '../src/scan/status-model'
 import training from '../src/scan/status-examples.json'
 import { readFileSync } from 'node:fs'
-const development = process.argv.includes('--development')
-const file = development
-  ? 'holdout'
-  : process.argv.includes('--validation')
-    ? 'blind'
-    : process.argv.includes('--previous')
-      ? 'final'
-      : process.argv.includes('--challenge')
-        ? 'unseen'
-        : 'locked120'
+const suites = {
+  fresh: 'novel96',
+  transfer: 'transfer72',
+  development: 'holdout',
+  validation: 'blind',
+  previous: 'final',
+  challenge: 'unseen',
+  locked: 'locked120',
+} as const
+const args = process.argv.slice(2).filter((v) => v !== '--')
+const suite = args[0]?.replace(/^--/, '') ?? 'locked'
+if (args.length > 1 || !Object.hasOwn(suites, suite)) throw Error('Choose one known status benchmark.')
+const file = suites[suite as keyof typeof suites]
 export const holdout: [string, string][] = JSON.parse(
   readFileSync('fixtures/status/' + file + '.json', 'utf8'),
 )
 console.log(
-  file === 'locked120' ? '120 synthetic regression examples' : 'Reviewed development set · ' + file,
+  file === 'novel96'
+    ? '96 synthetic examples written after the parser update'
+    : file === 'transfer72'
+      ? '72 synthetic examples written after the model was frozen'
+      : file === 'locked120'
+        ? '120 synthetic regression examples'
+        : 'Reviewed development set · ' + file,
 )
 
 export function score(lines: string[]) {

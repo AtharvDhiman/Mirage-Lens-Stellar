@@ -1,0 +1,54 @@
+.scan .receipt-trail {
+  border: 1px solid var(--hair);
+  padding: clamp(16px, 3cqi, 28px);
+  margin-block: 18px;
+  background: var(--card);
+  border-radius: 18px;
+}
+.scan .receipt-trail > p {
+  margin: 6px 0 4px;
+  color: var(--green);
+  font-weight: 560;
+}
+.scan .receipt-trail :is(ul, ol) {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+.scan .receipt-trail li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 0;
+}
+.scan .receipt-trail li + li {
+  border-top: 1px solid var(--hair);
+}
+.scan .receipt-trail ul {
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--scan-inset);
+  font-size: 14px;
+}
+.scan .receipt-trail ul span + span {
+  color: var(--soft);
+}
+.scan .receipt-trail li div {
+  flex: 1 1 18rem;
+}
+.scan .receipt-trail strong {
+  color: var(--gold);
+  font-weight: 560;
+}
+.scan .receipt-trail [data-state='exact'] strong {
+  color: var(--green);
+}
+.scan .receipt-trail [aria-current='true'] button {
+  color: var(--green);
+  border-color: currentColor;
+}
+.scan .receipt-trail button + small {
+  margin-top: 8px;
+}

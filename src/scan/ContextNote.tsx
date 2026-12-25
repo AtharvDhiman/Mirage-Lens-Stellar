@@ -1,3 +1,4 @@
+import { stages } from './printed-stage'
 import type { Context } from './receipt-context'
 
 export function ContextNote({ signals }: { signals: Context }) {
@@ -49,20 +50,23 @@ export function ContextNote({ signals }: { signals: Context }) {
     <div
       data-testid="context-note"
       data-badge={signals.badge}
+      data-stage={signals.stage}
       data-refund={refund}
       data-change={change}
       data-paid={paid}
       className="context-note"
     >
       <div>
-        <strong>Receipt clues</strong>
+        <strong>{signals.stage ? 'Merchant wording' : 'Receipt clues'}</strong>
+        {signals.stage && <span className="printed-stage">{signals.stage}</span>}
         {signals.badge && <span>Printed status · {signals.badge}</span>}
-        {labels.length || signals.badge ? (
+        {labels.length || signals.badge || signals.stage ? (
           labels.map((label) => <span key={String(label)}>{label}</span>)
         ) : (
           <span>No clear keywords</span>
         )}
       </div>
+      {signals.stage && <p>{stages[signals.stage]} This image cannot verify a Stellar transfer.</p>}
       {signals.badge && (
         <p>
           Check which payment the label refers to. It may describe the original charge or a
@@ -75,14 +79,16 @@ export function ContextNote({ signals }: { signals: Context }) {
           does not change dates, amounts or references.
         </small>
       )}
-      <p>
-        {refund
-          ? 'Check whether the refund wording describes a store policy or an actual payment. '
-          : 'A missing keyword does not rule out a refund. '}
-        {change && 'Cash change is separate from a refund. '}
-        {paid && '“Paid” can describe the original sale. '}
-        Always confirm the transfer in the order timeline.
-      </p>
+      {!signals.stage && (
+        <p>
+          {refund
+            ? 'Check whether the refund wording describes a store policy or an actual payment. '
+            : 'A missing keyword does not rule out a refund. '}
+          {change && 'Cash change is separate from a refund. '}
+          {paid && '“Paid” can describe the original sale. '}
+          Always confirm the transfer in the order timeline.
+        </p>
+      )}
     </div>
   )
 }

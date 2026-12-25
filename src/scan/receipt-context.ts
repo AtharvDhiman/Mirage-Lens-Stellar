@@ -1,3 +1,4 @@
+import { printedStage } from './printed-stage'
 import type { Badge, Box } from './badge'
 import { contributionHistory } from './activity'
 import { features, terms, type Term } from './context-features'
@@ -40,7 +41,10 @@ export function receiptContext(raw: string) {
     const lexical = x.slice(1, 7).some(Boolean) || x.slice(7, -6).filter(Boolean).length >= 2
     result[term] = lexical && logit > 0
   }
-  return { ...result, operation: explorerCall(raw), history: contributionHistory(raw, result.refund) }
+  const operation = explorerCall(raw)
+  const history = contributionHistory(raw, result.refund)
+  const stage = operation || history ? undefined : printedStage(raw, result.refund)
+  return { ...result, operation, history, stage }
 }
 export type Context = ReturnType<typeof receiptContext> & {
   enhanced?: Term[]
@@ -51,7 +55,15 @@ export type Context = ReturnType<typeof receiptContext> & {
 export function withExtraClues(first: Context | undefined, alternate: string): Context | undefined {
   const next = receiptContext(alternate)
   if (first?.operation || next.operation) return first
-  const enhanced = terms.filter((k) => next[k] && !first?.[k])
+  const enhanced = terms.filter((k) => {
+    if (!next[k] || first?.[k]) return false
+    if (k !== 'change') return true
+    // A second pass can collect ANG and NGE from unrelated product lines.
+    // Require a near match, four consecutive letters or checkout context.
+    const x = features(alternate, k)
+    const triples = k.length - 2
+    return x.slice(1, 7).some(Boolean) || x.slice(7 + triples).some(Boolean)
+  })
   if (!enhanced.length) return first
   const signals: Context = { ...(first ?? receiptContext('')), enhanced }
   for (const term of enhanced) signals[term] = true

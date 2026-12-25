@@ -2,11 +2,43 @@
 
 **Which printed status best describes this line?** The scanner keeps this question separate from how much arrived. Only contract records and checked transfers establish payments. No model signs, proposes a transfer or changes a report.
 
-## Status regression checks
+## Updated local classifier · 25 December 2026
+
+**Check unclear wording** now uses a six-class linear softmax model trained deterministically in the disposable worker. It uses 510 synthetic examples, 85 per class. It learns weights from words, adjacent word pairs and three- to five-letter fragments. Questions and negations remain visible after normalization. Dates, amounts and account strings supply no financial evidence. The model reduces the Paid score and withholds the label even if it ranks first. It does not learn from uploads. See the [model](../src/scan/status-model.ts) and [regression checks](../tests/status-ml.test.ts).
+
+On the reviewed 120-line text set the raw classifier improved from 94/120 to 107/120. False Paid predictions fell from six to two. The guarded parser with optional assistance matched 120/120, including 20 necessary abstentions. Raw results on the 113 lines whose normalized wording differs from the training examples were 100/113. Hyperparameters were assessed against known benchmarks.
+
+### New synthetic challenge
+
+A separate AI author wrote [72 additional examples](../fixtures/status/transfer72.json) after the model was frozen, without access to the application, existing examples or test scores. Each of the six labels has six XLM and six USDC examples. None of the 72 normalizes to an existing training line. The first pass used text directly, before the parser changes below.
+
+| Method | First reading | After parser fixes | False Paid before → after |
+| --- | ---: | ---: | ---: |
+| Parser | 63/72 | 71/72 | 2 → 0 |
+| Raw classifier | 63/72 | 63/72 | 0 → 0 |
+| Parser with optional assistance | 66/72 | 72/72 | 2 → 0 |
+
+The first reading missed credits that were later reclaimed or removed. We updated the parser for those reversals, explicit failed attempts, authorization for payouts and buyer-directed credits. The updated results are regression measurements. The original **66/72 (91.7%)** is the first-pass assisted result. Neither set estimates accuracy on customer screenshots.
+
+Run `npm run test:status -- --transfer` for the newer text set. Use `npm run test:status:ocr -- --transfer` with a production preview for the rendered images. [Merchant screenshots](PLATFORMS.md) use a separate printed-stage task.
+
+### New cases after debugging
+
+A second AI author, also isolated from the code, the earlier examples and all scores, prepared a [new 96-line challenge](../fixtures/status/novel96.json) after the parser fixes. The set has 16 examples per class, eight per currency. No normalized training line overlaps. We kept the reader fixed for this test.
+
+| First reading of new text | Exact | Extra review | Wrong definite class | False Paid |
+| --- | ---: | ---: | ---: | ---: |
+| Parser | 76/96 | 15 | 5 | 0 |
+| Raw model | 80/96 | 11 | 5 | 0 |
+| With optional assistance | 80/96 | 10 | 6 | 0 |
+
+The assisted result includes 65 correct definitive labels and 15 necessary reviews. The four extra exact results over the parser come with one additional wrong classification. It would be misleading to report 95% accuracy on unseen wording. Reproduce with `npm run test:status -- --fresh` or render the lines with `npm run test:status:ocr -- --fresh`. Only the [separate public record and merchant tests](PLATFORMS.md) use non-synthetic inputs.
+
+## Previous status regression checks
 
 The [retail scans and explorer screenshots](FIELD-VALIDATION.md) cover separate tasks. This page measures one printed English status line at a time on generated examples. No customer accuracy claim follows from these experiments.
 
-We used an additional [72 examples](../fixtures/status/unseen.json) to check unfamiliar wording. Initial scores on this set were 58/72 for the parser and 60/72 after optional suggestions. We reviewed the failures and added language for refusals, reversals, recipient direction, balance changes and mixed statuses. The [local text model](../src/scan/status-model.ts) now uses 438 training examples (73 per class). The older two 72-line sets each score 71/72 on text after these changes. The different-rail and refund-policy categories are scored as misses where the six-label task expects another category.
+We used an additional [72 examples](../fixtures/status/unseen.json) to check unfamiliar wording. Initial scores on this set were 58/72 for the parser and 60/72 after optional suggestions. We reviewed the failures and added language for refusals, reversals, recipient direction, balance changes and mixed statuses. The [local text model](../src/scan/status-model.ts) then used 438 training examples (73 per class). The older two 72-line sets each score 71/72 on text after these changes. The different-rail and refund-policy categories are scored as misses where the six-label task expects another category.
 
 A separate author prepared [120 synthetic lines](../fixtures/status/locked120.json) without reading the implementation or prior sets, 20 per label. Seven lines normalize to existing training strings. We rendered 120 images with the same browser methodology described below. We used exactly the same images and references to diagnose failures and retest the repairs.
 

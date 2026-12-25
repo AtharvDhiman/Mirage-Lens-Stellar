@@ -30,6 +30,12 @@ A separate OCR pass can read a small tinted status label in a wide screenshot or
 - The parser requires explicit XLM or USDC for amount comparison. It distinguishes paid, pending, approved, failed, reversed, balance, fee, purchase and unsupported payment rails. It records possible dates, order IDs, refund references, addresses and transaction hashes as untrusted text. A unique reference elsewhere on the page can be shown for comparison. If multiple values appear, match the selected line manually. A possible duplicate means the pages share normalized OCR text. Different layouts can evade that hint. Neither duplicates nor new documents change a chain payment.
 - Images stay in volatile component state. The scanner never uses the filename to classify an image, never writes a case to storage and never resolves OCR text as a link. Editing a field cannot trigger requests or change a payment. **Clear images**, closing the scanner and leaving the route discard local sources. Save or share only public proof you intended to disclose.
 
+## Compare more than one image
+
+When two or more images are open, **Receipt trail** compares them with the selected order. Full order, recipient, transaction or installment ID, amount and currency must agree for a reference match. Two identical amounts stay ambiguous, even after another image is matched. A repeated reference cannot claim the same installment twice. Edited or contradictory images need manual review. The masked comparison includes local image numbers and labels and leaves out identifiers, filenames, amounts and source text.
+
+The [merchant wording check](PLATFORMS.md) reads explicit refund stages, including a successful submission that is still waiting for review. Select **Review image** to inspect the source. A return label or a confirmation heading alone cannot establish payment. The scanner does not send a receipt to a merchant, wallet or network service. Only the separate manual lookup requests a public transaction.
+
 ## Optional status review
 
 **Check unclear wording** runs a small [text classifier](STATUS-EVALUATION.md) on the selected OCR line in its own worker. It requires no external weights. The app suppresses positive payment suggestions. The worker stops on completion, cancellation, timeout or line change.
