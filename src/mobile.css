@@ -1,0 +1,141 @@
+.source dialog .pan-hint {
+  display: none;
+}
+/* Keep touch actions reachable on compact screens and landscape phones. */
+@media screen and (max-width: 859px), screen and (pointer: coarse) and (max-width: 1024px) {
+  .bar {
+    height: auto;
+    min-height: 62px;
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  .bar nav {
+    height: auto;
+    align-self: stretch;
+    margin-left: auto;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+  }
+  .bar nav a,
+  .brand {
+    height: auto;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .bar nav a {
+    font-size: 11px;
+  }
+  .foot a,
+  .lookup details label {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .lookup details label {
+    gap: 12px;
+  }
+  .lookup input[type='checkbox'] {
+    flex: none;
+    width: 21px;
+    height: 21px;
+    margin: 0;
+  }
+  .frame :is(.toggle a, .steps a, .shortcuts a, .source a, .outside, .reset, .import, a.action),
+  .frame :is(button.flat, .order-link, .pill, .ref .copy, .mobile-result),
+  .frame :is(.lookup, .report, .source dialog, .quick) button:not(.primary),
+  main.frame > .more summary,
+  .frame :is(.lookup, .proof, .report) summary {
+    min-height: 44px;
+  }
+  main.frame > .more summary,
+  .frame :is(.lookup, .proof, .report) summary {
+    padding-block: 11px;
+  }
+  .frame .quick .import {
+    min-height: 46px;
+  }
+  .frame .quick .import input {
+    height: 100%;
+  }
+  .frame .more {
+    padding-block: 7px;
+  }
+  .frame .more[open] {
+    padding-bottom: 16px;
+  }
+  .frame :is(button, a, select) {
+    max-width: 100%;
+  }
+  .frame .desk :is(button, input, select, summary) {
+    min-height: 44px;
+  }
+  .frame .desk :is(input, select) {
+    font-size: 16px;
+  }
+  .frame .sectionhead,
+  .toggle,
+  .jumps {
+    flex-wrap: wrap;
+  }
+  .intro {
+    container: intro / inline-size;
+  }
+  @container intro (width < 18em) {
+    .optics {
+      display: none;
+    }
+  }
+  .ledger {
+    container: totals / inline-size;
+  }
+  @container totals (width < 16em) {
+    .amount {
+      grid-template-columns: minmax(0, 1fr) max-content;
+      gap: 5px 10px;
+    }
+    .amount span:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+@media screen and (max-width: 570px) {
+  .bar nav {
+    gap: 0 5px;
+  }
+  .bar nav a {
+    font-size: 10px;
+    letter-spacing: 0.035em;
+  }
+  .foot {
+    gap: 2px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media screen and (max-width: 859px) {
+  .source dialog[open] {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    max-height: 90svh;
+  }
+  .source dialog .sectionhead {
+    margin-bottom: 8px;
+  }
+  .source dialog .pan-hint {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .source .receipt-viewport {
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 5px;
+  }
+  /* Keep small print legible. Only the image scrolls, leaving Close within reach. */
+  .source .receipt-viewport img {
+    width: 100%;
+    min-width: 620px;
+  }
+}

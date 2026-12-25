@@ -45,7 +45,10 @@ try {
       await p.locator('h1').first().innerText(),
       await p.evaluate(() => document.documentElement.scrollWidth),
     )
-    await p.screenshot({ path: 'submission/screenshots/' + name + '.png', fullPage: name === 'mobile' })
+    await p.screenshot({
+      path: 'submission/screenshots/' + name + '.png',
+      fullPage: ['mobile', 'study-mobile', 'scanner'].includes(name),
+    })
     await p.close()
   }
 } finally {

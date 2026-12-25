@@ -33,6 +33,7 @@ export type Ledger = {
   orderId: string
   buyer: string
   payouts?: Payout[]
+  receipts?: { hash: string; kind: 'purchase' | 'approval' | 'refund'; amount: string; ledger: number }[]
 }
 
 // A list of states or a contradictory update cannot establish which state is current.

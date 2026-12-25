@@ -47,22 +47,32 @@ import {
   type Report,
 } from './verify'
 import { download, short, pack } from './pack'
+import { publicTransaction } from './scan/reference'
+import type { Ledger } from './scan/claims'
 import raw from '../evidence/testnet/bundle.json'
 import circle from '../evidence/testnet/usdc.json'
 import varial from '../evidence/varial/manifest.json'
 import OpticalStack from './OpticalStack'
 import './style.css'
+import './mobile.css'
 
 const Scan = lazy(() => import('./scan/Scan')),
   Study = lazy(() => import('./study/Study')),
   Desk = lazy(() => import('./wallet/Desk'))
-function scanInfo(report: Report) {
+function scanInfo(report: Report): Ledger {
   const { order, returned } = report
   return {
     asset: order.asset === XLM ? 'XLM' : 'USDC',
     returned: returned === null ? null : fmt(returned),
     orderId: order.id,
     buyer: order.buyer,
+    receipts: report.rows.flatMap(({ status, proof }) => {
+      if (!proof || proof.id !== order.id || !['Purchase', 'Approved', 'Included'].includes(status))
+        return []
+      const { kind, hash, ledger, amount } = proof
+      if (kind !== 'purchase' && kind !== 'approval' && kind !== 'refund') return []
+      return [{ kind, hash, ledger, amount: fmt(amount) }]
+    }),
     payouts: report.rows.flatMap(({ status, proof }) =>
       status === 'Included' && proof
         ? [{ hash: proof.hash, part: proof.part, ledger: proof.ledger, amount: fmt(proof.amount) }]
@@ -280,6 +290,11 @@ function Lookup({ initial }: { initial?: string }) {
     setBusy(true)
     try {
       let id = input.trim()
+      const tx = publicTransaction(id)
+      if (tx && (hash || id.startsWith('https://'))) {
+        id = tx
+        hash = true
+      }
       if (id.includes('#/verify/')) {
         const url = new URL(id, location.href)
         if (url.origin !== location.origin || url.pathname !== location.pathname || url.search)
@@ -318,8 +333,8 @@ function Lookup({ initial }: { initial?: string }) {
         </div>
         <h1>Check my refund</h1>
         <p>
-          Only payments routed through this Testnet contract can be linked. A lookup sends the reviewed
-          public reference to Stellar RPC. Images stay here.
+          Paste an order ID, a receipt link or a Stellar Expert Testnet transaction link. A lookup sends
+          the reviewed public reference to Stellar RPC. Images stay here.
         </p>
         <form
           onSubmit={(e) => {
@@ -342,7 +357,7 @@ function Lookup({ initial }: { initial?: string }) {
             </select>
             <input
               aria-label="Public reference"
-              placeholder={kind === 'Order ID' ? 'Order ID or receipt link' : 'Transaction hash'}
+              placeholder={kind === 'Order ID' ? 'Order ID or receipt link' : 'Transaction hash or link'}
               value={ref}
               onChange={(e) => {
                 clear()
@@ -581,7 +596,15 @@ function Sample() {
             Close
           </button>
         </div>
-        <img alt={description} src="./receipt.png" />
+        <small className="pan-hint">Scroll across the receipt to inspect the fine print.</small>
+        <div
+          className="receipt-viewport"
+          tabIndex={0}
+          role="region"
+          aria-label="Receipt image, scroll to inspect details"
+        >
+          <img alt={description} src="./receipt.png" />
+        </div>
       </dialog>
     </div>
   )
@@ -891,8 +914,11 @@ function Investigation({
                 aria-pressed={selected === i}
                 onClick={() => {
                   setSelected(i)
-                  if (matchMedia('(max-width: 859px)').matches)
-                    document.getElementById('detail')?.scrollIntoView()
+                  if (matchMedia('(max-width: 859px)').matches) {
+                    const detail = document.getElementById('detail')
+                    detail?.focus({ preventScroll: true })
+                    detail?.scrollIntoView()
+                  }
                 }}
               >
                 <span className="disc">

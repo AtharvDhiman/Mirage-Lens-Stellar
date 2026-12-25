@@ -15,3 +15,10 @@
 - 17:10 UTC · Confirmed 17 hashes and all three SDK orders after adding event and ledger consistency checks. Passed 140 unit, 13 Rust and 28 browser checks, including merchant filtering, local receipt matching and masked exports. No contract change.
 - 17:50 UTC · Measured 361 retail scans after training on the separate 626-image split. All three keyword decisions matched on 327 images. Customer status accuracy still requires labelled real refund receipts.
 - 17:57 UTC · Rechecked 21 live transaction hashes and four orders. The 38 browser cases passed across both engines. Updated the explorer reader for mobile headers, retested touch input, and passed 190 unit checks. All 21 desktop and 17 narrow explorer screenshots matched expected call categories. Four clipped purchases need manual review.
+
+## 25 December 2026
+
+- 12:47 UTC · Verified the four existing orders against live Testnet. Added stricter receipt checks and reconstructed all 21 signed transactions and eight snapshots with a separate [SDK checker](docs/ASSURANCE.md). The deployed contract is unchanged.
+- 12:52 UTC · Local contrast correction increased agreement across all three keyword flags from 327 to 343 of 361 real retail receipts. The six-class field scorer now reports class coverage, Paid errors and sample uncertainty. [Evaluation details](docs/FIELD-VALIDATION.md).
+- Improved [phone reflow and touch controls](docs/PHONE.md), cancellation of reference lookups and [volunteer practice](submission/USABILITY.md). Four cropped purchase screenshots remained unclear. Each was resolved separately using its public Testnet link.
+- 13:04 UTC · After a WebKit network failure we added one bounded retry to four public read methods. The full 52-case preview suite passed across Chromium and WebKit. All 229 unit tests and 13 contract tests passed. Rechecked XLM, USDC and Varial order history on Testnet.

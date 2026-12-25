@@ -11,6 +11,8 @@ const buyer = {
   elapsedSeconds: 52,
 }
 const file = (patch: Record<string, unknown> = {}) => JSON.stringify({ ...buyer, ...patch }, null, 2)
+const current = (patch: Record<string, unknown> = {}) =>
+  file({ schema: 'mirage-study-v2', ease: null, ...patch })
 
 describe('offline study summary with synthetic inputs', () => {
   it('does not invent results for empty or unreadable inputs', () => {
@@ -122,5 +124,73 @@ describe('offline study summary with synthetic inputs', () => {
     expect(output).toContain('1 valid · 2 rejected')
     expect(output).not.toMatch(/PRIVATE|\.json|75422|xlm25|recipient|elapsedSeconds/)
     expect(JSON.stringify(report)).not.toMatch(/PRIVATE|75422|xlm25|recipient/)
+  })
+
+  it('accepts legacy and current exports without imputing a rating', () => {
+    const report = summarize([
+      file(),
+      current(),
+      current({ ease: 1 }),
+      current({ ease: 7, answers: {}, outcome: 'abandoned' }),
+      current({ answers: {}, outcome: 'technical', elapsedSeconds: null }),
+    ])
+    expect(report).toMatchObject({ valid: 5, rejected: 0 })
+    expect(report.rows[0]).toMatchObject({
+      eligible: 3,
+      rated: 2,
+      medianEase: null,
+      medianCorrectSoloSeconds: null,
+    })
+    expect(formatSummary(report)).toContain('buyer | 2/3 | — | —')
+  })
+
+  it('rejects schema drift, practice flags, duplicate keys and invalid ratings', () => {
+    const invalid = [
+      file({ ease: 3 }),
+      current({ ease: undefined }),
+      current({ practice: true }),
+      current({ ease: 2, answers: {}, outcome: 'technical', elapsedSeconds: null }),
+      ...[0, 8, 1.5, '2', false, {}, [], 'PRIVATE'].map((ease) => current({ ease })),
+      current().replace('{', '{"ease":1,'),
+      current({ ease: 3 }).replace('"ease": 3', '"ease": 3.0'),
+    ]
+    expect(summarize(invalid)).toMatchObject({ valid: 0, rejected: invalid.length })
+  })
+
+  it('isolates aggregate timing and rating groups by task and eligible cohort', () => {
+    const report = summarize([
+      ...[32, 41, 54, 21, 83].map((elapsedSeconds, i) => current({ ease: i + 1, elapsedSeconds })),
+      current({ ease: 7, elapsedSeconds: 300, outcome: 'assisted' }),
+      current({ elapsedSeconds: 400, answers: { ...buyer.answers, ticket: 'close' } }),
+      current({ elapsedSeconds: 500, answers: { ...buyer.answers, amount: 'unsure' } }),
+      current({ elapsedSeconds: 600, answers: {}, outcome: 'technical' }),
+      current({ task: 'queue', elapsedSeconds: 900, answers: { due: 'partial', rows: 'one' }, ease: 6 }),
+    ])
+    expect(report.rows[0]).toMatchObject({
+      rated: 6,
+      eligible: 9,
+      medianEase: 3.5,
+      medianCorrectSoloSeconds: 40,
+    })
+    expect(report.rows[2]).toMatchObject({
+      rated: 1,
+      eligible: 1,
+      medianEase: null,
+      medianCorrectSoloSeconds: null,
+    })
+    expect(formatSummary(report)).toContain('buyer | 6/9 | 3.5 | 40')
+    expect(JSON.stringify(report)).not.toMatch(/300|400|500|600|900|correctSoloTimes|ratings/)
+  })
+
+  it('keeps unrated correct sessions in time statistics while suppressing tiny rating groups', () => {
+    const report = summarize([
+      file({ elapsedSeconds: 3 }),
+      file({ elapsedSeconds: 2 }),
+      current({ elapsedSeconds: 4, ease: 7 }),
+      current({ elapsedSeconds: 1, ease: 6 }),
+      current({ elapsedSeconds: 5, ease: 7 }),
+      current({ elapsedSeconds: 6, ease: 6 }),
+    ])
+    expect(report.rows[0]).toMatchObject({ medianEase: null, medianCorrectSoloSeconds: 5, rated: 4 })
   })
 })

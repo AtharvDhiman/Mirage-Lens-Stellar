@@ -40,4 +40,14 @@ export function receiptContext(raw: string) {
   }
   return { ...result, operation: explorerCall(raw) }
 }
-export type Context = ReturnType<typeof receiptContext>
+export type Context = ReturnType<typeof receiptContext> & { enhanced?: Term[] }
+
+export function withExtraClues(first: Context | undefined, alternate: string): Context | undefined {
+  const next = receiptContext(alternate)
+  if (first?.operation || next.operation) return first
+  const enhanced = terms.filter((k) => next[k] && !first?.[k])
+  if (!enhanced.length) return first
+  const signals: Context = { ...(first ?? receiptContext('')), enhanced }
+  for (const term of enhanced) signals[term] = true
+  return signals
+}

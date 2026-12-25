@@ -3,7 +3,7 @@
 import { chromium, type Page } from '@playwright/test'
 import { readFileSync, lstatSync, readdirSync } from 'node:fs'
 import { extname, join, sep } from 'node:path'
-import { labels, manifest, measure, unique, type Outcome, type Label } from './field-score'
+import { breakdown, labels, manifest, measure, unique, type Outcome, type Label } from './field-score'
 import { header } from '../src/scan/images'
 import { statuses } from '../src/scan/claims'
 
@@ -131,6 +131,10 @@ async function main() {
       : 'Operator-supplied labels · independent provenance requires human review',
   )
   console.table(summary)
+  console.log(
+    'Percentages · 95% Wilson bounds assume independent samples. Mean recall needs all classes.',
+  )
+  console.table({ rules: breakdown(results, 'rules'), assisted: breakdown(results, 'assisted') })
   console.table(
     Object.fromEntries(
       labels.map((label) => {

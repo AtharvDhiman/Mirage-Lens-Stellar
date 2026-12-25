@@ -1,4 +1,14 @@
-export const schema = 'mirage-study-v1'
+export const previousSchema = 'mirage-study-v1'
+export const schema = 'mirage-study-v2'
+export const easeRatings: Record<number, string> = {
+  1: 'Very difficult',
+  2: 'Difficult',
+  3: 'Somewhat difficult',
+  4: 'Neutral',
+  5: 'Somewhat easy',
+  6: 'Easy',
+  7: 'Very easy',
+}
 export const answeredOutcomes = { independent: 'On my own', assisted: 'With help' }
 export const stoppedOutcomes = { abandoned: 'I stopped early', technical: 'A technical problem' }
 export const devices = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer' }
@@ -18,6 +28,7 @@ type Question = {
   label: string
   options: Record<string, string>
   expected: string
+  guidance: string
 }
 
 export type Task = {
@@ -43,6 +54,7 @@ export const tasks: Task[] = [
         label: 'What would you do?',
         options: { close: 'Close the ticket', open: 'Keep the ticket open' },
         expected: 'open',
+        guidance: 'Keep the ticket open until the buyer receives the remaining 15 XLM.',
       },
       {
         id: 'amount',
@@ -53,6 +65,7 @@ export const tasks: Task[] = [
           xlm40: '40 XLM in, 0 XLM due',
         },
         expected: 'xlm25',
+        guidance: 'Subtract the checked payment of 25 XLM from the 40 XLM approval.',
       },
       {
         id: 'transfer',
@@ -63,6 +76,8 @@ export const tasks: Task[] = [
           recipient: 'Wrong recipient',
         },
         expected: 'recipient',
+        guidance:
+          'Compare the destination with the original buyer. The other transfer went to someone else.',
       },
     ],
     debrief:
@@ -85,6 +100,8 @@ export const tasks: Task[] = [
           none: 'I didn’t save a file',
         },
         expected: 'masked',
+        guidance:
+          'Choose Masked JSON. A receipt image or full replay could expose personal details or linkable references.',
       },
       {
         id: 'request',
@@ -95,6 +112,7 @@ export const tasks: Task[] = [
           none: 'Nothing more',
         },
         expected: 'missing',
+        guidance: 'Approval already exists. Ask for the 15 XLM still due or a transfer ID to check.',
       },
     ],
     debrief:
@@ -116,12 +134,14 @@ export const tasks: Task[] = [
           nothing: '0 XLM and 0 USDC',
         },
         expected: 'partial',
+        guidance: 'Read Remaining for each asset. Only one XLM order still has a balance due.',
       },
       {
         id: 'rows',
         label: 'How many orders are in the CSV, excluding the header?',
         options: { one: '1 order', two: '2 orders', all: '4 orders', none: 'No file saved' },
         expected: 'one',
+        guidance: 'Set the filter to Unpaid before downloading the CSV. Check for a single data row.',
       },
     ],
     debrief:
@@ -143,12 +163,15 @@ export const tasks: Task[] = [
           approval: 'Approval without a transfer',
         },
         expected: 'separate',
+        guidance:
+          'Compare the installment IDs on the two transfers. Equal amounts can be separate payments.',
       },
       {
         id: 'net',
         label: 'What did the buyer spend after the refund?',
         options: { zero: '0 USDC', one: '1 USDC', two: '2 USDC' },
         expected: 'one',
+        guidance: 'Subtract both 1 USDC installments from the 3 USDC purchase. The net cost is 1 USDC.',
       },
     ],
     debrief:

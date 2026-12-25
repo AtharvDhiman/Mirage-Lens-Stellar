@@ -404,3 +404,39 @@
   margin: 7px 0 0;
   font-size: 14px;
 }
+.scan .ref-check {
+  background: var(--scan-inset);
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  padding: 0 18px;
+  margin: 14px 0;
+}
+.scan .ref-check summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 560;
+}
+.scan .ref-check summary::after {
+  content: '+';
+  font-size: 20px;
+}
+.scan .ref-check[open] summary::after {
+  content: '−';
+}
+.scan .ref-check [data-testid='reference-result'] {
+  padding: 0 0 18px;
+}
+.scan .ref-check p {
+  max-width: 72ch;
+  font-size: 14px;
+}
+.scan .ref-check a {
+  color: var(--green);
+  text-decoration: underline;
+}
+.scan .ref-check [data-testid='reference-local'] {
+  font-weight: 560;
+  color: var(--green);
+}

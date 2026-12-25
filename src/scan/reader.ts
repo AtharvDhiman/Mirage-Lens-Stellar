@@ -1,5 +1,23 @@
 import type { Page } from 'tesseract.js'
 import { pixels } from './images'
+import { boostInk } from './ink'
+import { receiptContext, withExtraClues, type Context } from './receipt-context'
+
+function enhancedCopy(input: HTMLCanvasElement) {
+  const { width, height } = input
+  const pixels = input.getContext('2d')!.getImageData(0, 0, width, height)
+  boostInk(pixels.data, width, height)
+  const flat = document.createElement('canvas')
+  flat.width = width
+  flat.height = height
+  flat.getContext('2d')!.putImageData(pixels, 0, 0)
+  const scale = Math.min(1.85, Math.sqrt(2_800_000 / (width * height)))
+  const work = document.createElement('canvas')
+  work.width = Math.round(width * scale)
+  work.height = Math.round(height * scale)
+  work.getContext('2d')!.drawImage(flat, 0, 0, work.width, work.height)
+  return work
+}
 
 // The pinned Tesseract.js 7 worker protocol allows immediate cancellation,
 // including during startup, before createWorker() would expose terminate().
@@ -7,7 +25,7 @@ export async function recognize(
   canvas: HTMLCanvasElement,
   signal: AbortSignal,
   progress: (status: string) => void,
-): Promise<Page> {
+): Promise<{ page: Page; signals?: Context }> {
   const assets = new URL(import.meta.env.BASE_URL + 'ocr/', document.baseURI).href
   const worker = new Worker(assets + 'worker.min.js')
   function send<T>(action: string, payload: unknown): Promise<T> {
@@ -46,7 +64,7 @@ export async function recognize(
     const image = await pixels(canvas)
     const read = () =>
       send<Page>('recognize', { image, options: {}, output: { text: true, blocks: true } })
-    const page = await read()
+    let page = await read()
     // Narrow receipts with faint or widely spaced columns can defeat single-block layout.
     // Use one alternate segmentation on the same pixels. Keep boxes and text from one pass.
     if (
@@ -60,12 +78,38 @@ export async function recognize(
         const retry = await read()
         const score = (p: Page) =>
           Math.sqrt(p.text.replace(/[^a-z0-9]/gi, '').length) * Math.max(p.confidence, 1)
-        if (score(retry) > score(page)) return retry
+        if (score(retry) > score(page)) page = retry
       } catch {
         signal.throwIfAborted()
       }
     }
-    return page
+    // A high-contrast pass can supply missing keyword hints. It has no path to
+    // the row parser, transaction references, confidence scores or totals.
+    let signals = page.text.trim() ? receiptContext(page.text) : undefined
+    const area = canvas.width * canvas.height
+    if (
+      canvas.height >= 420 &&
+      area <= 2_800_000 &&
+      !signals?.operation &&
+      (page.text.split('\n').length >= 6 || !signals) &&
+      !/\b(?:xlm|usdc)\b/i.test(page.text) &&
+      (!signals?.change || !signals.refund || !signals.paid)
+    ) {
+      try {
+        progress('Checking faint receipt keywords…')
+        const enhanced = enhancedCopy(canvas)
+        await send('setParameters', { params: { tessedit_pageseg_mode: '6', user_defined_dpi: '300' } })
+        const extra = await send<Pick<Page, 'text'>>('recognize', {
+          image: await pixels(enhanced),
+          options: {},
+          output: { text: true, blocks: false },
+        })
+        if (extra.text.trim()) signals = withExtraClues(signals, extra.text)
+      } catch {
+        signal.throwIfAborted()
+      }
+    }
+    return { page, signals }
   } finally {
     worker.terminate()
   }

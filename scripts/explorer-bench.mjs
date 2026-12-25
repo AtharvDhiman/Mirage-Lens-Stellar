@@ -19,6 +19,7 @@ const url = process.env.LENS_URL || 'http://127.0.0.1:4173/Mirage-Lens-Stellar/'
 const browser = await chromium.launch()
 const scores = []
 const mobile = process.argv.includes('--mobile')
+const links = process.argv.includes('--links')
 const phone = {
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 2,
@@ -59,7 +60,21 @@ try {
       .waitFor({ timeout: 105000 })
     const note = p.getByTestId('context-note')
     const result = ((await note.count()) ? await note.getAttribute('data-operation') : null) ?? 'Unclear'
-    scores.push({ index, expected, result, development: [2, 3, 4].includes(index) })
+    let linked
+    if (links && result === 'Unclear') {
+      // Keep the original OCR score. Resolve only with a separate public input.
+      const box = p.getByLabel('Testnet transaction link or full hash')
+      if (!(await box.isVisible())) await p.locator('.ref-check summary').click()
+      await box.fill('https://stellar.expert/explorer/testnet/tx/' + hash)
+      await p.getByRole('button', { name: 'Check transaction on Testnet' }).click()
+      await p
+        .locator('.ref-check [role=status]')
+        .filter({ hasText: /Ledger|Could not confirm/ })
+        .waitFor({ timeout: 52000 })
+      const checked = p.getByTestId('reference-result')
+      linked = (await checked.count()) ? await checked.getAttribute('data-kind') : 'Unavailable'
+    }
+    scores.push({ index, expected, result, linked, development: [2, 3, 4, 5].includes(index) })
     await p.getByRole('button', { name: 'Clear images' }).click()
   }
 } finally {
@@ -76,3 +91,13 @@ for (const batch of [scores, scores.filter((r) => !r.development)])
     batch.filter((r) => r.result === 'Installment' && r.expected !== 'Installment').length,
     'false installments.',
   )
+if (links) {
+  const attempts = scores.filter((s) => s.result === 'Unclear')
+  console.log(
+    'Explicit Testnet links resolved',
+    attempts.filter((s) => s.linked === s.expected).length,
+    'of',
+    attempts.length,
+    'unclear screenshots.',
+  )
+}

@@ -22,9 +22,10 @@ import config from '../deployments/testnet.json'
 
 export type Capture = {
   hash: string
+  txHash?: string
   status: string
   ledger: number
-  createdAt: string
+  createdAt: string | number
   envelopeXdr: string
   resultXdr: string
   resultMetaXdr: string
@@ -83,7 +84,25 @@ export function assertSuccess(c: Capture) {
     c.status === 'SUCCESS',
     c.status === 'FAILED' ? 'Failed transaction' : 'Receipt pending or unavailable',
   )
+  requireThat(c.txHash === undefined || c.txHash === c.hash, 'Mismatched response hash')
   const tx = new Transaction(c.envelopeXdr, NETWORK)
+  // RPC metadata is not signed. Reject impossible values and disagreements with the
+  // signed time bounds or with the writes in this operation.
+  const at = Number(c.createdAt)
+  requireThat(
+    Number.isInteger(c.ledger) &&
+      c.ledger > 0 &&
+      c.ledger <= 0xffffffff &&
+      (typeof c.createdAt === 'number' ||
+        (typeof c.createdAt === 'string' && /^[1-9]\d*$/.test(c.createdAt))) &&
+      Number.isSafeInteger(at) &&
+      at > 0 &&
+      Number.isFinite(new Date(at * 1000).getTime()) &&
+      (!tx.timeBounds ||
+        (BigInt(at) >= BigInt(tx.timeBounds.minTime) &&
+          (tx.timeBounds.maxTime === '0' || BigInt(at) <= BigInt(tx.timeBounds.maxTime)))),
+    'Invalid receipt ledger or time',
+  )
   const result = xdr.TransactionResult.fromXDR(c.resultXdr, 'base64')
   const meta = xdr.TransactionMeta.fromXDR(c.resultMetaXdr, 'base64')
   requireThat(
@@ -118,6 +137,14 @@ export function assertSuccess(c: Capture) {
       'Contract events or return value differ from the execution result',
     )
   }
+  requireThat(
+    metaOp.changes.every(
+      (change) =>
+        (change.type !== 'ledgerEntryCreated' && change.type !== 'ledgerEntryUpdated') ||
+        change.value.lastModifiedLedgerSeq === c.ledger,
+    ),
+    'Receipt ledger differs from operation writes',
+  )
   return {
     tx,
     fee: result.feeCharged,
@@ -164,6 +191,17 @@ export function checkTransfer(
     'Account balances differ from transfer event',
   )
 }
+// A transfer carrying a recipient memo or muxed ID is outside the supported account
+// model. Check raw map entries, including key and value types, before conversion.
+function transferAmount(data: xdr.ScVal) {
+  if (data.type === 'scvI128') return scValToNative(data)
+  if (data.type !== 'scvMap' || data.map?.length !== 1) return undefined
+  const [{ key, val }] = data.map
+  if (key.type !== 'scvSymbol' || scValToNative(key) !== 'amount' || val.type !== 'scvI128')
+    return undefined
+  return scValToNative(val)
+}
+
 export function inspect(c: Capture): Proof {
   const { tx, fee, events, changes } = assertSuccess(c)
   const operation = tx.operations[0]
@@ -178,12 +216,13 @@ export function inspect(c: Capture): Proof {
   const records = events.flatMap((ev, i) => {
     if (!ev.contractId || ev.type !== xdr.ContractEventType.contract) return []
     const { topics, data } = ev.body.v0
+    const decoded = topics.map((v) => scValToNative(v))
     return [
       {
         contract: StrKey.encodeContract(ev.contractId.toXdrObject()),
         i,
-        topics: topics.map((v) => scValToNative(v)),
-        data: scValToNative(data),
+        topics: decoded,
+        data: decoded[0] === 'transfer' ? transferAmount(data) : scValToNative(data),
       },
     ]
   })
@@ -209,7 +248,8 @@ export function inspect(c: Capture): Proof {
         t.topics[3] === (contract === XLM ? 'native' : 'USDC:' + ISSUER) &&
         t.topics[1] === args[0] &&
         t.topics[2] === args[1] &&
-        (t.data?.amount ?? t.data) === args[2],
+        args.length === 3 &&
+        t.data === args[2],
       'Unlinked or ambiguous transfer',
     )
     checkTransfer(changes, args[0], args[1], args[2], contract)
@@ -291,10 +331,7 @@ export function inspect(c: Capture): Proof {
       'Missing or ambiguous asset transfer',
     )
     requireThat(
-      t.topics[1] === from &&
-        t.topics[2] === to &&
-        (t.data?.amount ?? t.data) === d.amount &&
-        (!t.data?.amount || Object.keys(t.data).length === 1),
+      t.topics[1] === from && t.topics[2] === to && t.data === d.amount,
       'Transfer direction, muxing or amount mismatch',
     )
   }

@@ -57,3 +57,34 @@ export function measure(data: Outcome[], key: 'rules' | 'assisted') {
     percent: Number(((100 * exact) / n).toFixed(2)),
   }
 }
+
+// Wilson score interval for a binomial proportion, conditional on independent examples.
+export function breakdown(data: Outcome[], key: 'rules' | 'assisted') {
+  const { n, exact } = measure(data, key)
+  const percent = (v: number) => Number((100 * v).toFixed(2))
+  const z = 1.95996398454
+  const p = exact / n
+  const center = exact + (z * z) / 2
+  const radius = z * Math.sqrt(n * p * (1 - p) + (z * z) / 4)
+  const recalls: number[] = []
+  for (const label of labels) {
+    const subset = data.filter((r) => r.expected === label)
+    if (subset.length) recalls.push(subset.filter((r) => r[key] === label).length / subset.length)
+  }
+  const hits = data.filter((r) => r.expected === 'Paid' && r[key] === 'Paid').length
+  const paid = data.filter((r) => r.expected === 'Paid').length
+  const calls = data.filter((r) => r[key] === 'Paid').length
+  return {
+    classes: recalls.length + '/' + labels.length,
+    exact95Low: percent(Math.max(0, (center - radius) / (n + z * z))),
+    exact95High: percent(Math.min(1, (center + radius) / (n + z * z))),
+    meanRecall:
+      recalls.length === labels.length
+        ? percent(recalls.reduce((a, b) => a + b, 0) / labels.length)
+        : null,
+    paidPrecision: calls ? percent(hits / calls) : null,
+    paidRecall: paid ? percent(hits / paid) : null,
+    nonPaid: n - paid,
+    falsePaid: calls - hits,
+  }
+}

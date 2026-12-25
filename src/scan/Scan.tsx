@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { receiptContext, type Context } from './receipt-context'
+import type { Context } from './receipt-context'
 import { ContextNote } from './ContextNote'
+import ReferenceCheck from './ReferenceCheck'
 import { Assist } from './Assist'
 import { Wording } from './Wording'
 import { matchPayout } from './payout-match'
@@ -338,9 +339,10 @@ export default function Scan(ledger: Ledger) {
         let signals: Context | undefined
         let warning = ''
         try {
-          const data = await recognize(canvas, request.signal, progress)
+          const reading = await recognize(canvas, request.signal, progress)
+          const data = reading.page
           lines = rows(data)
-          if (data.text.trim()) signals = receiptContext(data.text)
+          signals = reading.signals
           if (!data.text.trim())
             warning = 'Text unreadable. Rotate, retry or enter a visible line manually.'
         } catch {
@@ -451,8 +453,9 @@ export default function Scan(ledger: Ledger) {
           <summary>How private review works</summary>
           <p>
             English OCR runs in a local worker. A local classifier highlights possible receipt keywords.
-            Neither can prove a payment. For uncertain lines you can ask the small text model to check
-            the wording or request a separate VisionPsy2 crop review. Both are optional and run only on
+            Neither can prove a payment. You may separately paste a public transaction reference for an
+            explicit Testnet lookup. For uncertain lines you can ask the small text model to check the
+            wording or request a separate VisionPsy2 crop review. Both are optional and run only on
             request.
           </p>
           <p>
@@ -506,6 +509,12 @@ export default function Scan(ledger: Ledger) {
           )}
           {current.signals && <ContextNote signals={current.signals} />}
           {current.warning && <p role="alert">{current.warning}</p>}
+          <ReferenceCheck
+            key={selected}
+            ledger={ledger}
+            line={current.lines[index].claim}
+            operation={current.signals?.operation}
+          />
           <label>
             Source line
             <select

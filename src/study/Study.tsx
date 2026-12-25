@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Download, ShieldCheck } from 'lucide-react'
 import { download } from '../pack'
-import { answeredOutcomes, barriers, devices, schema, stoppedOutcomes, tasks } from './tasks'
+import {
+  answeredOutcomes,
+  barriers,
+  devices,
+  easeRatings,
+  schema,
+  stoppedOutcomes,
+  tasks,
+} from './tasks'
 import './study.css'
 
 type Step = 'welcome' | 'task' | 'feedback' | 'review'
@@ -55,8 +63,11 @@ function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
   const [taskId, setTaskId] = useState('')
   const [device, setDevice] = useState('')
   const [answers, setAnswers] = useState<Record<string, string>>({})
-  const [started, setStarted] = useState<number>()
+  const [practice, setPractice] = useState(false)
+  const [opened, setOpened] = useState(false)
+  const started = useRef<number | null>(null)
   const [seconds, setSeconds] = useState<number | null>(null)
+  const [ease, setEase] = useState<number | null>(null)
   const [outcome, setOutcome] = useState('')
   const [barrier, setBarrier] = useState('')
   const [notice, setNotice] = useState('')
@@ -71,18 +82,26 @@ function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
   }, [step, cleared])
   function finish(skipped: boolean) {
     if (skipped) setAnswers({})
-    setSeconds(started === undefined ? null : Math.round((performance.now() - started) / 1000))
+    if (practice) {
+      setStep('review')
+      return
+    }
+    setSeconds(
+      started.current === null ? null : Math.round((performance.now() - started.current) / 1000),
+    )
     setStep('feedback')
   }
-  const response = {
-    schema,
-    task: taskId,
-    device,
-    answers,
-    outcome,
-    barrier,
-    elapsedSeconds: seconds,
-  }
+  const response = !practice &&
+    step === 'review' && {
+      schema,
+      task: taskId,
+      device,
+      answers,
+      outcome,
+      barrier,
+      ease,
+      elapsedSeconds: seconds,
+    }
   const title =
     step === 'welcome'
       ? 'Try a refund review'
@@ -90,12 +109,14 @@ function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
         ? task?.title
         : step === 'feedback'
           ? 'How did it go?'
-          : 'Your response'
+          : practice
+            ? 'Practice results'
+            : 'Your response'
   return (
     <section className="study" aria-labelledby="study-title">
       <div className="kicker">
         <ShieldCheck aria-hidden="true" />
-        {progress[step]}
+        {practice ? 'Practice only' : progress[step]}
       </div>
       <h1 id="study-title" ref={heading} tabIndex={-1}>
         {title}
@@ -123,6 +144,21 @@ function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
             value={taskId}
             onChange={setTaskId}
           />
+          <button
+            type="button"
+            disabled={!task}
+            aria-describedby="practice-help"
+            onClick={() => {
+              setPractice(true)
+              setStep('task')
+            }}
+          >
+            Try a practice run <ArrowRight aria-hidden="true" />
+          </button>
+          <p className="study-practice" id="practice-help">
+            Just exploring? Choose a task above and practice without a timer or response file.
+          </p>
+          <h2 className="study-join">Volunteer for a timed task</h2>
           <Choice
             label="Which device are you using?"
             options={devices}
@@ -146,27 +182,28 @@ function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
           autoComplete="off"
           onSubmit={(event) => {
             event.preventDefault()
-            if (started !== undefined) finish(false)
+            if (opened) finish(false)
           }}
         >
           <p>{task.prompt}</p>
           <p className="study-note">
-            The example opens in a new tab. Return here to answer. Timing includes both tabs. Keep your
-            wallet disconnected.
+            The example opens in a new tab. Return here to answer.{' '}
+            {practice ? 'This practice run is untimed.' : 'Timing includes both tabs.'} Keep your wallet
+            disconnected.
           </p>
           <a
-            className={'action' + (started === undefined ? ' primary' : '')}
+            className={'action' + (!opened ? ' primary' : '')}
             href={task.href}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => {
-              if (started === undefined) setStarted(performance.now())
+              if (!practice && started.current === null) started.current = performance.now()
+              setOpened(true)
             }}
           >
-            {started === undefined ? 'Open example' : 'Reopen example'}{' '}
-            <ArrowUpRight aria-hidden="true" />
+            {opened ? 'Reopen example' : 'Open example'} <ArrowUpRight aria-hidden="true" />
           </a>
-          {started !== undefined && (
+          {opened && (
             <>
               {task.questions.map((q) => (
                 <Choice
@@ -178,12 +215,13 @@ function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
                 />
               ))}
               <button className="primary">
-                Record answers <ArrowRight aria-hidden="true" />
+                {practice ? 'Check practice answers' : 'Record answers'}{' '}
+                <ArrowRight aria-hidden="true" />
               </button>
             </>
           )}
           <button type="button" onClick={() => finish(true)}>
-            I couldn’t finish
+            {practice ? 'Show the explanation' : 'I couldn’t finish'}
           </button>
         </form>
       )}
@@ -195,7 +233,9 @@ function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
             setStep('review')
           }}
         >
-          <p>Timing has stopped. These two choices help us understand where the task got difficult.</p>
+          <p>
+            {opened ? 'Timing has stopped.' : 'The example stayed closed.'} Tell us how the task went.
+          </p>
           <Choice
             label={answered ? 'How did you answer?' : 'Why did you stop?'}
             options={outcomes}
@@ -208,6 +248,25 @@ function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
             value={barrier}
             onChange={setBarrier}
           />
+          {opened && (
+            <label className="study-choice">
+              Overall, how easy was this task? (optional)
+              <select
+                value={ease ?? ''}
+                onChange={(e) => {
+                  const choice = e.currentTarget.value
+                  setEase(Object.hasOwn(easeRatings, choice) ? Number(choice) : null)
+                }}
+              >
+                <option value="">Skip rating</option>
+                {Object.entries(easeRatings).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {value} · {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <button className="primary">
             Review response <ArrowRight aria-hidden="true" />
           </button>
@@ -217,54 +276,71 @@ function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
         <div className="study-result">
           <h2>What the example shows</h2>
           <p>{task.debrief}</p>
+          {practice && (
+            <p className="study-note">Practice only. No time or response file was recorded.</p>
+          )}
           <dl>
-            <div>
-              <dt>
-                {task.title} · {devices[device as keyof typeof devices]}
-              </dt>
-              <dd>
-                {outcomes[outcome]} · {seconds === null ? 'Example unopened' : seconds + ' s'}
-              </dd>
-            </div>
+            {response && (
+              <div>
+                <dt>
+                  {task.title} · {devices[device as keyof typeof devices]}
+                </dt>
+                <dd>
+                  {outcomes[outcome]} · {seconds === null ? 'Example unopened' : seconds + ' s'}
+                </dd>
+              </div>
+            )}
             {answered &&
               task.questions.map((q) => (
                 <div key={q.id}>
                   <dt>{q.label}</dt>
                   <dd>
                     {q.options[answers[q.id]] ?? 'I’m unsure'}{' '}
-                    {answers[q.id] !== q.expected && <small> · Check the explanation above</small>}
+                    {answers[q.id] !== q.expected && <small>{q.guidance}</small>}
                   </dd>
                 </div>
               ))}
-            <div>
-              <dt>Biggest obstacle</dt>
-              <dd>{barriers[barrier as keyof typeof barriers]}</dd>
-            </div>
+            {response && (
+              <div>
+                <dt>Biggest obstacle</dt>
+                <dd>{barriers[barrier as keyof typeof barriers]}</dd>
+              </div>
+            )}
+            {response && (
+              <div>
+                <dt>Task ease</dt>
+                <dd>{ease === null ? 'No rating' : ease + ' · ' + easeRatings[ease]}</dd>
+              </div>
+            )}
           </dl>
-          <details>
-            <summary>Preview the exact JSON</summary>
-            <pre>{JSON.stringify(response, null, 2)}</pre>
-          </details>
-          <p className="study-note">
-            Sharing is optional. The file contains only the fields above. If you share it, use a channel
-            you trust.
-          </p>
-          <button
-            className="primary"
-            type="button"
-            onClick={() => {
-              try {
-                download(response, 'mirage-study.json')
-                setNotice('Check your downloads. Nothing was sent.')
-              } catch {
-                setNotice('Download unavailable. You can select the text in the JSON preview.')
-              }
-            }}
-          >
-            <Download aria-hidden="true" />
-            Download response
-          </button>
-          {notice && <p role="status">{notice}</p>}
+          {response && (
+            <>
+              <details>
+                <summary>Preview the exact JSON</summary>
+                <pre>{JSON.stringify(response, null, 2)}</pre>
+              </details>
+              <p className="study-note">
+                Sharing is optional. The file contains only the fields above. If you share it, use a
+                channel you trust.
+              </p>
+              <button
+                className="primary"
+                type="button"
+                onClick={() => {
+                  try {
+                    download(response, 'mirage-study.json')
+                    setNotice('Check your downloads. Nothing was sent.')
+                  } catch {
+                    setNotice('Download unavailable. You can select the text in the JSON preview.')
+                  }
+                }}
+              >
+                <Download aria-hidden="true" />
+                Download response
+              </button>
+              {notice && <p role="status">{notice}</p>}
+            </>
+          )}
         </div>
       )}
       {step !== 'welcome' && (

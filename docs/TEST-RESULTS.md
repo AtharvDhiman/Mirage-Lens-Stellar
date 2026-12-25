@@ -1,27 +1,29 @@
-# Test results · 24 December 2026
+# Test results · 25 December 2026
 
 The public orders are Testnet transactions. Synthetic mutations, browser adapter doubles and the Soroban SDK host have separate outcomes below. All transfers used disposable Testnet accounts. A separate [installed Varial extension run](../evidence/varial/) used isolated Chromium profiles. No personal wallet or Mainnet funds were used.
 
 | Check | Observed result |
 | --- | --- |
-| `npm ci`, `npm run check` | Node 22.19.0 on Windows. 190 unit tests passed in 13 files, including 37 receipt context and measurement tests, eight scoped [review tests](REVIEW.md) and five offline study checks. TypeScript, ESLint, Prettier and production build passed. 43 emitted files passed the static allowlist. npm audit reported zero known vulnerabilities. |
+| `npm ci`, `npm run check` | Node 22.19.0 on Windows. 229 unit tests passed in 18 files. The [internal evidence review](ASSURANCE.md) uses a second implementation for archived transactions. Other checks cover the [wording review](REVIEW.md), merged keyword flags and uncertainty in field scores. TypeScript, ESLint, Prettier and production build passed. 43 emitted files passed the static allowlist. npm audit reported zero known vulnerabilities. |
 | Contract | [13 passing Rust tests](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/actions/runs/51538293554). Authorization trees, two distinct parties, insufficient funds, rollback, replay protection, stale calls, cap and final-slot rules, storage, restoration, reset and compiled Wasm. Native and synthetic credit-asset tests used real SAC utilities. |
 | Build identity | The optimized 9,881-byte Wasm from Linux CI and the independent WSL CLI build matched. The executable and fetched code were checked against the [deployment digest](../deployments/testnet.json). |
-| Testnet reads | At ledgers 6422214, 6422215 and 6422217, the verifier confirmed 25/15 and 40/0 XLM and 2/0 USDC returned/remaining. It matched 17 transaction hashes. Net buyer transfers excluding fees were −75 XLM, −60 XLM and −1 USDC. Live Varial verification at ledger 6422230 confirmed another four hashes and 100/0 XLM. |
+| Testnet reads | At ledgers 6436016, 6436017 and 6436018, the verifier confirmed 25/15 and 40/0 XLM and 2/0 USDC returned/remaining. It matched 17 transaction hashes. Net buyer transfers excluding fees were −75 XLM, −60 XLM and −1 USDC. Live Varial verification at ledger 6436021 confirmed another four hashes and 100/0 XLM. |
 | Testnet simulation | Duplicate installment and overpayment returned contract errors 8 and 9. Read-back stayed at 25. These failures were simulated. [Captured observations](../evidence/testnet/bundle.json). |
 | Release pipeline | [Check and publish](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/actions/workflows/release.yml) uses a clean checkout, locked install, web checks, browser tests and compiled contract tests before Pages deployment. |
-| Browser suite | 34 deterministic tests plus four opt-in live checks passed on the production preview. Chromium 161.0.8219.4 and WebKit 27.2 ran in new contexts. Emulated widths included 320, 360, 390, 768, 860, 1024 and 1440 pixels. Physical phones remain untested. |
+| Browser suite | 46 deterministic tests plus six opt-in live checks passed on the production preview. Chromium 161.0.8219.4 and WebKit 27.2 ran in new contexts. Emulated widths included 320, 360, 390, 768, 860, 1024 and 1440 pixels. Physical phones remain untested. |
 | Public links | Stellar Expert rendered the expected Testnet contract and all 21 transaction summaries with successful status. The downloaded sample PNG matched the repository file byte for byte. Local OCR found its 40 XLM claim and a 15 XLM discrepancy. |
+
+The [phone review](PHONE.md) covers tap targets, keyboard focus, landscape scrolling and enlarged text. The [link comparison](FIELD-VALIDATION.md#checking-cropped-captures-with-a-reference) identifies four purchases when supplied with their public references. They remain four abstentions in the phone screenshot benchmark.
 
 ## Stellar interface update
 
 The current preview covers keyboard zoom and dismissal, byte-for-byte PNG download, side-by-side review, mobile navigation, evidence inspection and report export. It checks that the USDC symbol fits on one line and that offline import restores the selected currency. The fictional receipt produced the expected 40 XLM claim in both browsers. The decorative stripe can introduce noise in raw OCR. Inspect the original image before relying on text recognition.
 
-The nine-file benchmark matched 9/9 expectations per browser in 3.392 seconds on Chromium and 3.912 seconds on WebKit. Five archival tests cover missing or out-of-order entries. Incomplete receipts leave the independently checked amount visible and the final result unresolved.
+The previous nine-file benchmark matched 9/9 expectations per browser in 3.392 seconds on Chromium and 3.912 seconds on WebKit. Five archival tests cover missing or out-of-order entries. Incomplete receipts leave the independently checked amount visible and the final result unresolved.
 
 ## Receipt and merchant checks
 
-[Real retail scans](FIELD-VALIDATION.md) produced correct decisions on all three keyword flags for 327/361 images. Refund wording was found on 65/74 positive receipts. On the [120-image synthetic benchmark](STATUS-EVALUATION.md), the assisted policy initially matched 99/120 with two false Paid results. After reviewing the errors it matched all 120, including 20 unclear cases. This is a regression score. The independent ten-line VisionPsy2 test is documented in [OCR.md](OCR.md#paired-status-check). Neither benchmark measures human performance.
+[Real retail scans](FIELD-VALIDATION.md) produced correct decisions on all three keyword flags for 343/361 images (95.01%). Refund wording was found on 69/74 positive receipts. On the [120-image synthetic benchmark](STATUS-EVALUATION.md), the assisted policy initially matched 99/120 with two false Paid results. After reviewing the errors it matched all 120, including 20 unclear cases. This is a regression score. The independent ten-line VisionPsy2 test is documented in [OCR.md](OCR.md#paired-status-check). Neither benchmark measures human performance.
 
 Browser tests exercise one-click receipt scanning, local wording review, masked export after edits and reference matching for equal USDC amounts. The merchant desk separates 15 XLM outstanding from 0 USDC due across four archived orders. Filtering to unpaid cases left one masked row. An [opt-in volunteer study](../submission/USABILITY.md) covers human review. Its automated tests simulate participation. No human responses were collected.
 
@@ -48,5 +50,7 @@ The [installed Varial run](../evidence/varial/README.md) used the extension for 
 Initially the authorized buyer line held zero at ledger 6415039 and the live preflight correctly rejected insufficient funds. A later [direct Testnet exchange](../evidence/testnet/README.md#circle-testnet-usdc) acquired 3 USDC for 1.5287585 test XLM. The SDK purchase of 3 USDC, approval of 2 USDC and payouts of 1 USDC each succeeded. Verification compared the official asset, both parties and their trustline balance changes. Offline replay produced 0/2, 1/1 and 2/0 USDC. Funding was a separate self-payment and contributes nothing to the refund.
 
 ## Failures fixed during the run
+
+A WebKit live hash lookup reported a dropped connection and withheld the refund result. The [transport](../src/chain.ts) now retries four named read methods once after 350 ms for a network failure or HTTP 502, 503 or 504 without a Retry-After header. Both attempts share the same 20-second deadline. Canceling stops the retry. The [transport tests](../tests/rpc-read.test.ts) also cover rate limits, malformed responses and explicit RPC failures. Simulation and transaction submission never use this automatic retry.
 
 A direct Cargo build failed because this SDK requires Stellar CLI 30. The workflow now verifies the official CLI archive before building. A reset test passed an object handle across two Soroban hosts. It now recreates the same ID bytes in the new environment. A transient Windows journal rename failure was recovered by polling the existing transaction hash. A missing font entry point, a blocked embedded font and Playwright JSON loading were corrected before the passing release. No failed live check was replaced with simulated proof.

@@ -51,6 +51,19 @@
   color: var(--soft);
   font-size: 14px;
 }
+.study .study-practice {
+  margin-top: -9px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.study button:disabled {
+  cursor: not-allowed;
+}
+.study .study-join {
+  border-top: 1px solid var(--hair);
+  padding-top: 18px;
+  font-size: 19px;
+}
 .study :is(.study-note, dl, details) {
   border-top: 1px solid var(--hair);
   padding-top: 14px;
@@ -59,7 +72,12 @@
   display: grid;
   gap: 12px;
 }
+.study dl:empty {
+  display: none;
+}
 .study small {
+  display: block;
+  margin-top: 4px;
   color: var(--gold);
 }
 .study summary {

@@ -12,13 +12,15 @@ For the first pass we fit three logistic regressions to features from the 626 tr
 
 The second pass added examples from OCR on those same **training** images, features for damaged and split letters, exclusions for words like “unpaid” and “exchange” and a second layout attempt on low-confidence portrait images. No test transcripts or images entered training. The first aggregate results informed these improvements, so the second pass reuses a known evaluation set. No external accuracy guarantee follows from it.
 
+This second pass matched all three labels on 327/361 receipts (90.58%). We then compared local contrast correction with enlargement on training examples, including difficult scans. The new [reader](../src/scan/reader.ts) can use additional words from a high-contrast image. The original stays available for inspection. The comparison below uses the same 361 test images. Treat this as a development benchmark on a known set.
+
 | Receipt clue | Reference positives | Hits | False alarms | Misses on readable scans | Correct negatives | Correct / 361 | Precision | Recall |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Refund wording | 74 | 65 | 0 | 8 | 284 | 349 (96.68%) | 100% | 87.84% |
-| Paid wording | 21 | 17 | 1 | 4 | 335 | 352 (97.51%) | 94.44% | 80.95% |
-| Change | 258 | 229 | 1 | 25 | 102 | 331 (91.69%) | 99.57% | 88.76% |
+| Refund wording | 74 | 69 | 0 | 5 | 286 | 355 (98.34%) | 100% | 93.24% |
+| Paid wording | 21 | 17 | 1 | 4 | 338 | 355 (98.34%) | 94.44% | 80.95% |
+| Change | 258 | 244 | 1 | 13 | 102 | 346 (95.84%) | 99.59% | 94.57% |
 
-**All three clues were correct on 327/361 scans (90.58%)**, up from 309. Four failures count against all three rows. Pooling the three yes/no decisions per image gives 1,032/1,083 (95.29%), including 721 correct negatives. These decisions share images and are correlated. In particular, always predicting no PAID would already get 340/361. Paid wording got two fewer decisions right than on the initial pass. Look at the 17/21 positives found before relying on the headline percentage. Neither score measures the words, amounts, transaction identities or refund status for an entire receipt.
+**All three clues matched on 343/361 scans (95.01%)**, a gain of 16 receipts. Comparing the saved predictions by test row, all 327 previous matches remained correct, 16 additional images matched and 18 still failed at least one clue. One scan produced no result and counts against every row. Pooling three yes/no decisions per image gives 1,056/1,083 (97.51%), including 726 correct negatives. Decisions for one receipt are correlated. Always predicting no PAID would already get 340/361. The reader still missed four of the 21 positive PAID examples. Neither score measures full text, amounts, transaction identities or refund status.
 
 The [benchmark](../scripts/sroie-bench.mjs) runs the production browser scanner in Chromium with loopback GETs, anonymous filenames, no manual corrections or vision downloads. It limits full-frame dimensions to 920 × 1920 while preserving aspect ratio. It scaled 176 of the 361 images. It stores only predictions and resizing flags for resume. All inputs count in the denominator, including unreadable scans. Precision counts correct hits among flagged receipts. Recall counts correct hits among all reference positives, including positives on unreadable scans.
 
@@ -51,6 +53,10 @@ The initial desktop pass recognized 20/21 operations. On the 390 × 844 touch em
 
 The narrow captures clipped the purchase method. All four went to manual review. The reader requests a wider screenshot when the method cannot be determined. Neither run flagged a false installment. There are only 21 unique transactions and all were successful on Testnet. This measures recognition of a printed operation on one explorer. It does not measure settlement verification, exact hashes, real phone hardware, failed transactions or customer wallet screenshots.
 
+### Checking cropped captures with a reference
+
+On 25 December the phone benchmark again recognized 17/21 from pixels. For each of the four unclear images we supplied its known public Testnet link through **Check a transaction link**. All four returned a checked purchase. This measures a separate recovery path that requires an accurate external reference. It cannot authenticate the screenshot or raise the image score. Reproduce with `node scripts/explorer-bench.mjs --mobile --links` while connected to Testnet.
+
 With a running preview and public explorer access, run `node scripts/explorer-bench.mjs` or add `--mobile`. Set `LENS_URL` to the preview base including the trailing slash. The script's development flag marks the initial three calls, so the separate 18-row output still includes the direct transfer inspected during the mobile fix. No explorer screenshots are committed.
 
 ## Private evaluation of real refund statuses
@@ -67,5 +73,7 @@ No permissioned customer set with independently known refund statuses was availa
 3. Labels are Paid, Approved, Initiated, Failed, Reversed and Unclear. Include every class and several issuers, devices and layouts. Record the sampling criteria and freeze the version before testing. The script checks the manifest, file set, size and byte duplicates. Human reviewers remain responsible for permission, representativeness and semantic duplicates.
 4. Run `npm run build`, `npx playwright install chromium` and `npm run test:field`. The [harness](../scripts/field.ts) fulfils static requests directly from the build, blocks other requests, uses generic in-memory filenames and reads the initial auto-selected line. The assisted score uses the actual optional wording button when available on an unclear line. The command prints aggregate counts only. Do not publish the folder. Delete private copies according to the agreed retention period.
 5. Count a required Unclear separately from extra reviews. Failures, unsupported readings, incorrect labels and extra reviews reduce exact accuracy. Report errors by class, especially false Paid calls, and uncertainty from sample size. A high overall number from mostly one class is inadequate. Any tuning on this evaluation retires it as a blind test.
+
+The [score report](../scripts/field-score.ts) shows the number of classes represented and a two-sided 95% Wilson interval for exact agreement. Even eight matches out of eight give a lower bound of 67.56%. These bounds assume independent examples and cannot account for selection bias or shared templates. Mean recall gives each of the six classes equal weight and requires all six. Paid precision counts correct Paid calls among all Paid calls. Paid recall counts them among true Paid cases. An undefined rate displays as null. Compare false Paid calls to the non-Paid count.
 
 `npm run test:field -- --self-test` checks the harness with eight synthetic repository fixtures. It does not access private samples. No model result authorizes a transaction.

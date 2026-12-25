@@ -71,17 +71,55 @@ export const sym = (s: string) => xdr.ScVal.scvSymbol(s)
 export const derive = (buyer: string, merchant: string, nonce: string) =>
   hex(hash(xdr.ScVal.scvVec([sym('lens_v1'), addr(buyer), addr(merchant), keyVal(nonce)]).toXDR()))
 export type Transport = <T>(method: string, params?: unknown, signal?: AbortSignal) => Promise<T>
+// A transient transport error can interrupt a long verification. Retry only
+// named, read-only lookups once, within the original deadline.
+const retryableReads = new Set(['getNetwork', 'getLedgerEntries', 'getEvents', 'getTransaction'])
+function retryDelay(signal: AbortSignal) {
+  signal.throwIfAborted()
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', stop)
+      resolve()
+    }, 350)
+    function stop() {
+      clearTimeout(timer)
+      reject(signal.reason)
+    }
+    signal.addEventListener('abort', stop, { once: true })
+  })
+}
 export async function rpcCall<T>(method: string, params?: unknown, signal?: AbortSignal): Promise<T> {
   const timer = AbortSignal.timeout(20000)
-  const response = await fetch(RPC, {
-    method: 'POST',
-    credentials: 'omit',
-    redirect: 'error',
-    referrerPolicy: 'no-referrer',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-    signal: signal ? AbortSignal.any([signal, timer]) : timer,
-  })
+  const deadline = signal ? AbortSignal.any([signal, timer]) : timer
+  const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+  const send = () =>
+    fetch(RPC, {
+      method: 'POST',
+      credentials: 'omit',
+      redirect: 'error',
+      referrerPolicy: 'no-referrer',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      signal: deadline,
+    })
+  deadline.throwIfAborted()
+  let response: Response | undefined
+  try {
+    response = await send()
+  } catch (error) {
+    deadline.throwIfAborted()
+    if (!(error instanceof TypeError) || !retryableReads.has(method)) throw error
+  }
+  if (
+    !response ||
+    (retryableReads.has(method) &&
+      [502, 503, 504].includes(response.status) &&
+      !response.headers?.has('Retry-After'))
+  ) {
+    await retryDelay(deadline)
+    deadline.throwIfAborted()
+    response = await send()
+  }
   if (!response.ok) throw Error('Testnet HTTP ' + response.status + ' · retry later')
   const data = await response.json()
   if (data.error || !data.result)

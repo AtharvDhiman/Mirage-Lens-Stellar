@@ -21,10 +21,10 @@ async function openExample(page: Page, route: string) {
   await example.close()
   await page.bringToFront()
 }
-async function review(page: Page, mode: string, barrier: string) {
-  const choices = page.getByRole('combobox')
-  await choices.first().selectOption(mode)
-  await choices.last().selectOption(barrier)
+async function review(page: Page, mode: string, barrier: string, rating?: string) {
+  await page.getByLabel(/How did you answer|Why did you stop/).selectOption(mode)
+  await page.getByLabel('What was the biggest obstacle?').selectOption(barrier)
+  if (rating) await page.getByLabel('Overall, how easy').selectOption(rating)
   await page.getByRole('button', { name: 'Review response' }).tap()
   await expect(page.getByRole('heading', { name: 'Your response' })).toBeFocused()
   await page.getByText('Preview the exact JSON').tap()
@@ -59,15 +59,18 @@ test('buyer sees no answer key before debrief, opts in, reviews and controls the
   await page.getByLabel('How did you treat').selectOption('credited')
   await page.getByRole('button', { name: 'Record answers' }).tap()
   await expect(page.locator('.study')).not.toContainText('Keep the ticket open')
-  const preview = await review(page, 'independent', 'proof')
+  const preview = await review(page, 'independent', 'proof', '2')
   await expect(page.locator('.study')).toContainText('Keep the ticket open')
+  await expect(page.locator('.study')).toContainText('Compare the destination with the original buyer.')
+  await expect(page.locator('.study dd').last()).toHaveText('2 · Difficult')
   expect(preview).toEqual({
-    schema: 'mirage-study-v1',
+    schema: 'mirage-study-v2',
     task: 'buyer',
     device: 'phone',
     answers: { ticket: 'close', amount: 'xlm40', transfer: 'credited' },
     outcome: 'independent',
     barrier: 'proof',
+    ease: 2,
     elapsedSeconds: expect.any(Number),
   })
   await page.setViewportSize({ width: 320, height: 670 })
@@ -91,11 +94,13 @@ test('merchant queue preserves assisted outcomes and clears state on reload', as
   await page.getByLabel('How much is due?').selectOption('partial')
   await page.getByLabel('How many orders').selectOption('one')
   await page.getByRole('button', { name: 'Record answers' }).tap()
+  await expect(page.getByLabel('Overall, how easy')).toHaveValue('')
   expect(await review(page, 'assisted', 'download')).toMatchObject({
     task: 'queue',
     answers: { due: 'partial', rows: 'one' },
     outcome: 'assisted',
     barrier: 'download',
+    ease: null,
   })
   await page.reload()
   await expect(page.getByRole('checkbox')).not.toBeChecked()
@@ -107,10 +112,12 @@ test('blocked and abandoned attempts stay distinct, unfinished answers are dropp
 }) => {
   await ready(page, 'support')
   await page.getByRole('button', { name: 'I couldn’t finish' }).tap()
+  await expect(page.getByLabel('Overall, how easy')).toHaveCount(0)
   expect(await review(page, 'technical', 'navigation')).toMatchObject({
     task: 'support',
     outcome: 'technical',
     elapsedSeconds: null,
+    ease: null,
     answers: {},
   })
   await page.getByRole('button', { name: 'Discard and clear' }).tap()
@@ -118,10 +125,36 @@ test('blocked and abandoned attempts stay distinct, unfinished answers are dropp
   await openExample(page, '#/demo/usdc')
   await page.getByLabel('What did the payment records show?').selectOption('repeat')
   await page.getByRole('button', { name: 'I couldn’t finish' }).tap()
-  expect(await review(page, 'abandoned', 'controls')).toMatchObject({
+  expect(await review(page, 'abandoned', 'controls', '1')).toMatchObject({
     task: 'usdc',
     outcome: 'abandoned',
     answers: {},
     elapsedSeconds: expect.any(Number),
+    ease: 1,
   })
+})
+
+test('untimed practice never creates a volunteer response or exposes a download', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 670 })
+  await page.goto('#/study')
+  const practice = page.getByRole('button', { name: 'Try a practice run' })
+  await expect(practice).toBeDisabled()
+  await page.getByLabel('Which task will you try?').selectOption('support')
+  await practice.tap()
+  await expect(page.locator('.study')).toContainText('This practice run is untimed.')
+  await openExample(page, '#/demo/partial')
+  await page.getByLabel('Which file did you save?').selectOption('image')
+  await page.getByLabel('What would you request?').selectOption('unsure')
+  await expect(page.locator('.study')).not.toContainText('A receipt image or full replay could expose')
+  await page.getByRole('button', { name: 'Check practice answers' }).tap()
+  await expect(page.getByRole('heading', { name: 'Practice results' })).toBeFocused()
+  await expect(page.locator('.study')).toContainText('Choose Masked JSON.')
+  await expect(page.locator('.study')).toContainText('Approval already exists.')
+  await expect(page.getByRole('button', { name: 'Download response' })).toHaveCount(0)
+  await expect(page.locator('.study pre')).toHaveCount(0)
+  await expect(page.getByLabel('Overall, how easy')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.getByRole('button', { name: 'Discard and clear' }).tap()
+  await expect(page.getByRole('checkbox')).not.toBeChecked()
+  await expect(page.getByLabel('Which task will you try?')).toHaveValue('')
 })

@@ -44,6 +44,12 @@ export function ContextNote({ signals }: { signals: Context }) {
           <span>No clear keywords</span>
         )}
       </div>
+      {signals.enhanced && (
+        <small>
+          Extra contrast suggested {signals.enhanced.join(', ')}. Check the original print. This pass
+          does not change dates, amounts or references.
+        </small>
+      )}
       <p>
         {refund
           ? 'Check whether the refund wording describes a store policy or an actual payment. '

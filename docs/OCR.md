@@ -10,6 +10,12 @@ After scanning, review the clues above **Source line**. The three local classifi
 
 For a portrait scan up to four megapixels with weak confidence or almost no text, the reader tries a sparse layout on the same pixels. It keeps the complete reading with the higher confidence weighted by the square root of its letter and digit count. It never merges two sets of digit coordinates. [Real scan results and limitations](FIELD-VALIDATION.md) include misses and unreadable images.
 
+If a tall sales receipt still lacks a clue, the reader can try a separate high-contrast copy. It subtracts the local background and enlarges strokes by up to 1.85× within 2.8 megapixels. Pages with an identified explorer operation, a recognized XLM or USDC marker, or images over the limit skip this step. Only missing keyword flags can be added. The viewer identifies the extra clues. This pass never replaces line text, confidence, amounts, status or coordinates.
+
+### A cropped Stellar Expert screenshot
+
+Choose **Check a transaction link**. Paste an exact 64-character hexadecimal hash or a public HTTPS Stellar Expert Testnet transaction URL. The app compares the hash with the checked rows for the displayed order. Choosing **Check transaction on Testnet** sends the hash to the configured Stellar RPC. It never navigates to a pasted URL or sends the receipt. Editing or clearing the reference cancels a pending lookup and clears previous results. A successful lookup identifies the supplied transaction. It does not validate the photo or alter an order or exported totals. Follow the order link for the complete verification.
+
 ## Reading and privacy
 
 - A picker, drop target and clipboard paste accept English PNG and JPEG screenshots. Up to 12 images, 4 MiB per image, 32 MiB combined and 8 million decoded pixels per image are allowed. The maximum side length is 16,384 pixels. The app inspects image signatures and header dimensions before browser decoding and checks the decoded size again.

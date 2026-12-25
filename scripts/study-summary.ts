@@ -1,10 +1,21 @@
 import { closeSync, constants, fstatSync, lstatSync, openSync, readSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { answeredOutcomes, barriers, devices, schema, stoppedOutcomes, tasks } from '../src/study/tasks'
+import {
+  answeredOutcomes,
+  barriers,
+  devices,
+  easeRatings,
+  previousSchema,
+  schema,
+  stoppedOutcomes,
+  tasks,
+} from '../src/study/tasks'
 
 const limit = 4096
 const fields = ['schema', 'task', 'device', 'answers', 'outcome', 'barrier', 'elapsedSeconds']
+const currentFields = [...fields, 'ease']
+const minimumGroup = 5
 function exact(value: unknown, keys: string[]): value is Record<string, unknown> {
   return (
     typeof value === 'object' &&
@@ -26,8 +37,11 @@ function parse(text: string) {
   } catch {
     return
   }
-  if (!exact(data, fields) || data.schema !== schema) return
-  // All v1 strings are fixed codes without spaces. Reject duplicate keys and noncanonical numbers.
+  if (!exact(data, fields) && !exact(data, currentFields)) return
+  const legacy = data.schema === previousSchema
+  if (legacy ? Object.hasOwn(data, 'ease') : data.schema !== schema || !Object.hasOwn(data, 'ease'))
+    return
+  // All exported strings are fixed codes without spaces. Reject duplicate keys and noncanonical numbers.
   if (JSON.stringify(data) !== text.replace(/[ \t\r\n]/g, '')) return
   const { task: taskId, device, barrier, outcome, answers, elapsedSeconds: seconds } = data
   const task = tasks.find((t) => t.id === taskId)
@@ -38,6 +52,15 @@ function parse(text: string) {
     seconds === null
       ? answered
       : typeof seconds !== 'number' || !Number.isSafeInteger(seconds) || seconds < 0
+  )
+    return
+  const ease = legacy ? null : data.ease
+  if (
+    ease !== null &&
+    (seconds === null ||
+      typeof ease !== 'number' ||
+      !Number.isInteger(ease) ||
+      !Object.hasOwn(easeRatings, ease))
   )
     return
   if (!exact(answers, answered ? task.questions.map((q) => q.id) : [])) return
@@ -55,10 +78,21 @@ function parse(text: string) {
     device,
     barrier,
     outcome,
+    seconds,
+    eligible: !legacy && seconds !== null,
+    ease,
     wrong,
     unsure,
     closed: task.id === 'buyer' && answers.ticket === 'close',
   }
+}
+
+// Small groups can expose individual responses. Repeated files can still represent the same person.
+function median(values: number[]) {
+  if (values.length < minimumGroup) return null
+  values.sort((a, b) => a - b)
+  const middle = Math.floor(values.length / 2)
+  return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2
 }
 
 function zeros(labels: object): Record<string, number> {
@@ -66,6 +100,7 @@ function zeros(labels: object): Record<string, number> {
 }
 
 export function summarize(files: Iterable<string>) {
+  const groups = tasks.map(() => ({ ratings: [] as number[], correctSoloTimes: [] as number[] }))
   const rows = tasks.map((t) => ({
     task: t.id,
     files: 0,
@@ -77,6 +112,8 @@ export function summarize(files: Iterable<string>) {
     abandoned: 0,
     wrong: 0,
     unsure: 0,
+    eligible: 0,
+    rated: 0,
   }))
   const report = {
     valid: 0,
@@ -84,7 +121,6 @@ export function summarize(files: Iterable<string>) {
     unsafeClosures: 0,
     devices: zeros(devices),
     barriers: zeros(barriers),
-    rows,
   }
   for (const text of files) {
     const response = parse(text)
@@ -93,21 +129,41 @@ export function summarize(files: Iterable<string>) {
       continue
     }
     const { task, outcome, wrong, unsure } = response
-    const row = rows[tasks.indexOf(task)]
+    const index = tasks.indexOf(task)
+    const row = rows[index]
+    const group = groups[index]
     report.valid++
     report.devices[response.device]++
     report.barriers[response.barrier]++
     if (response.closed) report.unsafeClosures++
     row.files++
+    if (response.eligible) row.eligible++
+    if (response.ease !== null) {
+      row.rated++
+      group.ratings.push(response.ease)
+    }
     row[outcome]++
     if (wrong) row.wrong++
     if (unsure) row.unsure++
     if (!wrong && !unsure) {
-      if (outcome === 'independent') row.correctIndependent++
+      if (outcome === 'independent' && typeof response.seconds === 'number') {
+        row.correctIndependent++
+        group.correctSoloTimes.push(response.seconds)
+      }
       if (outcome === 'assisted') row.correctAssisted++
     }
   }
-  return report
+  return {
+    ...report,
+    rows: rows.map((row, i) => {
+      const time = median(groups[i].correctSoloTimes)
+      return {
+        ...row,
+        medianEase: median(groups[i].ratings),
+        medianCorrectSoloSeconds: time === null ? null : Math.round(time / 5) * 5,
+      }
+    }),
+  }
 }
 
 export function formatSummary(report: ReturnType<typeof summarize>) {
@@ -129,6 +185,22 @@ export function formatSummary(report: ReturnType<typeof summarize>) {
         row.abandoned,
         row.wrong,
         row.unsure,
+      ].join(' | '),
+    )
+  }
+  lines.push(
+    'Medians require at least ' + minimumGroup + ' files in the relevant group for a task.',
+    'Ease runs from 1 (very difficult) to 7 (very easy). Eligible attempts include early stops after opening.',
+    'Task | Rated / eligible | Median ease | Fully correct independent median (nearest 5 s)',
+  )
+  for (const row of report.rows) {
+    if (!row.files) continue
+    lines.push(
+      [
+        row.task,
+        row.eligible ? row.rated + '/' + row.eligible : '—',
+        row.medianEase ?? '—',
+        row.medianCorrectSoloSeconds ?? '—',
       ].join(' | '),
     )
   }

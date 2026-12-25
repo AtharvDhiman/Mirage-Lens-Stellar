@@ -18,6 +18,7 @@ const fields = ['refund', 'paid', 'change']
 const checksum = createHash('sha256')
 for (const path of [
   'src/scan/reader.ts',
+  'src/scan/ink.ts',
   'src/scan/Scan.tsx',
   'src/scan/ContextNote.tsx',
   'dist/index.html',

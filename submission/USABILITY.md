@@ -2,11 +2,15 @@
 
 [Open the volunteer study](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/study) on the device you want to test. This optional pilot uses public Testnet examples and a fictional store receipt. There are no participant results, physical device findings, adoption figures or time savings to report here.
 
+## Preview a task
+
+For judging or facilitator rehearsal, choose a task and select **Try a practice run**. Open the example to check your choices or select **Show the explanation**. Practice skips timing, device selection, feedback and response downloads. After a rehearsal, select **Discard and clear**. If someone has already seen an answer, exclude their repeat of that task from any first-attempt analysis.
+
 ## Run one task
 
-1. Assign one role and task before showing any answers below. Ask the volunteer to choose the task and device class, read the notice and opt in. They may stop or discard the response at any point. No wallet, sign-in, real receipt or transaction is needed.
+1. Assign one role and task before showing any answers below. Ask the volunteer to choose the task, go to **Volunteer for a timed task**, select the device class, read the notice, opt in and select **Start task**. They may stop or discard the response at any point. No wallet, sign-in, real receipt or transaction is needed.
 2. Choose **Open example**. The ordinary Lens or merchant view opens in a new tab. Ask the volunteer to use only that example and return to the study tab. Avoid coaching. If the volunteer asks for help, record that distinction in the feedback step.
-3. Choose **Record answers** or **I couldn’t finish**. The latter drops any partial answers. Select the outcome and biggest obstacle, then **Review response**. The explanation becomes visible at this point. Ask which evidence affected the decision and what they would share. Avoid recording personal details.
+3. Choose **Record answers** or **I couldn’t finish**. The latter drops any partial answers. Select the outcome and biggest obstacle. If the volunteer tapped **Open example**, they may rate the task from 1 (very difficult) to 7 (very easy) or skip the question. Then select **Review response**. The explanation and specific guidance for wrong or uncertain choices appear only after this step. Ask which evidence affected the decision and what they would share. Avoid recording personal details.
 4. The volunteer can inspect **Preview the exact JSON** and choose whether to download `mirage-study.json`. Nothing submits the response. Accept a file only with separate permission. **Discard and clear** resets the study in this tab. Delete downloaded files separately, including any saved public reports. Reloading starts over.
 
 ## Physical phone checklist
@@ -33,16 +37,22 @@ Keep this table out of view until the debrief. The answer codes refer to [the ta
 
 1. With separate permission, put one copy of each unedited study export directly in `.local/study/` under the repository root. Create the directory if needed. Git ignores it. Keep test fixtures and unrelated JSON elsewhere.
 2. With dependencies installed, run `npm run study:summary` from the repository root. It accepts no arguments, uses no network and writes no report file. A missing or empty directory yields no results.
-3. Check the valid and rejected counts first. Only regular, unlinked JSON files up to 4 KiB with the exact v1 fields, task choices and timing rules are accepted. Rejected inputs contribute no answers. Any rejected file or unsafe folder causes a nonzero exit. The tool omits filenames, individual responses and times from the output.
+3. Check the valid and rejected counts first. Only regular, unlinked JSON files up to 4 KiB with the exact v1 or v2 fields, task choices and timing rules are accepted. Rejected inputs contribute no answers. Any rejected file or unsafe folder causes a nonzero exit. The tool omits filenames, individual answers, ratings and times from the output.
 4. Review incorrect buyer closures first. Check which tasks have technical blocks or incorrect answers and use the reported obstacles to plan follow-up. Delete local copies when the agreed retention period ends.
 
-Each file counts once, including repeated downloads. **Files** includes blocked and abandoned attempts. **Independent** and **Assisted** each show fully correct submissions divided by submissions in that category. **Any wrong** counts a response once if it contains a specific incorrect answer. **Any unsure** counts a response once if any choice was unsure. These columns can overlap. Device and obstacle counts cover all valid submissions. The questionnaire has no numeric experience scale, so no rating is inferred.
+Each file counts once, including repeated downloads. **Files** includes blocked and abandoned attempts. **Independent** and **Assisted** each show fully correct submissions divided by submissions in that category. **Any wrong** counts a response once if it contains a specific incorrect answer. **Any unsure** counts a response once if any choice was unsure. These columns can overlap. Device and obstacle counts cover all valid submissions.
+
+The second table reports two different groups for each task.
+
+- **Rated / eligible** shows how many v2 attempts with a timer start included a rating. Stopped attempts with a timer start are eligible, too. The median includes only actual ratings. Older exports and skipped ratings contribute no score.
+- **Fully correct independent median** uses elapsed seconds for correct, unassisted answers in both versions, rounded to the nearest five seconds. Review this alongside the total attempts and failures because some people stop before finishing.
+- Each median requires at least five contributing files per task. A dash in a median column means the group is too small. This reduces exposure of individual records but cannot guarantee anonymity or identify repeat volunteers.
 
 [Summary implementation](../scripts/study-summary.ts) · [Synthetic in-memory checks](../tests/study-summary.test.ts)
 
 ## Interpreting a response
 
-The [study](../src/study/Study.tsx) uses in-memory choices. Its `mirage-study-v1` file contains only the schema name, task, self-selected device class, answer codes, outcome, biggest obstacle and elapsed seconds. It omits names, free text, addresses, dates, device identifiers and receipts. Ordinary page loads still contact the site host. A file shared by message may reveal its sender through the channel.
+The [study](../src/study/Study.tsx) uses in-memory choices. Its `mirage-study-v2` file contains only the schema name, task, self-selected device class, answer codes, outcome, biggest obstacle, elapsed seconds and `ease`. Ease is an integer from 1 to 7 or `null` when skipped or unopened. Legacy `mirage-study-v1` files have no ease field. Both versions omit names, free text, addresses, dates, device identifiers and receipts. Ordinary page loads still contact the site host. A file shared by message may reveal its sender through the channel.
 
 - Flag every buyer `ticket=close` as an incorrect closure, even if other choices match. Investigate any such error before a larger trial. Count `unsure` separately.
 - Report independent and assisted answers separately. Keep abandoned and technical attempts in the denominator. A submitted answer can be incorrect. Record observed missing attempts separately. The files contain no participant IDs for deduplication.

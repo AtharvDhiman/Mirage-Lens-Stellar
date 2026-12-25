@@ -1,0 +1,26 @@
+# Phone-sized refund review
+
+On 25 December 2026, Playwright ran six checks on the local production preview with Chromium and WebKit. These checks use touch emulation. No physical handset or human participant was involved.
+
+## What changed
+
+At 320 × 640 CSS pixels, the first Chromium pass measured the following target sizes on the XLM replay. The second pass used the same viewport and the [mobile styles](../src/mobile.css).
+
+| Tap target | Earlier build bb32768 | Current build |
+| --- | ---: | ---: |
+| Mirage logo | 26 × 20 | 44 × 44 |
+| Lens tab | 24 × 61 | 44 × 44 |
+| Full transaction details | 250 × 22 | 250 × 44 |
+| Volunteer study | 97 × 20 | 97 × 44 |
+
+Sizes are rounded to the nearest CSS pixel. A separate 24px minimum text simulation on the USDC replay produced a 523px document in a 320px viewport before the layout change. The revised page fits 320px. Navigation wraps, the decorative artwork yields space, and narrow ledger rows place the label above the amount and currency.
+
+## Repeat the checks
+
+With dependencies and Playwright browsers installed, run `npm run build` followed by `npx playwright test tests/phone.spec.ts`. The [tests](../tests/phone.spec.ts) run the following in both engines.
+
+- Tap the 15 XLM result and select the excluded transfer. Check focus and the selected action after rotating to 640 × 320. Read the full reference, return to portrait and open the dispute pack. The verified figures stay at 40 approved, 25 returned and 15 remaining.
+- Enlarge the example receipt. The test programmatically scrolls the image inside the viewer, checks that Close remains on screen in both orientations and taps it. The document stays within the viewport.
+- Increase small text to 24 CSS pixels in the replay, lookup, merchant queue and volunteer study. Check navigation, visible tap targets, currency labels and recipient fields. This is a CSS stress test. Actual operating system text scaling can differ.
+
+For a follow-up on hardware, use the [volunteer protocol](../submission/USABILITY.md). Verify real swipe gestures, screen reader focus after selecting an exclusion, large system text, rotation while the viewer is open and a masked file export. Record device and browser versions with permission. Keep actual findings separate from automated results.
