@@ -20,6 +20,14 @@ npm run verify:varial
 4. For a separately authorized live exercise, use reviewer-owned disposable Testnet accounts. Follow a purchase through approval, a partial payout and payment of the remaining approved balance. Reconcile events and recipient balance changes at each step, separating fees. Keep keys, signing prompts and customer data out of the report.
 5. Return a signed report with evidence, impact, severity, affected revision, remediation owner, residual risks and any untested areas. Record fixes and independent retests against their exact revisions. Track unresolved findings separately from report delivery.
 
+## Compare rebuilt artifacts offline
+
+After both builds, run `node scripts/review-manifest.mjs` in a clean Git checkout. Save the JSON outside the checkout. Repeat from a second clean build of the same commit and compare the full manifests. Keep the compiler and runtime versions with both results.
+
+The [script](../scripts/review-manifest.mjs) lists sorted relative paths, byte lengths and SHA-256 digests for both lockfiles, deployment and wallet metadata, three replay files, compiled Wasm and browser assets. It compares the Wasm bytes and compact JSON replay digests with their repository pins. File digests always use the original bytes.
+
+A dirty checkout or failed pin comparison returns a nonzero exit code. Missing prerequisites can prevent output entirely. Investigate differences before relying on either build. Matching manifests establish agreement on these files alone. They cannot authenticate the source, confirm the live deployment or replace an independent audit.
+
 ## Ombudsman cases for human review
 
 For each case, identify what reached the buyer and what evidence remains missing. These published narratives contain no paired receipt images and bank records for evaluation. Exclude both from OCR and settlement accuracy scores.

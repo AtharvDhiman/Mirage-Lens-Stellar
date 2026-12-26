@@ -79,7 +79,7 @@ describe('offline study summary with synthetic inputs', () => {
       wrong: 0,
       unsure: 0,
     })
-    expect(report.rows.map((r) => r.correctIndependent)).toEqual([0, 1, 1, 1, 0, 0])
+    expect(report.rows.map((r) => r.correctIndependent)).toEqual([0, 1, 1, 1, 0, 0, 0])
     expect(formatSummary(report)).toContain('Switching tabs 1')
     expect(formatSummary(report)).not.toContain('Incorrect buyer closures')
   })
@@ -265,6 +265,21 @@ describe('offline study summary with synthetic inputs', () => {
     const report = summarize([current(data), file(data), JSON.stringify({ schema: 'mirage-device-v1' })])
     expect(report).toMatchObject({ valid: 1, rejected: 2 })
     expect(report.rows.find((r) => r.task === 'anchor')).toMatchObject({ correctIndependent: 1 })
+  })
+
+  it('counts guesses separately from an explicit request for the reference', () => {
+    const data = (selection: string) => ({
+      task: 'trace',
+      answers: { possibilities: 'two', selection, total: 'two' },
+    })
+    const report = summarize([
+      current(data('wait')),
+      current(data('last')),
+      current(data('unsure')),
+      file(data('wait')),
+    ])
+    expect(report).toMatchObject({ valid: 3, rejected: 1, assumesLink: 1 })
+    expect(formatSummary(report)).toContain('Linked by amount alone · 1 of 3')
   })
 
   it('keeps unrated correct sessions in time statistics while suppressing tiny rating groups', () => {

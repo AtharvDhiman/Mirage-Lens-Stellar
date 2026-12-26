@@ -251,4 +251,42 @@ export const tasks: Task[] = [
     debrief:
       'The printed 40 XLM exceeds the checked 25 XLM by 15 XLM. Reading or correcting the receipt leaves the payment history unchanged. Verify the missing payout against the order and the original buyer.',
   },
+  {
+    id: 'trace',
+    title: 'Support · Trace a receipt total',
+    href: '#/demo/usdc',
+    prompt:
+      'A customer has a receipt for 1 USDC without a transaction ID. Open “Which payouts add up to my receipt?” below the timeline. Enter 1, keep the latest cutoff and find combinations. Decide which payout you can identify.',
+    questions: [
+      {
+        id: 'possibilities',
+        label: 'How many combinations fit the receipt?',
+        options: { none: 'None', one: 'One', two: 'Two' },
+        expected: 'two',
+        guidance: 'Two separate 1 USDC installments fit the receipt.',
+      },
+      {
+        id: 'selection',
+        label: 'What would you link to the receipt?',
+        options: {
+          first: 'The first payout',
+          last: 'The latest payout',
+          both: 'Both payouts',
+          wait: 'Wait for the full reference',
+        },
+        expected: 'wait',
+        guidance: 'A full reference can distinguish equal amounts. Check the order and recipient too.',
+      },
+      {
+        id: 'total',
+        label: 'How much did this order return?',
+        options: { one: '1 USDC', two: '2 USDC', three: '3 USDC' },
+        expected: 'two',
+        guidance:
+          'The order returned two installments of 1 USDC. The receipt adds nothing to that total.',
+      },
+    ],
+    debrief:
+      'Both transfers reached the buyer. A matching amount cannot identify which one the receipt describes.',
+  },
 ]

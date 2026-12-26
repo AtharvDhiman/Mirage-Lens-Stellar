@@ -40,3 +40,9 @@ The labels, account routing data and source pixels are excluded from publication
 A later Chromium regression run on the [earlier public sample](PUBLIC-RECORDS.md) returned 114 of 116 instead of 115. One additional record went to review. The capture ended immediately after a refund caption, following multiple complete refund rows. Requiring a direction after every caption hid the complete earlier rows.
 
 The reader now preserves the earlier evidence and warns about the cutoff. A trailing caption alone still requires review. A failed, disputed or conflicting row cannot use the cutoff rule. The [browser check](../tests/activity.spec.ts) verifies the warning, source navigation and unchanged Stellar amount. The [unit checks](../tests/payment-language.test.ts) cover a lone cutoff, an unfinished middle row and a failed caption. The known example passed with its earlier entries and the new warning. It is now a regression case.
+
+## Faint list follow-up
+
+The original evaluation left one control unreadable. A second OCR pass with local contrast correction at the original dimensions recovered both direction labels and the fee heading. The update accepts a complete alternative reading with its source boxes only when the original is weak and the new list meets strict context and confidence checks. A visible refund or dispute cue blocks this fallback. See the [reader](../src/scan/reader.ts) and [negative controls](../tests/segmentation.test.ts).
+
+On the same Europe images, the updated Chromium activity check matched **33/33** full views and **33/33** cropped views. Each included 13 positives and 20 controls. Seven unavailable pages keep coverage at **33/40 (82.5%)**. These are reviewed regression cases, with one newly recovered control. They do not add independent records. The American host rerun retained **115/116** (115/120 selected, 57/58 positives, no false positives). The missed positive remains unresolved.

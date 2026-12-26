@@ -743,6 +743,56 @@ details[open] > summary {
 .more {
   padding: 18px 24px;
 }
+.trace p {
+  margin-top: 12px;
+  max-width: 80ch;
+}
+.trace form,
+.trace-path {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.trace label {
+  display: grid;
+  flex: 1 1 194px;
+  min-width: 0;
+  gap: 6px;
+  font-size: 13px;
+}
+.trace input,
+.trace select {
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+  height: 46px;
+}
+.trace-output {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hair);
+  overflow-wrap: anywhere;
+}
+.trace-output strong {
+  color: var(--green);
+}
+.trace-path {
+  align-items: center;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.trace-path button {
+  max-width: 100%;
+  flex-wrap: wrap;
+  text-align: left;
+}
+.trace-path span {
+  min-width: 0;
+}
+.trace-path small {
+  color: var(--soft);
+}
 .ref {
   margin-top: 10px;
   color: var(--ink);

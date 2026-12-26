@@ -4,7 +4,7 @@ import { badgeCrop, findBadges, readBadge } from './badge'
 import { boostInk } from './ink'
 import { receiptContext, withExtraClues, type Context } from './receipt-context'
 
-function enhancedCopy(input: HTMLCanvasElement) {
+function enhancedCopy(input: HTMLCanvasElement, nativeSize = false) {
   const { width, height } = input
   const pixels = input.getContext('2d')!.getImageData(0, 0, width, height)
   boostInk(pixels.data, width, height)
@@ -12,6 +12,7 @@ function enhancedCopy(input: HTMLCanvasElement) {
   flat.width = width
   flat.height = height
   flat.getContext('2d')!.putImageData(pixels, 0, 0)
+  if (nativeSize) return flat
   const scale = Math.min(1.85, Math.sqrt(2_800_000 / (width * height)))
   const work = document.createElement('canvas')
   work.width = Math.round(width * scale)
@@ -28,6 +29,46 @@ async function encodeCopy(copy: HTMLCanvasElement, signal: AbortSignal) {
   } finally {
     copy.width = 0
   }
+}
+
+// A faded activity list may look like scattered punctuation in block OCR.
+// Never replace an existing status, a disputed line or a Stellar receipt.
+const protectedText =
+  /\b(?:stellar|xlm|usdc|wallet|transaction hash|installment|invoice|sub ?total|cash|change|dispute\w*|revers\w*|refund\w*|chargeback|pending|rejected|denied|failed|voided|cancelled|canceled|reimbursement|approved|g[a-z2-7]{55}|[a-f0-9]{64})\b/i
+
+type Reading = Pick<Page, 'text' | 'confidence'>
+export function tryActivityRead(page: Reading, clues?: Context) {
+  return (
+    page.confidence < 55 &&
+    page.text.split('\n').filter((line) => line.trim()).length >= 3 &&
+    !clues?.operation &&
+    !clues?.badge &&
+    !clues?.stage &&
+    !clues?.history &&
+    !clues?.refund &&
+    !clues?.change &&
+    !protectedText.test(page.text)
+  )
+}
+
+export function recoveredActivity(retry: Reading) {
+  if (
+    !(retry.confidence >= 85) ||
+    protectedText.test(retry.text) ||
+    !/\b(?:payment processor|payment processing|host|platform) fees?\b/i.test(retry.text) ||
+    !/\bpaid by\b/i.test(retry.text) ||
+    !/\breceived by\b/i.test(retry.text)
+  )
+    return
+  const clues = receiptContext(retry.text)
+  if (
+    !clues.operation &&
+    !clues.refund &&
+    !clues.change &&
+    clues.history === 'No refund visible' &&
+    (clues.activity?.movements ?? 0) >= 2
+  )
+    return clues
 }
 
 // The pinned Tesseract.js 7 worker protocol allows immediate cancellation,
@@ -162,6 +203,31 @@ export async function recognize(
               badge,
               labelCrop: { ...boxes[0], confidence: alt.confidence, text: alt.text.trim() },
             }
+        }
+      } catch {
+        signal.throwIfAborted()
+      }
+    }
+    // Keep the entire alternate reading together, including its line boxes.
+    // Native dimensions map each recovered line back to the original pixels.
+    if (
+      canvas.width > canvas.height &&
+      canvas.height >= 420 &&
+      area <= 2_800_000 &&
+      tryActivityRead(page, signals)
+    ) {
+      try {
+        progress('Checking faint activity lines…')
+        await send('setParameters', { params: { tessedit_pageseg_mode: '6', user_defined_dpi: '250' } })
+        const retry = await send<Page>('recognize', {
+          image: await encodeCopy(enhancedCopy(canvas, true), signal),
+          options: {},
+          output: { text: true, blocks: true },
+        })
+        const recovered = recoveredActivity(retry)
+        if (recovered && retry.blocks?.length) {
+          page = retry
+          signals = recovered
         }
       } catch {
         signal.throwIfAborted()

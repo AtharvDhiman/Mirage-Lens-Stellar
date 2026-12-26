@@ -13,6 +13,7 @@ import {
   readEvidenceState,
   decodeOrder,
   rpcCall,
+  RpcBackoff,
   network,
   type Order,
   type Entries,
@@ -551,9 +552,19 @@ export async function byHash(h: string, signal?: AbortSignal) {
 export async function live(
   id: string,
   extra: string[] = [],
-  signal?: AbortSignal,
+  cancel?: AbortSignal,
   call: Transport = rpcCall,
 ) {
+  // Up to 34 ledgers and 48 receipts share this budget, including both
+  // snapshots and any per-request retries. Never turn a global stop into
+  // a string of individual missing receipts or a partial verdict.
+  const budget = AbortSignal.timeout(90000)
+  const signal = cancel ? AbortSignal.any([cancel, budget]) : budget
+  const checkStop = (error: unknown) => {
+    signal.throwIfAborted()
+    if (error instanceof RpcBackoff) throw error
+  }
+  signal.throwIfAborted()
   const { order, state } = await readEvidenceState(id, signal, call)
   const ledgers = [
     ...new Set(
@@ -566,8 +577,8 @@ export async function live(
   for (const seq of ledgers) {
     try {
       for (const h of await findEvents(id, seq, signal, call)) hashes.add(h)
-    } catch {
-      signal?.throwIfAborted()
+    } catch (e) {
+      checkStop(e)
       errors.push('Ledger ' + seq + ' event lookup unavailable')
     }
   }
@@ -576,11 +587,12 @@ export async function live(
     try {
       proofs.push(await receipt(h, signal, call))
     } catch (e) {
-      signal?.throwIfAborted()
+      checkStop(e)
       errors.push(h.slice(0, 8) + ' · ' + (e instanceof Error ? e.message : 'unavailable'))
     }
   }
   const latest = await readEvidenceState(id, signal, call)
+  signal.throwIfAborted()
   if (
     latest.state.latestLedger < state.latestLedger ||
     latest.state.entries.length !== state.entries.length ||

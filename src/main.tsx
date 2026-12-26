@@ -52,6 +52,7 @@ import type { Ledger } from './scan/claims'
 import raw from '../evidence/testnet/bundle.json'
 import circle from '../evidence/testnet/usdc.json'
 import varial from '../evidence/varial/manifest.json'
+import TracePanel from './TracePanel'
 import OpticalStack from './OpticalStack'
 import './style.css'
 import './mobile.css'
@@ -952,6 +953,15 @@ function Investigation({
         </div>
         {row && <Detail row={row} amount={value(row)} unit={unit} order={o} archived={archived} />}
       </div>
+      <TracePanel
+        report={r}
+        inspect={(index) => {
+          setSelected(index)
+          const detail = document.getElementById('detail')
+          detail?.focus({ preventScroll: true })
+          detail?.scrollIntoView({ block: 'center' })
+        }}
+      />
       <details id="parties" className="panel more">
         <summary>Order, parties &amp; asset details</summary>
         <Ref name="Order" id={o.id} />

@@ -1,7 +1,7 @@
 // Train a compact six-class softmax model locally from the bundled examples.
 // Receipt text never updates its weights or vocabulary.
 import examples from './status-examples.json'
-import { mixedStatus } from './claims'
+import { administrativeText, mixedStatus, outboundWording } from './claims'
 
 type Label = keyof typeof examples
 type Vector = [number, number][]
@@ -66,6 +66,86 @@ function encode(line: string, train = false): Vector {
       /\b(?:my|your|buyer|client|customer|recipient|account|wallet|balance|you|i)\b/.test(sentence),
   )
   role('conditional', /\b(?:if|could|would|might|whether|should|maybe|possibly)\b/.test(sentence))
+  // A word or character fragment cannot distinguish receiving a request from
+  // receiving the money. Share semantic features across verbs and word order.
+  // The same bundled examples learn the weight of each cue for every class.
+  const event = (name: string, matched: boolean) => {
+    if (matched) put('event:' + name, 1.6)
+  }
+  const decline =
+    /\b(?:denied|rejected|refused|declined|blocked|unsuccessful|without success|couldnt refund|wouldnt accept|failed|turned down|said no|not successful|not granted|no (?:refund|credit|payment) granted)\b/.test(
+      sentence,
+    )
+  const withdrawal =
+    /\b(?:reversed|reversal|cancellation|called off|took back|taken back|(?:transfer|payment|transaction) (?:was |has been )?returned|undone|undid|revoked|annulled|voided|withdrew|withdrawn|returned to sender|clawed back|recalled|reclaimed|cancelled|canceled|rescinded|to undo|to reverse)\b/.test(
+      sentence,
+    )
+  const filing = /\b(?:request|claim|application|appeal|case|filing|ticket)\b/.test(sentence)
+  const receipt = /\b(?:received|acknowledged|logged|submitted|recorded|filed|opened|registered)\b/.test(
+    sentence,
+  )
+  const consent =
+    (filing && /\bsuccessful\b/.test(sentence)) ||
+    /\b(?:authori[sz]ed|consent|permission|approved|approval|sign off|agreed|agrees|green light|granted|cleared (?:.{1,25} )?for|ok to|said yes|qualifies for)\b/.test(
+      sentence,
+    )
+  const settled =
+    /\b(?:added (?:back )?to|available (?:in|to spend)|spendable|(?:now |back )in (?:your|my) (?:wallet|account|bank)|(?:just )?hit (?:your|my)|funded with|(?:wallet|account) shows|balance (?:now )?(?:shows|includes|reflects|went up|rose))\b/.test(
+      sentence,
+    ) ||
+    /\b(?:paid|settled|credited|complete|completed|posted|landed|arrived|cleared(?! (?:for|by|the))|deposited|refunded|confirm(?:s|ed)? receipt|balance (?:restored|increased))\b/.test(
+      sentence,
+    )
+  const uncertain =
+    /\?|\b(?:if|may|whether|might|could|should|perhaps|possibly|promised?|promises|expected|unconfirmed|unsure|not|never|no|tomorrow|next week|will|scheduled|pending)\b/.test(
+      sentence,
+    )
+  const buyer = /\b(?:you|your|buyer|customer|recipient|my|me|shopper|client)\b/
+  const delivered =
+    /\b(?:sent|returned|transferred|delivered|paid)\b/.test(sentence) &&
+    (buyer.test(destination) ||
+      /\b(?:sent|paid|repaid) (?:the )?(?:customer|buyer|you|me)\b/.test(sentence))
+  const outbound = outboundWording(sentence)
+  const context = administrativeText(sentence)
+  const conflict = ((settled || consent) && decline) || mixedStatus(sentence)
+  event('decline', decline && !conflict)
+  event('withdrawal', withdrawal)
+  event('conflict', conflict)
+  event('filing', filing && receipt)
+  event(
+    'progress',
+    !consent &&
+      !decline &&
+      !withdrawal &&
+      !settled &&
+      /\b(?:in transit|in progress|on (?:the|its) way|being processed|processing|en route|started|initiated|pending|under review|reviewing|headed to|waiting for|asked|registered|requested|queued|in flight|awaiting|request (?:is )?open)\b/.test(
+        sentence,
+      ),
+  )
+  event('permission', consent && !withdrawal && !conflict)
+  event('question', uncertain && !decline && !consent)
+  event(
+    'settlement',
+    (settled || delivered || /\breceived\b/.test(sentence)) &&
+      !filing &&
+      !consent &&
+      !decline &&
+      !withdrawal &&
+      !uncertain &&
+      !conflict &&
+      !outbound &&
+      !context,
+  )
+  event(
+    'topic',
+    context ||
+      (outbound && !filing) ||
+      (!decline &&
+        !settled &&
+        /\b(?:regarding|about|summary|details|reference|information|history|inquiry|options|receipt copy|policy|terms|is linked to)\b/.test(
+          sentence,
+        )),
+  )
   const words = normalizeStatus(line).split(' ').filter(Boolean)
   for (const [i, word] of words.entries()) {
     put('w:' + word, 1)
@@ -146,6 +226,7 @@ export function reviewText(raw: string) {
     return 'Unclear'
   if (
     mixedStatus(raw) ||
+    administrativeText(raw.slice(0, 500).toLowerCase().replace(/\s+/g, ' ')) ||
     uncertain ||
     prediction === 'Paid' ||
     prediction === 'Unclear' ||

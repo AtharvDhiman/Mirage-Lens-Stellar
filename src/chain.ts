@@ -71,6 +71,19 @@ export const sym = (s: string) => xdr.ScVal.scvSymbol(s)
 export const derive = (buyer: string, merchant: string, nonce: string) =>
   hex(hash(xdr.ScVal.scvVec([sym('lens_v1'), addr(buyer), addr(merchant), keyVal(nonce)]).toXDR()))
 export type Transport = <T>(method: string, params?: unknown, signal?: AbortSignal) => Promise<T>
+
+// A single receipt may be unavailable while its neighbors still verify. A
+// rate limit or explicit backoff instead applies to the whole lookup.
+export class RpcBackoff extends Error {
+  constructor(status: number, after?: string | null) {
+    const seconds = after && /^\d{1,5}$/.test(after) ? Number(after) : 0
+    const hint = seconds
+      ? 'retry in ' + seconds + (seconds === 1 ? ' second' : ' seconds')
+      : 'retry later'
+    super('Testnet HTTP ' + status + ' · ' + hint)
+  }
+}
+
 // A transient transport error can interrupt a long verification. Retry only
 // named, read-only lookups once, within the original deadline.
 const retryableReads = new Set(['getNetwork', 'getLedgerEntries', 'getEvents', 'getTransaction'])
@@ -120,8 +133,14 @@ export async function rpcCall<T>(method: string, params?: unknown, signal?: Abor
     deadline.throwIfAborted()
     response = await send()
   }
-  if (!response.ok) throw Error('Testnet HTTP ' + response.status + ' · retry later')
+  deadline.throwIfAborted()
+  if (!response.ok) {
+    const after = response.headers?.get('Retry-After')
+    if (response.status === 429 || after != null) throw new RpcBackoff(response.status, after)
+    throw Error('Testnet HTTP ' + response.status + ' · retry later')
+  }
   const data = await response.json()
+  deadline.throwIfAborted()
   if (data.error || !data.result)
     throw Error('Testnet ' + method + ' unavailable · ' + (data.error?.message ?? 'invalid response'))
   return data.result

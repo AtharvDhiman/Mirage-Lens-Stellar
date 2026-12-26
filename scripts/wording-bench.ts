@@ -2,6 +2,7 @@ import { chromium, webkit } from '@playwright/test'
 import { createCanvas } from '@napi-rs/canvas'
 import { strict as assert } from 'node:assert'
 import { score, holdout } from './status-score'
+import { externalStage } from '../src/scan/external-stage'
 import { parse } from '../src/scan/claims'
 
 const base = new URL(process.env.LENS_URL ?? 'http://127.0.0.1:4173/Mirage-Lens-Stellar/')
@@ -59,9 +60,15 @@ for (const engine of [chromium, webkit]) {
       for (let j = 0; j < batch.length; j++) {
         await page.getByLabel('Source image').selectOption(String(j))
         const line = await page.getByTestId('ocr-text').innerText()
-        const current = await page.locator('.scan dt').first().innerText()
-        if (current !== 'OCR · ' + parse(line).status)
+        // The summary can describe the whole document. Compare the actual
+        // selected OCR line to its own status, including non-Stellar rails.
+        const current = await page.getByTestId('ocr-text').getAttribute('data-ocr-status')
+        if (current !== parse(line).status)
           throw Error('Status differs from local build on row ' + (i + j))
+        const stage = parse(line).status === 'Other rail' ? externalStage(line) : undefined
+        const note = page.getByTestId('external-stage')
+        if (stage) assert.equal(await note.getAttribute('data-stage'), stage)
+        else assert.equal(await note.count(), 0)
         if ((await page.getByLabel('Source line').locator('option').count()) > 1) wrap++
         lines.push(line)
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

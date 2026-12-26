@@ -46,7 +46,11 @@ function parse(text: string) {
   const { task: taskId, device, barrier, outcome, answers, elapsedSeconds: seconds } = data
   const task = tasks.find((t) => t.id === taskId)
   if (!task || !code(devices, device) || !code(barriers, barrier)) return
-  if (legacy && (task.id === 'scan' || task.id === 'anchor' || barrier === 'scan')) return
+  if (
+    legacy &&
+    (task.id === 'scan' || task.id === 'anchor' || task.id === 'trace' || barrier === 'scan')
+  )
+    return
   if (!code(answeredOutcomes, outcome) && !code(stoppedOutcomes, outcome)) return
   const answered = code(answeredOutcomes, outcome)
   if (
@@ -85,6 +89,7 @@ function parse(text: string) {
     wrong,
     unsure,
     closed: task.id === 'buyer' && answers.ticket === 'close',
+    assumesLink: task.id === 'trace' && ['first', 'last', 'both'].includes(String(answers.selection)),
     trustsText: task.id === 'scan' && (answers.proof === 'image' || answers.proof === 'edit'),
     // Group by task, then by validated response values in fixed order. Never emit these keys.
     pattern: JSON.stringify([
@@ -136,6 +141,7 @@ export function summarize(files: Iterable<string>) {
     rejected: 0,
     unsafeClosures: 0,
     trustsText: 0,
+    assumesLink: 0,
     devices: zeros(devices),
     barriers: zeros(barriers),
   }
@@ -153,6 +159,7 @@ export function summarize(files: Iterable<string>) {
     report.devices[response.device]++
     report.barriers[response.barrier]++
     if (response.closed) report.unsafeClosures++
+    if (response.assumesLink) report.assumesLink++
     if (response.trustsText) report.trustsText++
     // Coinciding exports might come from different people. Count every valid file,
     // but identical patterns cannot unlock or dominate a median.
@@ -261,6 +268,15 @@ export function formatSummary(report: ReturnType<typeof summarize>) {
         (buyer.independent + buyer.assisted) +
         ' buyer responses' +
         (report.unsafeClosures ? ' · Review before expanding the pilot.' : ''),
+    )
+  const trace = report.rows.find((r) => r.task === 'trace')
+  if (trace && trace.independent + trace.assisted > 0)
+    lines.push(
+      'Linked by amount alone · ' +
+        report.assumesLink +
+        ' of ' +
+        (trace.independent + trace.assisted) +
+        ' trace responses',
     )
   const scanner = report.rows.find((r) => r.task === 'scan')
   if (scanner && scanner.independent + scanner.assisted > 0)

@@ -7,6 +7,7 @@ import ActivityMap from './ActivityMap'
 import { ContextNote } from './ContextNote'
 import ReferenceCheck from './ReferenceCheck'
 import { Assist } from './Assist'
+import { externalStage, externalNames } from './external-stage'
 import { Wording } from './Wording'
 import { matchPayout } from './payout-match'
 import { DEMO } from '../chain'
@@ -23,6 +24,27 @@ import {
 import { decode, validateBatch } from './images'
 import { recognize } from './reader'
 import './scan.css'
+
+function OtherPayment({ line }: { line: string }) {
+  const stage = externalStage(line)
+  if (!stage) return null
+  return (
+    <div className="context-note" data-testid="external-stage" data-stage={stage}>
+      <div>
+        <strong>Bank, card or transfer wording</strong>
+        <span>{externalNames[stage]}</span>
+      </div>
+      <p>
+        {stage === 'Paid'
+          ? 'The line describes a credit. Check the original statement for a matching deposit and any later reversal.'
+          : stage === 'Initiated' || stage === 'Approved'
+            ? 'Ask for the transfer reference and check the destination account for a separate credit.'
+            : 'Confirm the latest status with the payment provider.'}{' '}
+        This line cannot establish a Stellar payment.
+      </p>
+    </div>
+  )
+}
 
 type Sheet = {
   file: File
@@ -63,9 +85,10 @@ function Evidence({
   const original = { ...row.claim }
   for (const field of editable) original[field] ||= result[field]
   const saved = sheet.edits[index] ?? original
-  const external = sheet.signals?.stage && !saved.asset && !sheet.edits[index]
+  const otherRail = row.claim.status === 'Other rail' && !!externalStage(row.raw)
+  const external = !otherRail && sheet.signals?.stage && !saved.asset && !sheet.edits[index]
   const history = sheet.signals?.history
-  const match = external || history ? undefined : matchPayout(saved, ledger, conflicts)
+  const match = otherRail || external || history ? undefined : matchPayout(saved, ledger, conflicts)
   const [draft, setDraft] = useState(saved)
   const update = (key: keyof Claim, value: string) => setDraft({ ...draft, [key]: value })
   useEffect(() => {
@@ -114,7 +137,7 @@ function Evidence({
       <div className="scan-pad">
         <h4>Original line</h4>
         <canvas role="img" aria-label="Selected line in the original image" ref={crop} />
-        <p data-testid="ocr-text" className="scan-raw">
+        <p data-testid="ocr-text" data-ocr-status={row.claim.status} className="scan-raw">
           {row.raw || 'No readable text'}
         </p>
         <small>
@@ -144,6 +167,7 @@ function Evidence({
           <p>Raw OCR, up to 80 lines</p>
           <pre>{sheet.lines.map((line) => line.raw).join('\n')}</pre>
         </details>
+        {otherRail && <OtherPayment line={row.raw} />}
         <Wording row={row} />
         <Assist row={row} crop={() => crop.current} />
       </div>
@@ -173,7 +197,9 @@ function Evidence({
             ? 'This activity describes a provider record. Verify a separate Stellar reference before closing the case.'
             : external
               ? 'No Stellar payment amount is attached to this status. The returned total stays unchanged.'
-              : comparison(saved, ledger)}
+              : otherRail
+                ? 'The printed line identifies an external payment method. Even a correction cannot link it to a Stellar payout.'
+                : comparison(saved, ledger)}
         </p>
         {match && (
           <div className="payout-match" data-testid="payout-match">

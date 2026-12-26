@@ -34,6 +34,9 @@ Keep this table out of view until the debrief. The answer codes refer to [the ta
 | Merchant · Equal payouts | Identifies distinct installment IDs, 2 USDC returned against 2 approved and a 1 USDC net cost. | `payouts=separate`, `net=one` |
 | Support · Check a provider report | Compares the fictional mixed refund in the scanner. Checks the outside payment independently and excludes the fee. | `matched=xlm25`, `action=check`, `fees=none` |
 | Buyer · Read a scan | Compares the sample receipt claim with the checked return. Requires a verified payout to the buyer for the difference. | `claim=xlm40`, `returned=xlm25`, `proof=payout` |
+| [Support · Trace a receipt total](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/study/trace) | Uses the 1 USDC example. Both payouts fit. Wait for a complete reference before linking the image. | `possibilities=two`, `selection=wait`, `total=two` |
+
+The trace summary flags choosing the first, latest or both transfers by amount alone. Count a request for more evidence separately from an unsure response. This task tests comprehension of ambiguity.
 
 The scanner exercise measures comprehension of a discrepancy. It cannot establish model accuracy or real customer outcomes. **Check a refund**, **Save evidence** and **Read a scan** use the same partial order. Assign only one of them to each first-time volunteer to prevent answers from carrying over.
 

@@ -199,6 +199,24 @@ test('scanner exercise separates the receipt claim from the checked return witho
   await expect(page.locator('.study pre')).toHaveCount(0)
 })
 
+test('trace exercise leaves consent optional and exports only study codes', async ({ page }) => {
+  await page.goto('#/study/trace')
+  await expect(page.getByLabel('Which task will you try?')).toHaveValue('trace')
+  await expect(page.getByRole('checkbox')).not.toBeChecked()
+  await page.getByLabel('Which device are you using?').selectOption('phone')
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Start task' }).tap()
+  await openExample(page, '#/demo/usdc')
+  await page.getByLabel('How many combinations').selectOption('two')
+  await page.getByLabel('What would you link').selectOption('wait')
+  await page.getByLabel('How much did this order').selectOption('two')
+  await page.getByRole('button', { name: 'Record answers' }).tap()
+  expect(await review(page, 'independent', 'none')).toMatchObject({
+    task: 'trace',
+    answers: { possibilities: 'two', selection: 'wait', total: 'two' },
+  })
+})
+
 test('the anchor exercise deep link preselects only the task and keeps consent optional', async ({
   page,
 }) => {
