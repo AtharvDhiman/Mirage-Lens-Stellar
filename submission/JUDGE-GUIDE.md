@@ -14,6 +14,17 @@
 
 Use **Dispute pack → Masked JSON** on the final step to inspect both installments without disclosing full references. **Print / PDF** and **Copy support message** use the masked report. **Share full public proof** exposes linkable public activity.
 
+## A second minute for a support team
+
+Open [Reconcile payout tickets](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/settlement). This path works for ordinary classic payments outside the Mirage contract. The six tickets are fictional. All six payments came from [one real Testnet transaction](https://stellar.expert/explorer/testnet/tx/ebaf2fad6159d28b603e7327ab12ed4e56a5ee7a87012d44f6253595b7b7eb77).
+
+1. Expand **Why one hash can hide six payments**. The same six payments form one group by hash, four by hash and amount, five after adding parties and asset, and six with operation IDs. Inspect the two 7 XLM payments to the same account.
+2. Compare **R-102** and **R-103**. Both point to operation `27725474184568835`. Each shows an unknown difference. The evidence cannot be assigned twice. Compare **R-101** where two distinct payments total 10 XLM.
+3. Select **Check live payments**. When Horizon history is available, expect six verified operations, two matched tickets and four exceptions. Open **R-104** for the 2 XLM shortfall and **R-105** for the wrong recipient. Export **Masked results**. Ticket file line numbers allow a local join.
+4. For a fresh import use [these tickets](../evidence/settlement/tickets.csv) and [these allocations](../evidence/settlement/payouts.csv). Append `PRIOR` with the hash and operation ID from the first payout row in place of its ticket alias on a new row. Check again. The previous match on R-101 should be held as **Already allocated**.
+
+[Browser screenshot](screenshots/settlement.png) · [Review method](../docs/MERCHANT-RESEARCH.md) · [Command-line check](../docs/SETTLEMENT-CLI.md) · [Optional first-attempt task](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/study/batch)
+
 ## Check the public record
 
 Open [Verify on Testnet](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify) and select **Recheck partial case**, then **Recheck completed case**. These actions read the network. Allow time for RPC responses. On an individual order link below, select **Check on Testnet** to start.

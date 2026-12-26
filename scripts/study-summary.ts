@@ -48,7 +48,11 @@ function parse(text: string) {
   if (!task || !code(devices, device) || !code(barriers, barrier)) return
   if (
     legacy &&
-    (task.id === 'scan' || task.id === 'anchor' || task.id === 'trace' || barrier === 'scan')
+    (task.id === 'scan' ||
+      task.id === 'anchor' ||
+      task.id === 'trace' ||
+      task.id === 'batch' ||
+      barrier === 'scan')
   )
     return
   if (!code(answeredOutcomes, outcome) && !code(stoppedOutcomes, outcome)) return

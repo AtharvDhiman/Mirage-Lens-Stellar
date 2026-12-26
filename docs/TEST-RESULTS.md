@@ -1,5 +1,12 @@
 # Test results
 
+## 26 December 2026 · Classic Stellar payment reconciliation
+
+- On [ledger 6,455,340](https://stellar.expert/explorer/testnet/tx/ebaf2fad6159d28b603e7327ab12ed4e56a5ee7a87012d44f6253595b7b7eb77) six classic XLM payments transferred 30 Testnet XLM. The [captured payments](../evidence/settlement/batch.json) are real Testnet operations. The [tickets](../evidence/settlement/tickets.csv) and [allocations](../evidence/settlement/payouts.csv) are fictional.
+- Both Chromium and WebKit loaded the replay and fetched the six operations from live Horizon. Each browser found four exceptions across six tickets after importing the sample, then downloaded the masked results. The [CLI](SETTLEMENT-CLI.md) reproduced the live results. [Automated browser tests](../tests/settlement.spec.ts) separately use controlled HTTP responses to exercise missing access, cancellation, privacy and narrow layouts.
+- [Twelve controlled batches](MERCHANT-RESEARCH.md#compare-review-methods) supplied ten positive and ten negative decisions. The batch checker matched all 20 labels and passed 84 ordering checks. These are software checks. No real customer accuracy or pilot time savings are implied.
+- The unit suite passed 551 tests across 38 files. All 82 browser checks passed locally across Chromium and WebKit. The default Rust suite passed 14 tests, and the optional [compiled scale check](SCALE.md) separately passed with 1,024 local orders and 10,240 attempted writes. Live rechecks confirmed the earlier XLM and USDC orders and the Varial full refund. The contract Wasm digest was unchanged.
+
 ## 26 December 2026 · Activity reader follow-up
 
 - 423 unit tests across 30 files passed, including [file validation and cancellation](IMAGE-HANDLING.md), status direction checks and clipped payment lists.

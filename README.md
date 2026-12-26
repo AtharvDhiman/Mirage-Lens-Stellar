@@ -8,6 +8,16 @@ The first order shows **25 XLM returned and 15 outstanding**. Open the included 
 
 [Scan a sample receipt](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/scan) with **Try sample receipt** to compare a 40 XLM claim with the 25 XLM returned. In the [merchant queue](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/merchant), choose **1 unpaid · View** to isolate the open order and export a masked CSV.
 
+**Support teams can start with their own payment process.** [Check six payouts in one transaction](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/settlement) or [import two sanitized CSV files](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/settlement/import). A wallet support lead can use this read-only Testnet check without changing checkout, connecting a wallet or routing funds through Mirage. Two tickets share one operation, a third falls 2 XLM short and a fourth points to a different recipient. The example combines real [classic Stellar payments](https://stellar.expert/explorer/testnet/tx/ebaf2fad6159d28b603e7327ab12ed4e56a5ee7a87012d44f6253595b7b7eb77) with fictional tickets.
+
+| If you have | Start here | What it can establish |
+| --- | --- | --- |
+| A refund approval and a buyer’s receipt | [Order timeline](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/partial) | The amount credited through the order contract and the outstanding approval. |
+| A ticket export and a payout manifest | [Batch review](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/settlement) · [CLI](docs/SETTLEMENT-CLI.md) | Which payment references support each expected amount and where one operation was claimed twice. |
+| Only a transaction hash | [Find operation IDs](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/settlement/import) | Which classic payments are candidates. Request the allocation record before assigning them to cases. |
+
+**Why operation IDs matter.** Even after comparing sender, recipient, asset and amount, two payments in our six-operation batch look identical. [Compare the grouping keys](docs/MERCHANT-RESEARCH.md) or run `npm run test:settlement` after installation. Across 20 deliberately constructed ticket decisions, isolated operation checks matched 18 labels. Batch review matched 20 because it withheld both conflicting allocations. This measures behavior on controlled cases. No adoption, customer accuracy or time savings are inferred.
+
 **Trace a receipt total.** In the [completed XLM order](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/complete), expand **Which payouts add up to my receipt?** below the timeline. Enter 40 and compare all payouts, then stop at payout 1. In the [USDC order](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/usdc), enter 1 to see why an amount alone cannot identify a transfer. [Method and limits](docs/VERIFICATION.md#trace-a-combined-refund) · [Volunteer task](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/study/trace).
 
 **Try a duplicate refund case.** Open [the scanner](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/scan) and select **Try 3 receipts**. Review the approval, a payment claim and a second copy. Receipt trail pairs each image with at most one checked payout and flags incomplete references. Download a masked comparison for support.

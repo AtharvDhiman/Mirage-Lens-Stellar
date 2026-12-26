@@ -1,6 +1,6 @@
 # Merchant and buyer usability protocol
 
-[Open the volunteer study](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/study) on the device you want to test. This optional pilot uses public Testnet examples and a fictional store receipt. There are no participant results, physical device findings, adoption figures or time savings to report here.
+[Open the volunteer study](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/study) on the device you want to test. This optional pilot uses public Testnet examples and a fictional store receipt. No independent participant results, adoption figures or time savings have been established. For support staff, use the [batch allocation task](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/study/batch) before showing the example answers. The [pilot plan](../docs/MERCHANT-RESEARCH.md) describes a separate comparison with an existing manual process.
 
 ## Preview a task
 

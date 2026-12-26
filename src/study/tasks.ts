@@ -289,4 +289,47 @@ export const tasks: Task[] = [
     debrief:
       'Both transfers reached the buyer. A matching amount cannot identify which one the receipt describes.',
   },
+  {
+    id: 'batch',
+    title: 'Support · Review a payout batch',
+    href: '#/settlement',
+    prompt:
+      'Use only the Testnet replay. Select tickets R-102, R-103, R-104 and R-101 to inspect their evidence. Decide which cases need follow-up. Leave your own files out of this task.',
+    questions: [
+      {
+        id: 'allocation',
+        label: 'How would you handle R-102 and R-103?',
+        options: {
+          both: 'Count the payment for both',
+          first: 'Credit the earlier ticket',
+          hold: 'Hold both for review',
+        },
+        expected: 'hold',
+        guidance:
+          'Both tickets claim the same operation. Ask the payout team which ticket it belongs to.',
+      },
+      {
+        id: 'gap',
+        label: 'How much is unaccounted for on R-104?',
+        options: { none: '0 XLM', two: '2 XLM', seven: '7 XLM', nine: '9 XLM' },
+        expected: 'two',
+        guidance:
+          'R-104 expects 9 XLM and has evidence for 7 XLM. Ask for evidence of the other 2 XLM before considering another payment.',
+      },
+      {
+        id: 'closure',
+        label: 'What is the next step for R-101?',
+        options: {
+          confirm: 'Check approval and allocation',
+          close: 'Close on the amount alone',
+          repay: 'Resend the full amount',
+        },
+        expected: 'confirm',
+        guidance:
+          'Two payments total the expected 10 XLM. Check the original records to confirm they were intended for R-101.',
+      },
+    ],
+    debrief:
+      'One Stellar transaction can contain multiple payments. Check which operation belongs to each ticket before closing it.',
+  },
 ]

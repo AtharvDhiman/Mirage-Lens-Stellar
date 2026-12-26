@@ -55,6 +55,14 @@ The [support pack](../src/pack.ts) includes shortened references and amounts. Di
 
 For XLM, the verifier also decodes the account balances immediately before and after the operation. Sender and recipient deltas must match the token transfer exactly. Network fees occur outside these deltas. For Circle USDC, the issuer, asset contract, operation transfer and both trustline balance changes must agree. The separate [Varial archive](../evidence/varial/) contains a fourth order and has its own signature and balance checker.
 
+## Classic payout review
+
+[Ticket review](../src/settlement/Settlement.tsx) and the [CLI](../scripts/settlement.ts) share a strict CSV reader and an integer-only review function. The independent ticket file supplies the expected accounts, issuer and amount. A separate payout manifest links a ticket to one or more operation IDs. Each full ID remains text, including in the optional history exclusions. The masked report refers back to physical CSV line numbers and preserves amounts.
+
+On explicit lookup the [Horizon client](../src/settlement/rail.ts) checks the Testnet passphrase and retrieves the specified operations with their joined transactions. It recomputes the transaction hash from the envelope, maps the ID to an operation slot, and checks operation and result data. Horizon supplies the inclusion and execution information. This check cannot establish consensus independently, authenticate the manifest or show who owns an account. Unsupported or missing evidence leaves the ticket unresolved.
+
+The batch check sends only operation IDs to Horizon. The optional discovery tool instead sends one transaction hash to enumerate candidate payments. Both disclose the requester’s IP to the service. Files are processed in memory. A repeated operation blocks all of its allocations in the supplied batch. Optional `PRIOR` rows reserve operations already claimed in an earlier batch without looking up those rows. There is no automatic assignment, persistence, signing, help desk mutation or credit toward a Mirage contract order.
+
 ## Additional cross-checks
 
 - The [execution check](VERIFICATION.md) binds each successful host invocation to its ordered events and return value. The ledger reader checks installment IDs, ledgers and running totals before exposing an order to the wallet.

@@ -1,13 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight,
-  ArrowUpRight,
   Check,
   ChevronRight,
   ChevronLeft,
   Clock3,
-  Copy,
   Download,
   FileText,
   ScanLine,
@@ -15,7 +13,6 @@ import {
   Search,
   ArrowDownLeft,
   ArrowUpRight as Purchase,
-  ShieldCheck,
   ImageUp,
   TriangleAlert,
   Maximize2,
@@ -25,11 +22,8 @@ import {
   Scan as FocusFrame,
   CircleCheck,
   Layers2,
-  Printer,
   Activity,
-  RotateCcw,
   X,
-  CircleAlert,
   Ban,
 } from 'lucide-react'
 import '@fontsource-variable/manrope/wght.css'
@@ -38,7 +32,6 @@ import { CONTRACT, XLM, ISSUER, formatAmount as fmt, validParty, isId } from './
 import {
   byHash,
   contractLink,
-  explorer,
   live,
   replay,
   validateBundle,
@@ -46,7 +39,8 @@ import {
   type Decision,
   type Report,
 } from './verify'
-import { download, short, pack } from './pack'
+import { short } from './pack'
+import { Detail, Link, Ref, ReportPanel, titles, utc } from './Evidence'
 import { publicTransaction } from './scan/reference'
 import type { Ledger } from './scan/claims'
 import raw from '../evidence/testnet/bundle.json'
@@ -57,7 +51,8 @@ import OpticalStack from './OpticalStack'
 import './style.css'
 import './mobile.css'
 
-const Scan = lazy(() => import('./scan/Scan')),
+const Settlement = lazy(() => import('./settlement/Settlement')),
+  Scan = lazy(() => import('./scan/Scan')),
   Device = lazy(() => import('./study/Device')),
   Study = lazy(() => import('./study/Study')),
   Desk = lazy(() => import('./wallet/Desk'))
@@ -100,42 +95,6 @@ const lookups = [
 const to = (route: string) => {
   location.hash = '/' + route
 }
-const utc = (s: string) => new Date(s).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
-const Link = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a className="outside" href={href} target="_blank" rel="noreferrer">
-    {children} <ArrowUpRight size={15} />
-  </a>
-)
-function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
-  const [status, set] = useState('')
-  return (
-    <button
-      className="copy"
-      aria-label={label}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text)
-          set('Copied')
-        } catch {
-          set('Select text to copy')
-        }
-        setTimeout(() => set(''), 2000)
-      }}
-    >
-      <Copy size={15} />
-      {status || label}
-    </button>
-  )
-}
-function Ref({ name, id }: { name: string; id: string }) {
-  return (
-    <div className="ref">
-      <span>{name}</span>
-      <code>{id}</code>
-      <CopyButton label={'Copy ' + name} text={id} />
-    </div>
-  )
-}
 function App() {
   const [route, setRoute] = useState(location.hash)
   useEffect(() => {
@@ -147,7 +106,9 @@ function App() {
     return () => window.removeEventListener('hashchange', change)
   }, [])
   const [, page, arg] = route.split('/')
-  const active = ['customer', 'merchant', 'verify', 'scan', 'study', 'device'].includes(page)
+  const active = ['customer', 'merchant', 'verify', 'scan', 'study', 'device', 'settlement'].includes(
+    page,
+  )
     ? page
     : 'demo'
   return (
@@ -168,7 +129,11 @@ function App() {
               <a
                 key={key}
                 aria-label={name}
-                aria-current={key === (active === 'scan' ? 'demo' : active) ? 'page' : undefined}
+                aria-current={
+                  key === (active === 'scan' ? 'demo' : active === 'settlement' ? 'merchant' : active)
+                    ? 'page'
+                    : undefined
+                }
                 href={'#/' + key}
               >
                 {label}
@@ -196,7 +161,9 @@ function App() {
       </header>
       <main className="frame" key={route}>
         <Suspense fallback={<p role="status">Opening tools…</p>}>
-          {active === 'device' ? (
+          {active === 'settlement' ? (
+            <Settlement demo={arg !== 'import'} />
+          ) : active === 'device' ? (
             <Device />
           ) : active === 'study' ? (
             <Study initial={arg} />
@@ -221,6 +188,7 @@ function App() {
       </main>
       <footer className="frame foot">
         <span>Testnet only · No real funds</span>
+        <a href="#/settlement">Check a payout batch</a>
         <a href="#/study">Volunteer study</a>
         <Link href={contractLink}>Contract on Stellar Expert</Link>
         <Link href="https://github.com/AtharvDhiman/Mirage-Lens-Stellar">
@@ -257,6 +225,9 @@ function Demo({ arg, imported }: { arg?: string; imported?: ReturnType<typeof pr
             Did the approved refund reach your wallet? Compare a receipt with the payments on Stellar and
             trace each amount to its transaction.
           </p>
+          <a className="batch-link" href="#/settlement">
+            Check a merchant payout batch <ArrowRight />
+          </a>
         </div>
         <OpticalStack />
       </section>
@@ -457,15 +428,6 @@ function Lookup({ initial }: { initial?: string }) {
       )}
     </>
   )
-}
-const titles: Record<string, string> = {
-  Purchase: 'Original purchase',
-  Approved: 'Refund approved',
-  Included: 'Refund installment',
-  'Wrong wallet': 'Transfer to another wallet',
-  Duplicate: 'Repeated receipt',
-  Pending: 'Refund initiated',
-  Claim: 'Screenshot claims 40 XLM',
 }
 function Case({
   report: r,
@@ -1009,151 +971,6 @@ function Investigation({
         </>
       )}
     </>
-  )
-}
-function Detail({
-  row,
-  amount,
-  unit,
-  order,
-  archived,
-}: {
-  row: Decision
-  amount: string
-  unit: string
-  order: Report['order']
-  archived: boolean
-}) {
-  const p = row.proof,
-    ok = ['Included', 'Purchase', 'Approved'].includes(row.status)
-  return (
-    <aside tabIndex={-1} id="detail" className="panel proof" aria-live="polite">
-      <div className="sectionhead">
-        <div className="kicker">
-          {ok ? <ShieldCheck /> : <CircleAlert />} {ok ? 'EVIDENCE DETAIL' : 'EXCLUDED EVIDENCE'}
-        </div>
-        <span className={ok ? 'positive' : 'warning'}>{row.status}</span>
-      </div>
-      <h2>
-        {ok
-          ? row.status === 'Included'
-            ? amount + ' ' + unit + ' returned'
-            : titles[row.status]
-          : 'Why was this excluded?'}
-      </h2>
-      <p>{row.reason}</p>
-      {p ? (
-        <>
-          <dl>
-            <dt>Source</dt>
-            <dd>
-              {archived ? 'Archived' : 'Live'} · Ledger {p.ledger}
-            </dd>
-            <dt>Operation / event</dt>
-            <dd>
-              {p.op} / {p.event}
-            </dd>
-            <dt>Token movement</dt>
-            <dd>
-              {p.transfer === undefined ? 'None' : 'Event ' + p.transfer + ' · ' + amount + ' ' + unit}
-            </dd>
-            <dt>From</dt>
-            <dd>{short(p.from)}</dd>
-            <dt>To</dt>
-            <dd>{short(p.to)}</dd>
-            {!ok && (
-              <>
-                <dt>Expected buyer</dt>
-                <dd>{short(order.buyer)}</dd>
-              </>
-            )}
-          </dl>
-          <details>
-            <summary>Full transaction details</summary>
-            <Ref name="Transaction" id={p.hash} />
-            <Ref name="From" id={p.from} />
-            <Ref name="To" id={p.to} />
-            {p.kind === 'refund' && <Ref name="Installment" id={p.part} />}
-            {p.transfer !== undefined && (
-              <p>
-                Balance changes in this operation · sender −{amount} {unit}, recipient +{amount} {unit}.
-              </p>
-            )}
-            <p>Network fee {fmt(p.fee)} XLM excluded. Indexes start at 0.</p>
-          </details>
-          <Link href={explorer(p.hash)}>View transaction on Stellar Expert</Link>
-        </>
-      ) : (
-        <div className="claim">
-          <FileText />
-          Synthetic receipt · {amount} {unit} <br />
-          No matching installment
-        </div>
-      )}
-    </aside>
-  )
-}
-function ReportPanel({ report, at, archive }: { report: Report; at: string; archive?: Bundle }) {
-  const data = pack(report, utc(at), archive ? 'Archived replay' : 'Testnet lookup')
-  return (
-    <section tabIndex={-1} className="panel report" id="report">
-      <div className="kicker">
-        <FileText /> SUPPORT REPORT
-      </div>
-      <h2>Dispute pack</h2>
-      <p>{data.message}</p>
-      <small>When saving a PDF, turn off browser headers and footers to omit the page URL.</small>
-      <div className="actions">
-        <CopyButton label="Copy support message" text={data.message} />
-        <button onClick={() => window.print()}>
-          <Printer />
-          Print / PDF
-        </button>
-        <button onClick={() => download(data, 'masked-refund.json')}>
-          <Download />
-          Masked JSON
-        </button>
-      </div>
-      <details>
-        <summary>Share full public proof</summary>
-        <p>
-          Contains full public addresses, order IDs and transaction references. Anyone can link this
-          activity. Images and OCR text stay private.
-        </p>
-        <button
-          onClick={() =>
-            download(
-              archive ?? {
-                version: 1,
-                contract: CONTRACT,
-                order: report.order.id,
-                hashes: report.rows.map((r) => r.proof?.hash),
-              },
-              'public-proof.json',
-            )
-          }
-        >
-          {archive
-            ? report.order.asset === XLM
-              ? 'Export both replay cases'
-              : 'Export USDC replay'
-            : 'Export live references'}
-        </button>
-      </details>
-      <a
-        className="reset"
-        href="#/demo/partial"
-        onClick={(e) => {
-          if (location.hash === '#/demo/partial') {
-            e.preventDefault()
-            location.reload()
-          }
-        }}
-      >
-        <RotateCcw />
-        Reset investigation
-      </a>
-    </section>
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)

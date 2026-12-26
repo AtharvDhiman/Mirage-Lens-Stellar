@@ -14,7 +14,7 @@
     "test": "vitest run --maxWorkers=1",
     "format": "prettier --write src scripts tests *.ts *.js *.json index.html",
     "format:check": "prettier --check src scripts tests *.ts *.js *.json index.html",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:settlement && npm run build",
     "build:contract": "node scripts/contract.mjs build",
     "test:contracts": "node scripts/contract.mjs test",
     "test:e2e": "playwright test",
@@ -33,7 +33,9 @@
     "test:platforms": "tsx scripts/platforms.ts",
     "test:records": "tsx scripts/records.ts",
     "test:replay-load": "tsx scripts/replay-load.ts",
-    "study:summary": "tsx scripts/study-summary.ts"
+    "study:summary": "tsx scripts/study-summary.ts",
+    "settlement": "tsx scripts/settlement.ts",
+    "test:settlement": "tsx scripts/settlement-bench.ts"
   },
   "repository": {
     "type": "git",

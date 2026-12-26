@@ -186,6 +186,15 @@ nav a[aria-current]::after {
   height: 1px;
   background: currentColor;
 }
+.batch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 530;
+}
 .brand:hover,
 nav a:hover {
   text-decoration: none;

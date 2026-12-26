@@ -237,3 +237,52 @@ test('the anchor exercise deep link preselects only the task and keeps consent o
     answers: { matched: 'xlm25', action: 'check', fees: 'none' },
   })
 })
+
+test('batch volunteers inspect allocations and export only study choices', async ({ page }) => {
+  await page.goto('#/study/batch')
+  await expect(page.getByLabel('Which task will you try?')).toHaveValue('batch')
+  await expect(page.getByRole('checkbox')).not.toBeChecked()
+  await page.getByLabel('Which device are you using?').selectOption('phone')
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Start task' }).tap()
+
+  const [batch] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByRole('link', { name: 'Open example' }).tap(),
+  ])
+  await expect(batch).toHaveURL(new URL('#/settlement', page.url()).href)
+  const details = batch.locator('#ticket-evidence')
+  await expect(details).toContainText('R-102')
+  await expect(details).toContainText('Shared operation')
+  await batch.getByRole('button', { name: /R-103/ }).click()
+  await expect(details).toContainText('R-103')
+  await expect(details).toContainText('Shared operation')
+  await batch.getByRole('button', { name: /R-104/ }).click()
+  await expect(details).toContainText('Below expected')
+  await expect(details.getByText('2 XLM', { exact: true })).toBeVisible()
+  await batch.getByRole('button', { name: /R-101/ }).click()
+  await expect(details).toContainText('Amount matched')
+  await batch.close()
+  await page.bringToFront()
+
+  await page.getByLabel('How would you handle').selectOption('hold')
+  await page.getByLabel('How much is unaccounted').selectOption('two')
+  await page.getByLabel('What is the next step').selectOption('confirm')
+  await page.getByRole('button', { name: 'Record answers' }).tap()
+  await expect(page.locator('.study')).not.toContainText(
+    'One Stellar transaction can contain multiple payments.',
+  )
+  expect(await review(page, 'independent', 'none', '6')).toEqual({
+    schema: 'mirage-study-v2',
+    task: 'batch',
+    device: 'phone',
+    answers: { allocation: 'hold', gap: 'two', closure: 'confirm' },
+    outcome: 'independent',
+    barrier: 'none',
+    ease: 6,
+    elapsedSeconds: expect.any(Number),
+  })
+  await expect(page.locator('.study')).toContainText(
+    'One Stellar transaction can contain multiple payments.',
+  )
+})

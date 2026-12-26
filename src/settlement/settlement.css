@@ -1,0 +1,286 @@
+.settlement {
+  max-width: 1080px;
+  margin: auto;
+  --line: 1px solid var(--hair);
+}
+.settlement h1 {
+  font-size: clamp(34px, 4vw, 49px);
+  margin: 22px 0 10px;
+}
+.settlement h2 {
+  font-size: clamp(24px, 2.4vw, 30px);
+}
+.settlement p,
+.settlement small {
+  color: var(--soft);
+  font-size: 14px;
+}
+.settlement .batch-deck {
+  font-size: 16px;
+  max-width: 75ch;
+  margin-bottom: 26px;
+}
+.settlement .primary:disabled {
+  cursor: default;
+}
+.settlement .panel {
+  padding: clamp(16px, 2vw, 25px);
+}
+.settlement code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.settlement [aria-pressed='true'] {
+  background: #bce2fa12;
+  border-color: var(--green);
+  color: var(--green);
+}
+.batch-local,
+.batch-line,
+.batch-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+.batch-tools {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.batch-local {
+  padding: 16px 20px;
+  background: linear-gradient(120deg, #3a414a, #2a2e35);
+  border: 1px solid #bce2fa40;
+  border-radius: 16px;
+}
+.batch-local p {
+  max-width: 68ch;
+  margin-top: 6px;
+}
+.batch-finder {
+  margin: 14px auto;
+}
+.settlement .batch-finder {
+  padding-block: 15px;
+  background: #24252aad;
+}
+.batch-finder summary svg {
+  margin-inline: 4px;
+}
+.batch-finder input,
+.ticket-inputs textarea {
+  background: #1a1a1e;
+  color: var(--ink);
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  border: var(--line);
+  border-radius: 9px;
+  font: 14px/1.55 monospace;
+  padding: 11px;
+}
+.batch-finder input {
+  flex: 1 0 min(260px, 100%);
+}
+.batch-keys,
+.batch-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.batch-keys button {
+  flex-direction: column;
+}
+.batch-keys strong {
+  font-size: 22px;
+}
+.batch-candidates {
+  max-height: 375px;
+  overflow: auto;
+}
+.batch-candidates details {
+  border-top: var(--line);
+  padding: 10px 0;
+}
+.settlement details p,
+.settlement .batch-finder h3,
+.settlement .panel > p,
+.settlement .panel > details,
+.batch-keys,
+.batch-candidates {
+  margin-block: 12px;
+}
+.batch-control {
+  margin: 22px 0;
+}
+.batch-summary {
+  border-block: var(--line);
+  padding: 20px 0;
+  margin: 15px 0 20px;
+}
+.batch-summary > div {
+  padding-left: 22px;
+  border-left: var(--line);
+  color: var(--soft);
+  font-size: 14px;
+}
+.batch-summary > div:first-child {
+  border: 0;
+  padding: 0;
+}
+.batch-summary strong {
+  display: block;
+  font: 600 32px var(--head);
+  letter-spacing: -0.04em;
+}
+.settlement .batch-ok {
+  color: var(--green);
+}
+.settlement .batch-warn {
+  color: var(--gold);
+}
+.settlement .batch-hint {
+  font-size: 13px;
+  margin: 12px 0 18px;
+}
+.ticket-grid,
+.ticket-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.ticket-inputs {
+  margin-top: 16px;
+}
+.ticket-inputs p {
+  margin: 8px 0;
+  min-height: 3.2em;
+}
+.ticket-inputs textarea {
+  min-height: 132px;
+  resize: vertical;
+  white-space: pre;
+  overflow: auto;
+}
+.ticket-list {
+  display: grid;
+  gap: 7px;
+  max-height: 615px;
+  overflow: auto;
+  padding: 4px;
+  scroll-padding: 6px;
+}
+.ticket-list button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.75fr) auto;
+  padding: 16px;
+  gap: 12px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.4;
+  border-radius: 13px;
+}
+.ticket-list button svg:first-child {
+  width: 20px;
+  height: 20px;
+}
+.ticket-list button span:nth-child(3) {
+  text-align: right;
+}
+.ticket-list small {
+  display: block;
+  font-size: 13px;
+  font-weight: 420;
+  margin-top: 4px;
+}
+.ticket-proof h2 {
+  margin: 12px 0;
+}
+.ticket-figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0;
+}
+.ticket-figures dd {
+  text-align: right;
+  font-weight: 600;
+}
+.ticket-figures dt {
+  color: var(--soft);
+  font-size: 14px;
+}
+.ticket-op {
+  border-top: var(--line);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.ticket-op p,
+.ticket-op details {
+  margin-top: 6px;
+}
+.batch-tail {
+  margin-top: 28px;
+  color: var(--green);
+  font-size: 14px;
+}
+@media (max-width: 780px) {
+  .ticket-grid,
+  .ticket-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ticket-list {
+    max-height: 400px;
+  }
+  .ticket-list button {
+    padding: 14px 10px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .batch-keys,
+  .batch-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .batch-summary > div:nth-child(3) {
+    border: 0;
+    padding: 0;
+  }
+  .batch-summary > div {
+    font-size: 12px;
+    padding-left: 10px;
+  }
+  .batch-summary strong {
+    font-size: 25px;
+  }
+  .settlement button,
+  .settlement .action,
+  .settlement .import {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+  .batch-tools button {
+    flex: auto;
+  }
+  .batch-tools,
+  .batch-control > button {
+    width: 100%;
+  }
+  .settlement details summary {
+    padding-block: 8px;
+  }
+  .ticket-proof {
+    scroll-margin-top: 12px;
+  }
+  .ticket-inputs textarea,
+  .batch-finder input {
+    font-size: 16px;
+  }
+  .batch-local {
+    padding: 16px;
+  }
+}

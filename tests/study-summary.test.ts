@@ -79,7 +79,7 @@ describe('offline study summary with synthetic inputs', () => {
       wrong: 0,
       unsure: 0,
     })
-    expect(report.rows.map((r) => r.correctIndependent)).toEqual([0, 1, 1, 1, 0, 0, 0])
+    expect(report.rows.map((r) => r.correctIndependent)).toEqual([0, 1, 1, 1, 0, 0, 0, 0])
     expect(formatSummary(report)).toContain('Switching tabs 1')
     expect(formatSummary(report)).not.toContain('Incorrect buyer closures')
   })
@@ -292,5 +292,21 @@ describe('offline study summary with synthetic inputs', () => {
       current({ elapsedSeconds: 6, ease: 6 }),
     ])
     expect(report.rows[0]).toMatchObject({ medianEase: null, medianCorrectSoloSeconds: 5, rated: 4 })
+  })
+
+  it('distinguishes correct batch reviews from premature closure and unresolved allocations', () => {
+    const answers = { allocation: 'hold', gap: 'two', closure: 'confirm' }
+    const report = summarize([
+      current({ task: 'batch', answers }),
+      current({ task: 'batch', answers: { ...answers, allocation: 'unsure' } }),
+      current({ task: 'batch', answers: { ...answers, closure: 'close' } }),
+      current({ task: 'batch', answers: { ...answers, gap: 'other' } }),
+    ])
+    expect(report).toMatchObject({ valid: 3, rejected: 1 })
+    expect(report.rows.find((r) => r.task === 'batch')).toMatchObject({
+      correctIndependent: 1,
+      wrong: 1,
+      unsure: 1,
+    })
   })
 })
