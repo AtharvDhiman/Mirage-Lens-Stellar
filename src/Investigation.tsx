@@ -23,11 +23,10 @@ import {
   Ban,
 } from 'lucide-react'
 import { CONTRACT, XLM, ISSUER, formatAmount as fmt } from './chain'
-import type { Decision, Report } from './verify'
+import type { Decision, Report, Bundle } from './verify'
 import { short } from './pack'
 import { Detail, Ref, titles, utc } from './Evidence'
 import TracePanel from './TracePanel'
-import { xlmReplay } from './replays'
 
 function Sample() {
   const viewer = useRef<HTMLDialogElement>(null)
@@ -130,6 +129,7 @@ export default function Investigation({
   at,
   ledger,
   step,
+  simulations = [],
   check,
   busy,
   error,
@@ -139,6 +139,7 @@ export default function Investigation({
   at: string
   ledger: number
   step?: number
+  simulations?: Bundle['simulations']
   check: () => void
   busy: boolean
   error: string
@@ -455,7 +456,7 @@ export default function Investigation({
           </section>
           <details className="panel more">
             <summary>What happens on a retry or overpayment?</summary>
-            {xlmReplay.source.simulations.map((s) => (
+            {simulations.map((s) => (
               <p key={s.code}>
                 <strong>
                   {s.type} · Contract error #{s.code}

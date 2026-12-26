@@ -16,6 +16,10 @@ The [Stellar Disbursement Platform payments page](https://developers.stellar.org
 4. In the [pooled account exercise](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/pilot/pooled), three payments have the same underlying recipient, amount and transaction. Two route to different customer IDs, one goes to the base account and none goes to ID 43. Check the [fee sponsor and recipient rules](FEE-BUMP.md).
 5. To check another sample, save **Sample CSV**, expand **Sample source and distribution account**, copy the sender, choose **Use your export**, and select the file. Run the check. The app requires a separate sender to prevent the transaction itself defining who was expected to pay.
 
+## Catch a payment missing from the export
+
+Open the [equal-total example](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/pilot/balance) to check both sides of a transfer list. In any pilot, you can opt into an additional comparison with Stellar RPC. This sends the requested transaction hashes to a second API. All eligible transactions must agree or results are withheld. [Scope, privacy, controlled routing tests and command-line verification](COVERAGE.md).
+
 ## Import and interpretation
 
 Only use sanitized Testnet records. Import a Payments export from the pinned schema or a CSV with at least the following header fields. Column order is flexible. UTF-8, quoted fields, escaped quotes, CRLF and embedded newlines in quoted cells are supported. Unknown columns, duplicate headers, malformed quotes and inconsistent widths stop parsing.

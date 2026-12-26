@@ -10,6 +10,8 @@
 
 Mirage Lens connects a Stellar purchase to a merchant’s refund approval and each payment back to the original buyer. Customers can compare a receipt with the transfers, inspect why a payment was excluded and take a masked evidence report to support. The walkthrough needs no account, wallet or model download.
 
+[Try the equal-total case](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/pilot/balance). Three XLM arrive at a shared wallet. One expected customer route is missing and a different route received a payment. Mirage compares both sides of the export, preserves Stellar routing IDs and lets the reviewer cross-check Horizon against Stellar RPC without connecting a wallet.
+
 ## Who needs it
 
 A buyer sees “refunded” on an order but receives several smaller payments. A merchant needs to know how much is safe to send next. A support agent has a screenshot, a transaction link and no reliable way to tell whether they describe the same payment. A wallet balance alone cannot resolve which purchase a transfer belongs to.

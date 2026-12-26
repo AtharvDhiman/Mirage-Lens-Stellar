@@ -33,6 +33,8 @@
     "test:platforms": "tsx scripts/platforms.ts",
     "test:records": "tsx scripts/records.ts",
     "test:replay-load": "tsx scripts/replay-load.ts",
+    "test:blind": "tsx scripts/blind33.ts",
+    "verify:payments": "tsx scripts/verify-payments.ts",
     "test:compatibility": "tsx scripts/compatibility.ts",
     "pilot:summary": "tsx scripts/pilot-summary.ts",
     "study:summary": "tsx scripts/study-summary.ts",

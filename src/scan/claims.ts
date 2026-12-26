@@ -1,5 +1,7 @@
 import { providerBlock } from './provider-status'
 import { movementWording } from './movement-wording'
+import { refundControls } from './refund-controls'
+import { externalInstrument } from './external-stage'
 import type { Bbox, Page } from 'tesseract.js'
 
 export const statuses = [
@@ -209,6 +211,7 @@ function recipientCredit(line: string) {
 export function administrativeText(line: string) {
   line = wording(line)
   return (
+    refundControls(line) ||
     /\b(?:regarding|more about|summary|(?:keep|save|retain) (?:this|your|the) receipt)\b/.test(line) ||
     /\b(?:review|verification|form|paperwork|document|notice|notification|email|sms|receipt|statement|message|details|instructions) (?:has been |was |is )?(?:sent|received|completed|complete|delivered|posted)\b/.test(
       line,
@@ -255,7 +258,7 @@ function classify(raw: string): Status {
     return 'Refund policy'
   if (/^(?:cash )?change(?: due| returned)?\s*(?::|[0-9]|rm\b|xlm\b|usdc\b)/.test(line))
     return 'Cash change'
-  if (/\b(upi|inr|usd|bank|card|ach|wire|eur|usdt|btc|eth)\b|[₹$€£]/.test(line)) return 'Other rail'
+  if (externalInstrument(line)) return 'Other rail'
   if (/\b(?:paid (?:with|using)|payment method|financial contribution to)\b/.test(line))
     return /\b(?:refund|payout|reimbursement)\b/.test(line) ? 'Unclear' : 'Purchase'
   if (/^submitted by\b/.test(line)) return 'Unclear'

@@ -70,7 +70,7 @@ export async function lookupExport(entries: Entry[], signal: AbortSignal, read =
   return data
 }
 
-const signature = (row: Entry | RailPayment) =>
+export const signature = (row: Entry | RailPayment) =>
   [row.hash, row.to, row.code, row.issuer, row.amount].join('/')
 
 export function compare(entries: Entry[], sender: string, data: LedgerData, notes: Notes = {}) {
@@ -103,13 +103,13 @@ export function compare(entries: Entry[], sender: string, data: LedgerData, note
   })
 }
 export type ExportDecision = ReturnType<typeof compare>[number]
-export function exportReview(rows: ExportDecision[], live: boolean) {
+export function exportReview(rows: ExportDecision[], live: boolean, verified = false) {
   return (
     [
       'evidence,export_record,status,rows_with_same_fields,candidates,result,next_step',
       ...rows.map(({ entry, peers, options, state, action }) =>
         [
-          live ? 'Horizon Testnet' : 'Testnet replay',
+          verified && live ? 'Horizon + RPC Testnet' : live ? 'Horizon Testnet' : 'Testnet replay',
           entry.row,
           entry.status,
           peers.length,

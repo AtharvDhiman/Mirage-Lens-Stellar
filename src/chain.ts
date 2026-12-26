@@ -1,3 +1,4 @@
+import { isId } from './explorer'
 import {
   Asset,
   Networks,
@@ -60,7 +61,7 @@ export type Order = {
 export function hex(bytes: Uint8Array) {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }
-export const isId = (id: string) => typeof id === 'string' && /^[a-f0-9]{64}$/.test(id)
+export { isId }
 export function bytes(id: string) {
   if (!isId(id)) throw Error('Expected 64 lowercase hex digits.')
   return Uint8Array.from(id.match(/../g)!, (x) => parseInt(x, 16))

@@ -75,7 +75,7 @@ export type Proof = {
 }
 export type Decision = { status: string; reason: string; proof?: Proof }
 export const explorer = (h: string) => 'https://stellar.expert/explorer/testnet/tx/' + h
-export const contractLink = 'https://stellar.expert/explorer/testnet/contract/' + CONTRACT
+export { contractLink } from './explorer'
 function requireThat(v: unknown, message: string): asserts v {
   if (!v) throw new Error(message)
 }

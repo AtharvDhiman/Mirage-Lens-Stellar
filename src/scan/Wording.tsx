@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { reviewableWording, type Row } from './claims'
+import { canReviewExternal } from './external-stage'
 
 export function Wording({ row }: { row: Row }) {
   const worker = useRef<Worker | null>(null)
@@ -12,10 +13,11 @@ export function Wording({ row }: { row: Row }) {
     window.clearTimeout(timer.current)
   }
   useEffect(() => reset, [])
+  const external = row.claim.status === 'Other rail'
   if (
     !row.bbox ||
-    (row.claim.status !== 'Unclear' && row.confidence >= 85) ||
-    !reviewableWording(row.raw)
+    !reviewableWording(row.raw) ||
+    (external ? !canReviewExternal(row.raw) : row.claim.status !== 'Unclear' && row.confidence >= 85)
   )
     return null
   function finish(text: string) {
@@ -40,11 +42,13 @@ export function Wording({ row }: { row: Row }) {
             'Suggested status · ' +
               data +
               '. ' +
-              (row.claim.status === 'Unclear'
-                ? ''
-                : row.claim.status === data
-                  ? 'OCR agrees. '
-                  : 'OCR differs. ') +
+              (external
+                ? 'External wording only. No Stellar match. '
+                : row.claim.status === 'Unclear'
+                  ? ''
+                  : row.claim.status === data
+                    ? 'OCR agrees. '
+                    : 'OCR differs. ') +
               'Check the original before editing.',
           )
       }

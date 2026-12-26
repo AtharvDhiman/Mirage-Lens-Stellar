@@ -1,5 +1,12 @@
 # Test results
 
+## 26 December 2026 · Equal totals and recipient discrepancies
+
+- [Payment coverage](COVERAGE.md) agreed with exhaustive assignment on 64 controlled routing lists. Both Chromium and WebKit reproduced the 3 XLM pooled case and the six-operation 30 XLM batch against live Horizon and RPC from a local build. Altering the simulated RPC transaction position withheld results.
+- Type checking, lint, formatting, 696 unit checks across 45 files, the ticket benchmark, the production build and all 96 local browser tests passed. The [route check](PERFORMANCE.md) includes a compressed-size budget on Verify and recovers navigation after a missing USDC archive.
+- All 14 default contract tests and the additional [1,024-order scale case](SCALE.md) passed locally. The Wasm hash remains unchanged. Seventeen prior Testnet references and the Varial purchase with 25 and 75 XLM refunds were rechecked.
+- The [mixed regression](STATUS33.md) gained nine correct labels when all eligible suggestions were included. The [two new sets](BLIND33.md) were substantially harder. The final assisted readings matched 50/96 and 39/72 after a false credit on an order with a refund link was addressed. These post-diagnosis scores are regression checks only.
+
 ## 26 December 2026 · Merchant export pilot
 
 - The [Payments CSV pilot](SDP.md) uses nine fictional records and six captured Testnet operations. The [pooled case](FEE-BUMP.md) separates two routing IDs from a base-account payout under a fee sponsor. The recipient's underlying balance grew by 3 XLM. A claim on a third routing ID remained unmatched.

@@ -1,29 +1,38 @@
 import { useEffect, useRef, useState } from 'react'
 import { Activity, ArrowRight, ScanLine } from 'lucide-react'
-import { isId, validParty, XLM, formatAmount as fmt } from './chain'
-import { byHash, live } from './verify'
-import { Case, Demo } from './Case'
-import { prepareReplay, xlmReplay, usdcReplay } from './replays'
-import { publicTransaction } from './scan/reference'
+import { isId } from './explorer'
+import config from '../deployments/testnet.json'
 import varial from '../evidence/varial/manifest.json'
 
 const lookups = [
-  ['Recheck partial case', xlmReplay.source.cases[0].id],
-  ['Recheck completed case', xlmReplay.source.cases[3].id],
-  ['Circle USDC', usdcReplay.source.cases[0].id],
+  ['Recheck partial case', config.partial],
+  ['Recheck completed case', config.complete],
+  ['Circle USDC', config.usdc],
   ['Varial purchase', varial.orderId],
 ] as const
 
-type Live = Awaited<ReturnType<typeof live>>
+type Tools = typeof import('./lookupTools')
+type Live = Awaited<ReturnType<Tools['findOrder']>>
+class Unavailable extends Error {}
+async function tools() {
+  try {
+    return await import('./lookupTools')
+  } catch {
+    throw new Unavailable('Cannot load verification tools. Check your connection and reload.')
+  }
+}
 export default function Lookup({ initial }: { initial?: string }) {
   const [ref, setRef] = useState(initial && isId(initial) ? initial : ''),
     [kind, setKind] = useState('Order ID'),
     [account, setAccount] = useState(''),
     [anchor, setAnchor] = useState(false)
-  const [result, setResult] = useState<Live>(),
+  const [result, setResult] = useState<Live & Pick<Tools, 'Case'>>(),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
-    [imported, setImported] = useState<ReturnType<typeof prepareReplay>>()
+    [imported, setImported] = useState<{
+      sample: ReturnType<Tools['prepareReplay']>
+      Demo: Tools['Demo']
+    }>()
   const job = useRef<AbortController | null>(null)
   useEffect(() => () => job.current?.abort(), [])
   function clear() {
@@ -39,36 +48,9 @@ export default function Lookup({ initial }: { initial?: string }) {
     job.current = controller
     setBusy(true)
     try {
-      let id = input.trim()
-      const tx = publicTransaction(id)
-      if (tx && (hash || id.startsWith('https://'))) {
-        id = tx
-        hash = true
-      }
-      if (id.includes('#/verify/')) {
-        const url = new URL(id, location.href)
-        if (url.origin !== location.origin || url.pathname !== location.pathname || url.search)
-          throw Error('Use a receipt link from this app.')
-        id = url.hash.slice('#/verify/'.length)
-        hash = false
-      }
-      if (!isId(id)) throw Error('Enter a 64-character lowercase hexadecimal reference.')
-      const refs: string[] = []
-      if (hash) {
-        const p = await byHash(id, controller.signal)
-        refs.push(id)
-        if (!p.id)
-          throw Error(
-            'Unlinked transfer · ' +
-              fmt(p.amount) +
-              (p.asset === XLM ? ' XLM to ' : ' USDC to ') +
-              p.to +
-              '. No Mirage Lens order invocation.',
-          )
-        id = p.id
-      }
-      const r = await live(id, refs, controller.signal)
-      if (!controller.signal.aborted) setResult(r)
+      const { findOrder, Case } = await tools()
+      const record = await findOrder(input, hash, controller.signal)
+      if (!controller.signal.aborted) setResult({ ...record, Case })
     } catch (e) {
       if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Testnet unavailable')
     } finally {
@@ -162,10 +144,15 @@ export default function Lookup({ initial }: { initial?: string }) {
                 try {
                   if (f.size > 1500000) throw Error()
                   const text = await f.text()
-                  if (!controller.signal.aborted) setImported(prepareReplay(text))
-                } catch {
+                  const { prepareReplay, Demo } = await tools()
+                  if (!controller.signal.aborted) setImported({ sample: prepareReplay(text), Demo })
+                } catch (e) {
                   if (!controller.signal.aborted)
-                    setError('Invalid or altered proof bundle. No network lookup was made.')
+                    setError(
+                      e instanceof Unavailable
+                        ? e.message
+                        : 'Invalid or altered proof bundle. No network lookup was made.',
+                    )
                 }
               }}
             />
@@ -179,19 +166,21 @@ export default function Lookup({ initial }: { initial?: string }) {
         {error && <p role="alert">{error} · Needs review. No refund conclusion.</p>}
         {result && (
           <strong role="status">
-            {anchor && validParty(account) && account === result.report.order.buyer
+            {anchor && account === result.buyer
               ? 'Recipient matches the confirmed purchase.'
-              : account && account !== result.report.order.buyer
+              : account && account !== result.observation.report.order.buyer
                 ? 'Recipient mismatch. Do not attribute this payment to your wallet.'
                 : 'Order evidence only · recipient ownership unconfirmed.'}
           </strong>
         )}
       </section>
-      {result && <Case {...result} recheck={() => lookup(ref, kind === 'Transaction hash')} />}
+      {result && (
+        <result.Case {...result.observation} recheck={() => lookup(ref, kind === 'Transaction hash')} />
+      )}
       {imported && (
         <>
           <p>Published replay checksum matches. Recomputed from archived XDR.</p>
-          <Demo imported={imported} />
+          <imported.Demo sample={imported.sample} />
         </>
       )}
       {!result && !imported && (

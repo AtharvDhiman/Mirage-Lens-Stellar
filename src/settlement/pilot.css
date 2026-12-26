@@ -136,3 +136,87 @@
     width: 13px;
   }
 }
+.pilot .balance-link {
+  display: flex;
+  width: fit-content;
+}
+.pilot label.crosscheck {
+  margin: 10px 0 2px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.pilot .batch-control > div {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+.pilot .coverage {
+  margin: 18px 0 28px;
+  background: linear-gradient(125deg, #262a30, #222327);
+}
+.coverage .asset-check {
+  padding: 14px 0 4px;
+}
+.coverage h2 {
+  margin: 0 0 12px;
+  font-size: clamp(20px, 2vw, 25px);
+}
+.coverage dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.coverage dl > div {
+  border-top: 1px solid var(--hair);
+  padding-top: 10px;
+  overflow-wrap: anywhere;
+}
+.coverage dt {
+  color: var(--soft);
+  font-size: 14px;
+}
+.coverage dd {
+  margin: 6px 0;
+  font-size: clamp(17px, 2vw, 22px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.coverage-gap {
+  padding: 14px 0;
+  border-top: var(--line);
+}
+.coverage-gap > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.coverage-gap span {
+  color: var(--gold);
+}
+.coverage-gap button {
+  margin: 6px 6px 6px 0;
+}
+.coverage .coverage-gap summary {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--soft);
+  line-height: 1.45;
+}
+.coverage summary {
+  min-height: 44px;
+  padding: 10px 0;
+}
+@media (max-width: 730px) {
+  .coverage dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .coverage dt {
+    font-size: 13px;
+  }
+  .coverage .coverage-gap span {
+    display: block;
+    width: 100%;
+  }
+}

@@ -3,7 +3,7 @@ import { ArrowRight, ChevronLeft, ScanLine, X } from 'lucide-react'
 import { XLM, formatAmount as fmt } from './chain'
 import { live, type Report, type Bundle } from './verify'
 import { ReportPanel } from './Evidence'
-import { xlmReplay, usdcReplay, type prepareReplay } from './replays'
+import type { prepareReplay } from './replays'
 import type { Ledger } from './scan/claims'
 import Investigation from './Investigation'
 import OpticalStack from './OpticalStack'
@@ -37,8 +37,7 @@ export function ReceiptScan({ report }: { report: Report }) {
   return <Scan {...scanInfo(report)} />
 }
 
-export function Demo({ arg, imported }: { arg?: string; imported?: ReturnType<typeof prepareReplay> }) {
-  const sample = imported ?? (arg?.startsWith('usdc') ? usdcReplay : xlmReplay)
+export function Demo({ arg, sample }: { arg?: string; sample: ReturnType<typeof prepareReplay> }) {
   const isCircle = sample.cases[0].order.asset !== XLM
   const step =
     arg === 'approved' || arg === 'usdc-approved'
@@ -157,6 +156,7 @@ export function Case({
         at={at}
         ledger={ledger}
         step={step}
+        simulations={archive?.simulations}
         check={recheck ?? refresh}
         busy={busy}
         error={error}

@@ -1,6 +1,7 @@
 import { parse, reviewableWording } from '../src/scan/claims'
 import { classifyText, normalizeStatus, reviewText } from '../src/scan/status-model'
 import { externalStage } from '../src/scan/external-stage'
+import { assistedStatus } from '../src/scan/assisted-status'
 import training from '../src/scan/status-examples.json'
 import { readFileSync } from 'node:fs'
 const suites = {
@@ -98,5 +99,7 @@ export function score(lines: string[]) {
     'assisted, unseen wording': summary(hybrid, true),
     'incl. external wording': summary(wording),
     'incl. external, unseen': summary(wording, true),
+    'all eligible suggestions': summary(assistedStatus),
+    'eligible, unseen wording': summary(assistedStatus, true),
   })
 }

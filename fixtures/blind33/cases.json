@@ -1,0 +1,578 @@
+[
+  {
+    "id": "W001",
+    "source": "stellar",
+    "text": "Wallet credited 19 USDC for the first refund installment.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W002",
+    "source": "apple",
+    "text": "Refund for in-app purchase now in your Apple Account balance: $4.99.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W003",
+    "source": "stellar",
+    "text": "I sent 6.2 XLM to the shop and would like to request a refund.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W004",
+    "source": "stellar",
+    "text": "Refund transfer failed for 6.2 XLM. Account does not exist.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W005",
+    "source": "stripe",
+    "text": "Refund failed for USD 36.95 because the destination card was closed.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W006",
+    "source": "ebanx",
+    "text": "The bank reversed yesterday’s USD 36.95 refund, taking the credit back.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W007",
+    "source": "cash",
+    "text": "Cash balance updated. The $26 refund is now available to spend.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W008",
+    "source": "shopify",
+    "text": "Unable to issue this GBP 11 refund. The payment provider returned an error.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W009",
+    "source": "apple",
+    "text": "Your refund request for this $4.99 item was denied.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W010",
+    "source": "stripe",
+    "text": "A CAD 87 refund is pending. We will notify you when it clears.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W011",
+    "source": "stripe",
+    "text": "Have you received the CAD 87 refund yet?",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W012",
+    "source": "wise",
+    "text": "We put the refund of GBP 18.40 back into your Wise balance.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W013",
+    "source": "adyen",
+    "text": "Refund failed at the scheme despite earlier approval of EUR 32.10.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W014",
+    "source": "google",
+    "text": "Google Play credit added to your account for the refund: INR 799.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W015",
+    "source": "stellar",
+    "text": "The anchor dispatched a 6.2 XLM refund. Recipient confirmation outstanding.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W016",
+    "source": "coinflow",
+    "text": "Wallet address saved for a possible 16.50 USDC refund.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W017",
+    "source": "razorpay",
+    "text": "Refund received via UPI. Your linked account has been credited INR 430.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W018",
+    "source": "adyen",
+    "text": "Bank has reversed the EUR 120 refund on this return.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W019",
+    "source": "cash",
+    "text": "USD 26 refund rejected because it exceeds the captured payment.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W020",
+    "source": "apple",
+    "text": "Claim approved for $4.99. We will return it to the original payment method.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W021",
+    "source": "adyen",
+    "text": "The EUR 32.10 refund was reversed and returned to the merchant.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W022",
+    "source": "apple",
+    "text": "Refund decision for your subscription: approved, USD 8.49.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W023",
+    "source": "stripe",
+    "text": "The refund of CAD 87 failed after waiting for funds. Nothing was credited.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W024",
+    "source": "square",
+    "text": "Card payment approved for USD 23. Refund option available after capture.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W025",
+    "source": "stripe",
+    "text": "Your refund of CAD 87 was approved, but the credit has not been sent.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W026",
+    "source": "wise",
+    "text": "The receiving bank rejected our GBP 18.40 refund transfer.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W027",
+    "source": "square",
+    "text": "Issuer refused the USD 23 refund. Please arrange another method.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W028",
+    "source": "shopify",
+    "text": "Refund queued for GBP 11 until the store has sufficient funds.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W029",
+    "source": "square",
+    "text": "Your refund for USD 23 has manager approval. Awaiting release.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W030",
+    "source": "bitpay",
+    "text": "Invoice preview: estimated refund 0.00031 BTC. No action taken.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W031",
+    "source": "stellar",
+    "text": "Merchant confirms 6.2 XLM is approved for refund. No payout submitted.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W032",
+    "source": "adyen",
+    "text": "EUR 32.10 refund forwarded to the card scheme for processing.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W033",
+    "source": "stripe",
+    "text": "USD 36.95 refund submitted to the bank, trace reference available.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W034",
+    "source": "shopify",
+    "text": "The store received your returned item priced at GBP 11. Inspection due tomorrow.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W035",
+    "source": "shopify",
+    "text": "We have accepted your request to refund EUR 55 to the card on file.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W036",
+    "source": "paypal",
+    "text": "I just checked my debit account. The $9.37 refund has landed.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W037",
+    "source": "coinflow",
+    "text": "Wallet activity: 16.50 USDC incoming refund received at your address.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W038",
+    "source": "cash",
+    "text": "We received your request to refund USD 26. A decision will follow.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W039",
+    "source": "cash",
+    "text": "Your $26 refund has been initiated. Funds may take a few days to show.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W040",
+    "source": "razorpay",
+    "text": "INR 430 partial refund sanctioned by the seller, awaiting processing.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W041",
+    "source": "square",
+    "text": "I see the USD 23 refund in my card account. It posted this morning.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W042",
+    "source": "ebanx",
+    "text": "Credit to store balance for the reversal of a USD 23 refund.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W043",
+    "source": "ebanx",
+    "text": "Merchant credit for reversed refund BRL 101.80 recorded in settlement.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W044",
+    "source": "stellar",
+    "text": "No trustline for this asset. The 19 USDC refund transaction failed.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W045",
+    "source": "stellar",
+    "text": "Refund fee estimate 0.02 USDC. Confirm the route before continuing.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W046",
+    "source": "adyen",
+    "text": "The shopper refund of GBP 6.15 bounced back and is now marked reversed.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W047",
+    "source": "adyen",
+    "text": "Our bank got the EUR 25 refund back. The original refund was reversed.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W048",
+    "source": "paypal",
+    "text": "Refund of $14.28 sent to the debit card provider. Awaiting posting.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W049",
+    "source": "cash",
+    "text": "Insufficient refundable balance. The $39.80 refund was declined.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W050",
+    "source": "shopify",
+    "text": "My card statement shows the GBP 11 shipping refund as a posted credit.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W051",
+    "source": "apple",
+    "text": "Check status of claims for your subscription costing $4.99.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W052",
+    "source": "ebanx",
+    "text": "The shopper refund of BRL 255 was reversed after the dispute.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W053",
+    "source": "razorpay",
+    "text": "Payment captured via UPI for INR 430. Refund eligibility available in details.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W054",
+    "source": "shopify",
+    "text": "The store approved your GBP 11 delivery refund and will issue it tomorrow.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W055",
+    "source": "paypal",
+    "text": "The $14.28 refund could not be completed. Contact the seller.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W056",
+    "source": "ebanx",
+    "text": "Refund reversal adjustment USD 9.60. Credit returned to the merchant.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W057",
+    "source": "razorpay",
+    "text": "INR 430 refund created. UPI processing is under way.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W058",
+    "source": "adyen",
+    "text": "Refund of EUR 8.88 went back to the store after reversal.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W059",
+    "source": "coinflow",
+    "text": "We agreed to refund you 16.50 USDC once you supply a destination wallet.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W060",
+    "source": "razorpay",
+    "text": "INR 430 refund attempt was unsuccessful. Bank declined the request.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W061",
+    "source": "google",
+    "text": "Your refund request for INR 799 was accepted by Google Play.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W062",
+    "source": "paypal",
+    "text": "Where can I check whether my $14.28 refund was credited?",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W063",
+    "source": "stripe",
+    "text": "CARD CREDIT / store refund / USD 36.95 posted to your Visa ending 0412.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W064",
+    "source": "cash",
+    "text": "Refund allowed for $39.80. Capture must happen within seven days.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W065",
+    "source": "ebanx",
+    "text": "BRL 71.55 refund unwound. Funds were returned to our merchant balance.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W066",
+    "source": "wise",
+    "text": "We sent GBP 18.40 back to your bank. Please allow time for the refund to arrive.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W067",
+    "source": "adyen",
+    "text": "Refunded, then reversed. The EUR 12 payout came back to the store.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W068",
+    "source": "google",
+    "text": "A refund of INR 799 would normally appear on the original payment method.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W069",
+    "source": "stripe",
+    "text": "USD 36.95 credit on file. Use this as a discount on the next invoice.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W070",
+    "source": "bitpay",
+    "text": "Invoice refund could not be processed. Invalid destination for 0.00031 BTC.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W071",
+    "source": "stellar",
+    "text": "Support approved a second 19 USDC refund installment. Awaiting signature.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W072",
+    "source": "ebanx",
+    "text": "Settlement update: previously issued refund of BRL 45 reversed.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W073",
+    "source": "paypal",
+    "text": "The purchase was reversed before collection. No separate refund of USD 9.37 was needed.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W074",
+    "source": "square",
+    "text": "USD 23 refund pending with the issuer. No update required.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W075",
+    "source": "coinflow",
+    "text": "Sent the 16.50 USDC refund to your address. Tracking link attached.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W076",
+    "source": "adyen",
+    "text": "Our team signed off on a refund of EUR 32.10. Payout to follow.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W077",
+    "source": "adyen",
+    "text": "Status changed to RefundedReversed for the EUR 93.50 bank transfer.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W078",
+    "source": "stellar",
+    "text": "19 USDC refund transaction broadcast, awaiting confirmation.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W079",
+    "source": "paypal",
+    "text": "Seller agreed to a $14.28 refund. No transfer yet.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W080",
+    "source": "adyen",
+    "text": "EUR 32.10 refund reference copied to clipboard.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W081",
+    "source": "coinflow",
+    "text": "Refund rejected. Amount of 0.01 USDC falls below the network minimum.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W082",
+    "source": "cash",
+    "text": "Refund authorization granted for USD 26. Waiting for capture.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W083",
+    "source": "bitpay",
+    "text": "Merchant authorized an invoice refund for $68. Provide your wallet address.",
+    "expected": "Approved"
+  },
+  {
+    "id": "W084",
+    "source": "bitpay",
+    "text": "Invoice refund arrived in my bitcoin wallet. Received 0.00031 BTC.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W085",
+    "source": "bitpay",
+    "text": "Invoice refund for 0.00031 BTC is in progress.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W086",
+    "source": "stellar",
+    "text": "Refund deposit of 6.2 XLM credited to your Stellar account.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W087",
+    "source": "stripe",
+    "text": "Your bank statement now includes a posted retailer refund for CAD 87.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W088",
+    "source": "wise",
+    "text": "Download the transfer receipt for GBP 18.40 to help your bank trace a refund.",
+    "expected": "Unclear"
+  },
+  {
+    "id": "W089",
+    "source": "adyen",
+    "text": "Statement entry + EUR 32.10. Merchant refund booked to your account today.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W090",
+    "source": "google",
+    "text": "We declined your request for a Google Play refund of INR 799.",
+    "expected": "Failed"
+  },
+  {
+    "id": "W091",
+    "source": "paypal",
+    "text": "Refund sent today for USD 9.37. Your card has yet to be credited.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W092",
+    "source": "paypal",
+    "text": "Your PayPal balance went up by $14.28 when the refund came in.",
+    "expected": "Paid"
+  },
+  {
+    "id": "W093",
+    "source": "google",
+    "text": "Refund being processed for INR 799. Watch your original method for a credit.",
+    "expected": "Initiated"
+  },
+  {
+    "id": "W094",
+    "source": "ebanx",
+    "text": "Earlier card refund reversed following review. Amount USD 64.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W095",
+    "source": "adyen",
+    "text": "We received the GBP 9.37 refund back from the bank as a reversed payment.",
+    "expected": "Reversed"
+  },
+  {
+    "id": "W096",
+    "source": "razorpay",
+    "text": "Refund in transit for Rs 525. Bank reference assigned.",
+    "expected": "Initiated"
+  }
+]

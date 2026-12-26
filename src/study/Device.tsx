@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { download } from '../pack'
+import { download } from '../download'
 import { decode } from '../scan/images'
 import { recognize } from '../scan/reader'
 import { rows } from '../scan/claims'

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Download, ShieldCheck } from 'lucide-react'
-import { download } from '../pack'
+import { download } from '../download'
 import {
   answeredOutcomes,
   barriers,

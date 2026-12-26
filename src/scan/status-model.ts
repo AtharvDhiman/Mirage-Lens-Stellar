@@ -1,6 +1,7 @@
 // Train a compact six-class softmax model locally from the bundled examples.
 // Receipt text never updates its weights or vocabulary.
 import examples from './status-examples.json'
+import { refundControls } from './refund-controls'
 import { providerBlock } from './provider-status'
 import { administrativeText, mixedStatus, outboundWording } from './claims'
 
@@ -197,8 +198,26 @@ for (let epoch = 0; epoch < 12; epoch++) {
   }
 }
 
+const creditVetoes = new Set(
+  [
+    'event:conflict',
+    'event:question',
+    'event:filing',
+    'event:topic',
+    'role:conditional',
+    'role:retailer',
+  ].map((name) => vocabulary.get(name)),
+)
 export function classifyText(raw: string) {
-  const scores = logits(normalize(encode(raw)))
+  const vector = encode(raw)
+  const scores = logits(normalize(vector))
+  // A confident lexical score must not override a request, question, conflict,
+  // provider hold or payment directed back to a seller.
+  const blockedCredit =
+    raw.length > 500 ||
+    refundControls(raw) ||
+    providerBlock(raw) ||
+    vector.some(([feature]) => creditVetoes.has(feature))
   // A false Paid suggestion is especially costly. Penalize it and require
   // separation from the next class. Scores are margins, not probabilities.
   scores[labels.indexOf('Paid')] -= 0.8
@@ -206,7 +225,8 @@ export function classifyText(raw: string) {
   const index = scores.indexOf(top)
   const margin = top - Math.max(...scores.filter((_, i) => i !== index))
   const winner = labels[index]
-  const prediction = top <= 1 || (winner === 'Paid' && margin < 1.2) ? 'Unclear' : winner
+  const prediction =
+    top <= 1 || (winner === 'Paid' && (blockedCredit || margin < 1.2)) ? 'Unclear' : winner
   return { prediction, uncertain: top < 2 || margin < 1 }
 }
 

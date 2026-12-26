@@ -31,7 +31,7 @@ function OtherPayment({ line }: { line: string }) {
   return (
     <div className="context-note" data-testid="external-stage" data-stage={stage}>
       <div>
-        <strong>Bank, card or transfer wording</strong>
+        <strong>External refund wording</strong>
         <span>{externalNames[stage]}</span>
       </div>
       <p>

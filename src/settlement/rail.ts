@@ -263,6 +263,16 @@ export async function readPayments(requests: Request[], signal: AbortSignal): Pr
   return rows.filter((r) => !conflicted.has(r.hash))
 }
 
+export type Execution = {
+  ledger: number
+  position: bigint
+  at: string
+  envelope: string
+  result: string
+  sponsored: boolean
+  skipped: number
+}
+
 // Discovery presents candidates only. Selecting a reference is a separate
 // action. One ascending page covers the protocol maximum of 100 operations.
 // The optional observer supplies the checked execution identity to callers
@@ -270,12 +280,13 @@ export async function readPayments(requests: Request[], signal: AbortSignal): Pr
 export async function discoverPayments(
   hash: string,
   signal: AbortSignal,
-  onExecution?: (innerHash: string, position: bigint) => void,
+  onExecution?: (innerHash: string, position: bigint, evidence?: Execution) => void,
 ): Promise<RailPayment[]> {
   check(isId(hash), 'Expected a Testnet transaction hash.')
   const deadline = await network(signal)
   const path = '/transactions/' + hash
-  const tx = envelope(await get(path, deadline))
+  const raw = await get(path, deadline)
+  const tx = envelope(raw)
   check(tx.hash === hash)
   const page = await get(path + '/operations?limit=100', deadline)
   const { records } = record(page._embedded)
@@ -293,6 +304,14 @@ export async function discoverPayments(
     }
   }
   deadline.throwIfAborted()
-  onExecution?.(tx.execution, tx.start)
+  onExecution?.(tx.execution, tx.start, {
+    ledger: tx.ledger,
+    position: tx.start,
+    at: tx.at,
+    envelope: raw.envelope_xdr as string,
+    result: raw.result_xdr as string,
+    sponsored: 'fee_bump_transaction' in raw,
+    skipped: records.length - found.length,
+  })
   return found
 }

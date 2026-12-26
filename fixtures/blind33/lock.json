@@ -1,0 +1,7 @@
+{
+  "frozenAt": "2026-12-26T17:06:25.546Z",
+  "sha256": "fda747ee3a28e6cf8b7d7c18b26f01efa8a6d33f9f893012d4e739cee0d822de",
+  "rows": 96,
+  "sources": 14,
+  "primary": "Exact matching of assisted interpretation including external wording against 96 six-way labels. Extra reviews count as misses. Paid requires explicit recipient receipt. Count false Paid separately."
+}

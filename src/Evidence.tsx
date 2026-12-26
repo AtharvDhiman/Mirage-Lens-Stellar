@@ -1,23 +1,10 @@
-import { useState, type ReactNode } from 'react'
-import {
-  ArrowUpRight,
-  Copy,
-  Download,
-  FileText,
-  ShieldCheck,
-  Printer,
-  RotateCcw,
-  CircleAlert,
-} from 'lucide-react'
+import { useState } from 'react'
+import { Link } from './Link'
+import { Copy, Download, FileText, ShieldCheck, Printer, RotateCcw, CircleAlert } from 'lucide-react'
 import { formatAmount as fmt, XLM, CONTRACT } from './chain'
 import { explorer, type Bundle, type Decision, type Report } from './verify'
 import { short, pack, download } from './pack'
 export const utc = (s: string) => new Date(s).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
-export const Link = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a className="outside" href={href} target="_blank" rel="noreferrer">
-    {children} <ArrowUpRight size={15} />
-  </a>
-)
 function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
   const [status, set] = useState('')
   return (

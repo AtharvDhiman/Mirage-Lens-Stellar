@@ -1,24 +1,132 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import {
+  Component,
+  type ReactElement,
+  Suspense,
+  useEffect,
+  useState,
+  type PropsWithChildren,
+} from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/manrope/wght.css'
 import '@fontsource-variable/inter/wght.css'
-import { contractLink } from './verify'
-import { Link } from './Evidence'
-import { Demo, ReceiptScan } from './Case'
-import Lookup from './Lookup'
-import { xlmReplay, usdcReplay } from './replays'
+import { contractLink } from './explorer'
+import { Link } from './Link'
 import './style.css'
 import './mobile.css'
 
-const { cases: reports } = xlmReplay
-const Pilot = lazy(() => import('./settlement/Pilot')),
-  Settlement = lazy(() => import('./settlement/Settlement')),
-  Device = lazy(() => import('./study/Device')),
-  Study = lazy(() => import('./study/Study')),
-  Desk = lazy(() => import('./wallet/Desk'))
-const to = (route: string) => {
-  location.hash = '/' + route
+// Fetch the selected archive and the review UI concurrently. A replay module
+// resolves only after every included transaction passes local verification.
+const xlm = () => import('./xlmReplay')
+const usdc = () => import('./usdcReplay')
+
+const verifyOrder = (id: string) => {
+  location.hash = '/verify/' + id
 }
+
+// Resolve the first view outside Suspense. The navigation can paint immediately
+// while the selected screen loads, without delaying fast cached transitions.
+async function openView(page: string, arg?: string) {
+  switch (page) {
+    case 'pilot': {
+      const { default: Pilot } = await import('./settlement/Pilot')
+      return <Pilot pooled={arg === 'pooled' || arg === 'balance'} balanced={arg === 'balance'} />
+    }
+    case 'settlement': {
+      const { default: Settlement } = await import('./settlement/Settlement')
+      return <Settlement demo={arg !== 'import'} />
+    }
+    case 'device': {
+      const { default: Device } = await import('./study/Device')
+      return <Device />
+    }
+    case 'study': {
+      const { default: Study } = await import('./study/Study')
+      return <Study initial={arg} />
+    }
+    case 'merchant': {
+      const [{ default: Desk }, { default: native }, { default: circle }] = await Promise.all([
+        import('./wallet/Desk'),
+        xlm(),
+        usdc(),
+      ])
+      return (
+        <Desk
+          mode="merchant"
+          orderId={arg}
+          examples={[native.cases[0].order, native.cases[3].order, circle.cases[2].order]}
+          onOpen={verifyOrder}
+        />
+      )
+    }
+    case 'customer': {
+      const { default: Desk } = await import('./wallet/Desk')
+      return <Desk mode="customer" orderId={arg} onOpen={verifyOrder} />
+    }
+    case 'verify': {
+      const { default: Lookup } = await import('./Lookup')
+      return <Lookup initial={arg} />
+    }
+    case 'scan': {
+      const [{ ReceiptScan }, { default: sample }] = await Promise.all([import('./Case'), xlm()])
+      return (
+        <>
+          <h1>Scan a receipt</h1>
+          <ReceiptScan report={sample.cases[0]} />
+        </>
+      )
+    }
+    default: {
+      const [{ Demo }, { default: sample }] = await Promise.all([
+        import('./Case'),
+        arg?.startsWith('usdc') ? usdc() : xlm(),
+      ])
+      return <Demo sample={sample} arg={arg} />
+    }
+  }
+}
+
+function Screen({ page, arg }: { page: string; arg?: string }) {
+  const [view, setView] = useState<ReactElement | Error>()
+  useEffect(() => {
+    let cancelled = false
+    openView(page, arg).then(
+      (element) => {
+        if (!cancelled) setView(element)
+      },
+      () => {
+        if (!cancelled) setView(Error('View unavailable'))
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [page, arg])
+  if (view instanceof Error) throw view
+  return view ?? <p role="status">Opening tools…</p>
+}
+
+// An interrupted module request or unreadable archive leaves navigation
+// available. Never reload automatically during wallet or evidence review.
+class RouteBoundary extends Component<PropsWithChildren> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <section className="panel">
+        <h1>Unable to open this view</h1>
+        <p role="alert">
+          Check your connection and reload. If you recently signed a transaction, check its status before
+          trying again. Reloading clears local work.
+        </p>
+        <button onClick={() => location.reload()}>Reload page</button>
+      </section>
+    )
+  }
+}
+
 function App() {
   const [route, setRoute] = useState(location.hash)
   useEffect(() => {
@@ -96,33 +204,11 @@ function App() {
         </div>
       </header>
       <main className="frame" key={route}>
-        <Suspense fallback={<p role="status">Opening tools…</p>}>
-          {active === 'pilot' ? (
-            <Pilot pooled={arg === 'pooled'} />
-          ) : active === 'settlement' ? (
-            <Settlement demo={arg !== 'import'} />
-          ) : active === 'device' ? (
-            <Device />
-          ) : active === 'study' ? (
-            <Study initial={arg} />
-          ) : active === 'customer' || active === 'merchant' ? (
-            <Desk
-              mode={active}
-              orderId={arg}
-              examples={[reports[0].order, reports[3].order, usdcReplay.cases[2].order]}
-              onOpen={(id) => to('verify/' + id)}
-            />
-          ) : active === 'verify' ? (
-            <Lookup initial={arg} />
-          ) : active === 'scan' ? (
-            <>
-              <h1>Scan a receipt</h1>
-              <ReceiptScan report={reports[0]} />
-            </>
-          ) : (
-            <Demo arg={arg} />
-          )}
-        </Suspense>
+        <RouteBoundary>
+          <Suspense fallback={<p role="status">Opening tools…</p>}>
+            <Screen page={active} arg={arg} />
+          </Suspense>
+        </RouteBoundary>
       </main>
       <footer className="frame foot">
         <span>Testnet only · No real funds</span>

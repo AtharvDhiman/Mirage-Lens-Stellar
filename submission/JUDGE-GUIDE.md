@@ -14,6 +14,12 @@
 
 Use **Dispute pack → Masked JSON** on the final step to inspect both installments without disclosing full references. **Print / PDF** and **Copy support message** use the masked report. **Share full public proof** exposes linkable public activity.
 
+## Can matching totals disguise a routing problem?
+
+Open [Where did the third XLM go?](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/pilot/balance). Both totals read 3 XLM. One sample instruction targets routing ID 43, while an actual 1 XLM operation targets ID 42. Select **Inspect record 3**. The unmatched operation is visible in the two-way check even though there is no row for it.
+
+Choose **Require RPC agreement** before **Check on Testnet** for a stricter read. Both APIs must agree on each transaction, down to its position, envelope and result. History can expire. Refresh to return to the replay. [Reproduce the 64 routing scenarios](../docs/COVERAGE.md) · [Performance](../docs/PERFORMANCE.md) · [Blind wording results](../docs/BLIND33.md).
+
 ## A second minute for a support team
 
 Open [Reconcile payout tickets](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/settlement). This path works for ordinary classic payments outside the Mirage contract. The six tickets are fictional. All six payments came from [one real Testnet transaction](https://stellar.expert/explorer/testnet/tx/ebaf2fad6159d28b603e7327ab12ed4e56a5ee7a87012d44f6253595b7b7eb77).

@@ -10,21 +10,15 @@ import {
 } from 'lucide-react'
 import { formatAmount } from '../chain'
 import { short } from '../pack'
-import {
-  compare,
-  exportReview,
-  hashes,
-  lookupExport,
-  type ExportDecision,
-  type LedgerData,
-  type Notes,
-} from './sdp'
+import { compare, exportReview, hashes, type ExportDecision, type LedgerData, type Notes } from './sdp'
 import { required, maxExport, plainAccount, project, type Entry } from './sdpInput'
 import { pilotExample } from './pilotExample'
 import { downloadCSV } from './save'
 import PilotFeedback from './PilotFeedback'
 import './settlement.css'
 import './pilot.css'
+import Coverage from './CoveragePanel'
+import { readExport } from './witness'
 
 import { recipient } from './accounts'
 import { pooledExample } from './pooledExample'
@@ -122,11 +116,15 @@ function Review({
   sender,
   data,
   live,
+  skipped,
+  verified,
 }: {
   entries: Entry[]
   sender: string
   data: LedgerData
   live: boolean
+  skipped: number
+  verified: boolean
 }) {
   const [notes, set] = useState<Notes>({})
   const [selected, choose] = useState(0)
@@ -154,9 +152,21 @@ function Review({
           <strong>{linked}</strong>
         </div>
       </section>
+      <Coverage
+        entries={entries}
+        sender={sender}
+        data={data}
+        skipped={skipped}
+        choose={(row) => {
+          choose(entries.findIndex((e) => e.row === row))
+          requestAnimationFrame(() => document.getElementById('pilot-proof')?.focus())
+        }}
+      />
       <div className="batch-line">
         <h2>Payment records</h2>
-        <button onClick={() => downloadCSV(exportReview(rows, live), 'masked-payment-review.csv')}>
+        <button
+          onClick={() => downloadCSV(exportReview(rows, live, verified), 'masked-payment-review.csv')}
+        >
           <Download />
           Masked CSV
         </button>
@@ -174,7 +184,7 @@ function Review({
               onClick={() => {
                 choose(i)
                 if (matchMedia('(max-width:780px)').matches)
-                  document.getElementById('pilot-proof')?.focus()
+                  requestAnimationFrame(() => document.getElementById('pilot-proof')?.focus())
               }}
             >
               <i
@@ -210,12 +220,15 @@ function Review({
     </>
   )
 }
-export default function Pilot({ pooled }: { pooled: boolean }) {
-  const [demo] = useState(() => (pooled ? pooledExample() : pilotExample()))
+export default function Pilot({ pooled, balanced = false }: { pooled: boolean; balanced?: boolean }) {
+  const [demo] = useState(() => (pooled ? pooledExample(balanced) : pilotExample()))
   const [entries, assign] = useState<Entry[]>(demo.entries)
   const [sender, setSender] = useState(demo.sender)
   const [data, setData] = useState<LedgerData | null>(demo.data)
   const [sample, setDemo] = useState(true)
+  const [strict, setStrict] = useState(false)
+  const [verified, setVerified] = useState(false)
+  const [skipped, setSkipped] = useState(0)
   const [live, setLive] = useState(false)
   const [error, notify] = useState('')
   const [busy, setBusy] = useState('')
@@ -227,6 +240,8 @@ export default function Pilot({ pooled }: { pooled: boolean }) {
     notify('')
     setData(null)
     setLive(false)
+    setVerified(false)
+    setSkipped(0)
   }
   function start(sample: boolean) {
     reset()
@@ -258,13 +273,20 @@ export default function Pilot({ pooled }: { pooled: boolean }) {
     current.current = task
     setBusy('Checking Testnet…')
     try {
-      const results = await lookupExport(entries, task.signal)
+      const results = await readExport(entries, task.signal, strict)
       if (!task.signal.aborted) {
-        setData(results)
+        setData(results.data)
+        setVerified(results.verified)
+        setSkipped(results.skipped)
         setLive(total > 0)
       }
     } catch {
-      if (!task.signal.aborted) notify('Testnet lookup interrupted. No results. Try again later.')
+      if (!task.signal.aborted)
+        notify(
+          strict
+            ? 'Two-source check incomplete. Evidence may be missing, expired or inconsistent. Results withheld. Never resend based on a failed check.'
+            : 'Testnet lookup interrupted. No results. Try again later.',
+        )
     } finally {
       if (!task.signal.aborted) setBusy('')
     }
@@ -289,7 +311,7 @@ export default function Pilot({ pooled }: { pooled: boolean }) {
           Give feedback
         </a>
       </div>
-      <h1>Check a disbursement export</h1>
+      <h1>{sample && balanced ? 'Where did the third XLM go?' : 'Check a disbursement export'}</h1>
       <p className="batch-deck">
         One transaction can pay many recipients. See which payments fit each row of a Stellar
         Disbursement Platform (SDP) export and where a second record claims the same transfer.
@@ -297,7 +319,15 @@ export default function Pilot({ pooled }: { pooled: boolean }) {
       {sample ? (
         <section className="batch-local">
           <div>
-            {pooled ? (
+            {balanced ? (
+              <>
+                <h3>Three instructions, three payments, one mismatch</h3>
+                <p>
+                  One Testnet account receives the full 3 XLM. The sample export expects routing ID 43.
+                  Check where the money actually went.
+                </p>
+              </>
+            ) : pooled ? (
               <>
                 <h3>One pooled account, three payments</h3>
                 <p>
@@ -318,9 +348,21 @@ export default function Pilot({ pooled }: { pooled: boolean }) {
               {pooled ? 'Compare the nine-record batch' : 'Try a pooled account with a fee sponsor'}{' '}
               <ChevronRight />
             </a>
+            {!balanced && (
+              <a className="batch-link balance-link" href="#/pilot/balance">
+                Try a mismatch hidden by equal totals <ChevronRight />
+              </a>
+            )}
           </div>
           <div className="batch-tools">
-            <button onClick={() => downloadCSV(demo.csv, pooled ? 'pooled-sdp.csv' : 'sample-sdp.csv')}>
+            <button
+              onClick={() =>
+                downloadCSV(
+                  demo.csv,
+                  balanced ? 'equal-totals.csv' : pooled ? 'pooled-sdp.csv' : 'sample-sdp.csv',
+                )
+              }
+            >
               <Download />
               Sample CSV
             </button>
@@ -393,11 +435,38 @@ export default function Pilot({ pooled }: { pooled: boolean }) {
       <div className="batch-line batch-control">
         <div aria-live="polite">
           <strong>
-            {busy || (live ? 'Horizon Testnet' : sample ? 'Archived Testnet example' : 'Local preview')}
+            {busy ||
+              (verified
+                ? 'Horizon + RPC Testnet'
+                : live
+                  ? 'Horizon Testnet'
+                  : sample
+                    ? 'Archived Testnet example'
+                    : 'Local preview')}
           </strong>{' '}
           · {entries.length} {entries.length === 1 ? 'record' : 'records'} · {total}{' '}
           {total === 1 ? 'transaction hash' : 'transaction hashes'}
           <p>Live check sends public hashes to Horizon. It never sends your CSV or connects a wallet.</p>
+          {total > 0 && (
+            <label className="crosscheck">
+              <input
+                type="checkbox"
+                checked={strict}
+                disabled={!!busy}
+                onChange={(e) => {
+                  if (live) reset()
+                  setStrict(e.target.checked)
+                }}
+              />{' '}
+              Require RPC agreement on the next live check
+            </label>
+          )}
+          {strict && total > 0 && (
+            <p>
+              Also sends hashes to Stellar Testnet RPC. All transactions must match across both APIs.
+              Only supported payments qualify. Older transactions may expire.
+            </p>
+          )}
         </div>
         {busy ? (
           <button onClick={reset}>Cancel</button>
@@ -419,7 +488,16 @@ export default function Pilot({ pooled }: { pooled: boolean }) {
           basis.
         </p>
       )}
-      {data && <Review entries={entries} sender={sender} data={data} live={live} />}
+      {data && (
+        <Review
+          entries={entries}
+          sender={sender}
+          data={data}
+          live={live}
+          verified={verified}
+          skipped={skipped}
+        />
+      )}
       <details className="pilot-audit panel">
         <summary>Sample source and distribution account</summary>
         <p>

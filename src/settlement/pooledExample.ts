@@ -5,7 +5,7 @@ import { columns, project } from './sdpInput'
 import { recipient } from './accounts'
 
 export const pooledHash = '96993c5721065099e1ddfd1e36793c865d2713a45a9e4578c50bd3dee2b8e81e'
-export function pooledExample() {
+export function pooledExample(balanced = false) {
   const payments = pooled.operations.map((op) => decodePayment(op, pooled.transaction))
   const sender = payments[0].from
   const base = payments[2].to
@@ -28,7 +28,11 @@ export function pooledExample() {
   )
     throw Error('Unexpected pooled payment sample.')
   const missing = new MuxedAccount(new Account(base, '0'), '43').accountId()
-  const rows = [...payments.map((p) => p.to), missing].map((to, i) =>
+  const routes = payments.map((p) => p.to)
+  // Keep the accounting total identical while redirecting the second instruction.
+  if (balanced) routes[1] = missing
+  else routes.push(missing)
+  const rows = routes.map((to, i) =>
     [
       'route-' + (i + 1),
       '1',
