@@ -17,7 +17,17 @@ function enhancedCopy(input: HTMLCanvasElement) {
   work.width = Math.round(width * scale)
   work.height = Math.round(height * scale)
   work.getContext('2d')!.drawImage(flat, 0, 0, work.width, work.height)
+  flat.width = 0
   return work
+}
+
+// Clear scratch canvases as soon as encoding ends. The caller owns the original.
+async function encodeCopy(copy: HTMLCanvasElement, signal: AbortSignal) {
+  try {
+    return await pixels(copy, signal)
+  } finally {
+    copy.width = 0
+  }
 }
 
 // The pinned Tesseract.js 7 worker protocol allows immediate cancellation,
@@ -27,30 +37,42 @@ export async function recognize(
   signal: AbortSignal,
   progress: (status: string) => void,
 ): Promise<{ page: Page; signals?: Context }> {
+  signal.throwIfAborted()
   const assets = new URL(import.meta.env.BASE_URL + 'ocr/', document.baseURI).href
   const worker = new Worker(assets + 'worker.min.js')
-  function send<T>(action: string, payload: unknown): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-      signal.throwIfAborted()
-      const stop = () => reject(signal.reason)
-      signal.addEventListener('abort', stop, { once: true })
-      worker.onerror = (event) => {
-        event.preventDefault()
-        reject(Error('Reader unavailable'))
-      }
-      worker.onmessage = ({ data: message }) => {
-        if (message.status === 'progress') {
-          if (message.data.status === 'recognizing text')
-            progress('Reading text · ' + Math.round(100 * message.data.progress) + '%')
-          return
+  let unavailable = false
+  async function send<T>(action: string, payload: unknown): Promise<T> {
+    signal.throwIfAborted()
+    if (unavailable) throw Error('Reader unavailable')
+    let stop: (() => void) | undefined
+    try {
+      return await new Promise<T>((resolve, reject) => {
+        stop = () => reject(signal.reason)
+        signal.addEventListener('abort', stop, { once: true })
+        worker.onerror = worker.onmessageerror = (event: Event) => {
+          event.preventDefault()
+          unavailable = true
+          reject(Error('Reader unavailable'))
         }
-        if (message.action !== action) return
-        signal.removeEventListener('abort', stop)
-        if (message.status === 'resolve') resolve(message.data)
-        else reject(Error('Could not read this page.'))
-      }
-      worker.postMessage({ workerId: 'local', jobId: action, action, payload })
-    })
+        worker.onmessage = ({ data: message }) => {
+          if (signal.aborted) return
+          if (message?.status === 'progress') {
+            if (message.data?.status === 'recognizing text')
+              progress('Reading text · ' + Math.round(100 * message.data.progress) + '%')
+            return
+          }
+          if (message?.action !== action) return
+          if (message.status === 'resolve') resolve(message.data)
+          else reject(Error('Could not read this page.'))
+        }
+        worker.postMessage({ workerId: 'local', jobId: action, action, payload })
+      })
+    } finally {
+      if (stop) signal.removeEventListener('abort', stop)
+      worker.onerror = null
+      worker.onmessageerror = null
+      worker.onmessage = null
+    }
   }
   try {
     progress('Opening local reader…')
@@ -62,7 +84,7 @@ export async function recognize(
     })
     await send('initialize', { langs: 'eng', oem: 1, config: {} })
     await send('setParameters', { params: { tessedit_pageseg_mode: '6', user_defined_dpi: '250' } })
-    const image = await pixels(canvas)
+    const image = await pixels(canvas, signal)
     const read = () =>
       send<Page>('recognize', { image, options: {}, output: { text: true, blocks: true } })
     let page = await read()
@@ -98,10 +120,9 @@ export async function recognize(
     ) {
       try {
         progress('Checking faint receipt keywords…')
-        const enhanced = enhancedCopy(canvas)
         await send('setParameters', { params: { tessedit_pageseg_mode: '6', user_defined_dpi: '300' } })
         const extra = await send<Pick<Page, 'text'>>('recognize', {
-          image: await pixels(enhanced),
+          image: await encodeCopy(enhancedCopy(canvas), signal),
           options: {},
           output: { text: true, blocks: false },
         })
@@ -129,9 +150,8 @@ export async function recognize(
           await send('setParameters', {
             params: { tessedit_pageseg_mode: '7', user_defined_dpi: '300' },
           })
-          const crop = badgeCrop(canvas, boxes[0])
           const alt = await send<Pick<Page, 'text' | 'confidence'>>('recognize', {
-            image: await pixels(crop),
+            image: await encodeCopy(badgeCrop(canvas, boxes[0]), signal),
             options: {},
             output: { text: true, blocks: true },
           })
@@ -147,6 +167,7 @@ export async function recognize(
         signal.throwIfAborted()
       }
     }
+    signal.throwIfAborted()
     return { page, signals }
   } finally {
     worker.terminate()

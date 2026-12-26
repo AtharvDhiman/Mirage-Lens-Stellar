@@ -42,3 +42,20 @@ For a paired comparison we ran the same new text scorer and inputs against the p
 The 114 matches (95.00%) include 95 definitive labels and 19 correct calls for review. Five extra reviews and one wrong label counted as misses. Five of the 120 authored lines normalized to training wording. Excluding those five gives **109/115 (94.78%)** assisted, including 18 required reviews. The updated assisted path produced zero false Paid decisions here. The two browsers saw the same rendered lines, so these are repeated measurements of one challenge. No claim about 95% real customer performance follows.
 
 Run `npm run test:status -- --december`. With a production preview open, run `npm run test:status:ocr -- --december`. The [image benchmark](../scripts/wording-bench.ts) mixes JPEG and PNG with two printed styles. Future tuning on these cases must be reported as regression work.
+
+## Activity reader follow-up · 26 December 2026
+
+Two new sets add 240 examples to the test fixtures. They use short, AI-authored messages with one amount, evenly split across six labels and two currencies. Each set was written by a separate agent without access to the code or earlier messages. Amounts, references and identity details are excluded from model training features.
+
+We compared the same inputs with [d8bd470](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/tree/d8bd470/src/scan) using the same scorer. A required Unclear response counts as a correct classification. An unnecessary review is a miss. The assisted reader can suggest a non-payment status on an uncertain line. A Paid label must come from the parser.
+
+| Text set | Earlier raw model | Revised raw model | Earlier assisted | Revised assisted | Revised assisted, no normalized match |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Varied messages](../fixtures/status/varied120.json), reviewed | 101/120 | 111/120 | 101/120 | 118/120 | 114/116 |
+| [Payment notifications](../fixtures/status/notices120.json), first evaluation | 106/120 | 108/120 | 105/120 | 108/120 | 98/110 |
+
+The varied messages initially scored 101/120 with one false Paid. A merchant sign-off was mistaken for a receipt of funds. We inspected mistakes, added explicit [payment direction checks](../src/scan/movement-wording.ts) and added ten new training examples per category, screening them for normalized text collisions with the available fixtures. The revised assisted result had zero false Paid labels, one unnecessary review and one incorrect category. This set became development data.
+
+The final notification set was generated after those revisions. First-pass assisted accuracy was **90.00%** (91 definitive matches and 17 appropriate reviews). It produced six extra reviews and six wrong labels. None of the wrong labels was Paid. Ten lines normalized to training examples. Excluding them, the earlier assisted reader matched 95/110 and the revised reader matched **98/110 (89.09%)**. Both Chromium and WebKit matched the same assisted counts when scanning rendered JPG and PNG inputs. A later change for word order around an amount in a request did not change the text totals. These findings limit confidence in broad claims about unfamiliar refund wording.
+
+Use `npm run test:status -- --varied` and `npm run test:status -- --notices` for the text results. Substitute `test:status:ocr` with the production preview running to exercise OCR. The [cropped transaction-list test](ACTIVITY-EVALUATION.md) measures a different task using public screenshots.

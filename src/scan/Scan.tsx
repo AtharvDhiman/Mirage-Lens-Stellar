@@ -3,6 +3,7 @@ import type { Context } from './receipt-context'
 import Provider from './AnchorComparison'
 import ReceiptTrail from './ReceiptTrail'
 import { exampleSet } from './example-set'
+import ActivityMap from './ActivityMap'
 import { ContextNote } from './ContextNote'
 import ReferenceCheck from './ReferenceCheck'
 import { Assist } from './Assist'
@@ -63,7 +64,8 @@ function Evidence({
   for (const field of editable) original[field] ||= result[field]
   const saved = sheet.edits[index] ?? original
   const external = sheet.signals?.stage && !saved.asset && !sheet.edits[index]
-  const match = external ? undefined : matchPayout(saved, ledger, conflicts)
+  const history = sheet.signals?.history
+  const match = external || history ? undefined : matchPayout(saved, ledger, conflicts)
   const [draft, setDraft] = useState(saved)
   const update = (key: keyof Claim, value: string) => setDraft({ ...draft, [key]: value })
   useEffect(() => {
@@ -150,8 +152,14 @@ function Evidence({
         <dl>
           <div>
             <dt>
-              {external ? 'Merchant wording' : sheet.edits[index] ? 'Edited' : 'OCR'} ·{' '}
-              {external ? sheet.signals?.stage : saved.status}
+              {history
+                ? 'Activity'
+                : external
+                  ? 'Merchant wording'
+                  : sheet.edits[index]
+                    ? 'Edited'
+                    : 'OCR'}{' '}
+              · {history ?? (external ? sheet.signals?.stage : saved.status)}
             </dt>
             <dd>{saved.amount && saved.asset ? saved.amount + ' ' + saved.asset : 'Needs review'}</dd>
           </div>
@@ -161,9 +169,11 @@ function Evidence({
           </div>
         </dl>
         <p data-testid="scan-comparison" role="status">
-          {external
-            ? 'No Stellar payment amount is attached to this status. The returned total stays unchanged.'
-            : comparison(saved, ledger)}
+          {history
+            ? 'This activity describes a provider record. Verify a separate Stellar reference before closing the case.'
+            : external
+              ? 'No Stellar payment amount is attached to this status. The returned total stays unchanged.'
+              : comparison(saved, ledger)}
         </p>
         {match && (
           <div className="payout-match" data-testid="payout-match">
@@ -272,7 +282,7 @@ export default function Scan(ledger: Ledger) {
       const line = s.lines.findIndex((r) =>
         s.signals?.history === 'Refund entry'
           ? /\brefund of\b/i.test(r.raw)
-          : /\bcontribution\b/i.test(r.raw),
+          : /\b(?:contribution|paid by|received by)\b/i.test(r.raw),
       )
       if (line >= 0) {
         setIndex(line)
@@ -581,6 +591,9 @@ export default function Scan(ledger: Ledger) {
             <small>Rotating or retrying discards edits for this image.</small>
           )}
           {current.signals && <ContextNote signals={current.signals} />}
+          {current.signals?.activity && (
+            <ActivityMap lines={current.lines} selected={index} onSelect={setIndex} />
+          )}
           {current.warning && <p role="alert">{current.warning}</p>}
           <ReceiptTrail
             ledger={ledger}

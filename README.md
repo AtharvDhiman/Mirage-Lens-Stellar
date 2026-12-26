@@ -10,7 +10,9 @@ The first order shows **25 XLM returned and 15 outstanding**. Open the included 
 
 **Try a duplicate refund case.** Open [the scanner](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/scan) and select **Try 3 receipts**. Review the approval, a payment claim and a second copy. Receipt trail pairs each image with at most one checked payout and flags incomplete references. Download a masked comparison for support.
 
-The [cross-platform check](docs/PLATFORMS.md) covers 16 published excerpts across seven platforms, eight provider and email examples and 16 sales controls. On a [new synthetic challenge](docs/GENERALIZATION.md), opt-in assistance matched 114 of 120 labels. Excluding normalized training matches gives 109/115. The [original scores](docs/STATUS-EVALUATION.md) remain available. Accuracy on customer refund outcomes is unverified.
+The [cross-platform check](docs/PLATFORMS.md) covers 16 published excerpts across seven platforms, eight provider and email examples and 16 sales controls. On [new synthetic payment notifications](docs/GENERALIZATION.md#activity-reader-follow-up--26-december-2026), opt-in assistance improved from 105/120 to 108/120. Excluding normalized training matches gives 98/110. The [original scores](docs/STATUS-EVALUATION.md) remain available. Accuracy on customer refund outcomes is unverified.
+
+**Inspect a payment list.** The scanner can identify directions, fees and refund rows even if the heading is missing. Select **Inspect activity lines** to check a line against the image. In the [Europe screenshot evaluation](docs/ACTIVITY-EVALUATION.md), the reader matched 32/33 available cropped lists. Seven additional pages were unavailable. [Real retail scans](docs/RETAIL-CHECK.md) · [File checks](docs/IMAGE-HANDLING.md) · [Concurrent history replay](docs/REPLAY-LOAD.md).
 
 **Try a provider report.** Open [the scanner](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/scan), expand **Compare an anchor refund report** and choose **Try a mixed refund**. Compare Stellar and external references, fees and missing payouts without uploading the report. [Supported SEP-24 subset and related products](docs/MARKET.md).
 

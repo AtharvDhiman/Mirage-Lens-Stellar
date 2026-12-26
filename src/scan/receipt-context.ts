@@ -1,6 +1,6 @@
 import { printedStage } from './printed-stage'
 import type { Badge, Box } from './badge'
-import { contributionHistory } from './activity'
+import { activityDetails } from './activity'
 import { features, terms, type Term } from './context-features'
 import weights from './context-weights.json'
 
@@ -42,9 +42,10 @@ export function receiptContext(raw: string) {
     result[term] = lexical && logit > 0
   }
   const operation = explorerCall(raw)
-  const history = contributionHistory(raw, result.refund)
+  const activity = activityDetails(raw, result.refund)
+  const history = activity?.history
   const stage = operation || history ? undefined : printedStage(raw, result.refund)
-  return { ...result, operation, history, stage }
+  return { ...result, operation, history, stage, ...(activity ? { activity } : {}) }
 }
 export type Context = ReturnType<typeof receiptContext> & {
   enhanced?: Term[]

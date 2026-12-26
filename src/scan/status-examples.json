@@ -102,7 +102,17 @@
     "my balance reflects the credit",
     "repaid to member wallet",
     "received back in my account",
-    "wallet now shows the credit"
+    "wallet now shows the credit",
+    "net reimbursement landed in wallet",
+    "wallet credited on receipt",
+    "inbound funds arrived safely",
+    "bank posted a credit to the customer",
+    "returned funds have cleared",
+    "confirmation of payment into my account",
+    "the credit came through",
+    "my available funds went up after the refund",
+    "the returned amount is back in my account",
+    "incoming payment is now available"
   ],
   "Approved": [
     "approved",
@@ -207,7 +217,17 @@
     "reimbursement cleared for issue",
     "return approved pending processing",
     "claim allowed by the retailer",
-    "team approved your submission"
+    "team approved your submission",
+    "seller sign off obtained",
+    "authorized for immediate release",
+    "our team cleared the request",
+    "your merchant has given their consent",
+    "permission for disbursement obtained",
+    "agent accepted the application",
+    "approval granted by support",
+    "release instructions authorized",
+    "payout cleared by reviewer",
+    "return request got the go ahead"
   ],
   "Initiated": [
     "initiated",
@@ -312,7 +332,17 @@
     "remittance in progress",
     "submission complete awaiting review",
     "submitted for authorization",
-    "an application was filed today"
+    "an application was filed today",
+    "i asked the store for my money back",
+    "waiting for the credit to arrive",
+    "handling the new application",
+    "we are looking into your payout request",
+    "claim remains open",
+    "we are preparing this reimbursement",
+    "processing a request to return funds",
+    "refund due within days",
+    "the pending payout is in our queue",
+    "payout being arranged"
   ],
   "Failed": [
     "denied",
@@ -417,7 +447,17 @@
     "attempt stopped with an error",
     "credit to recipient rejected",
     "merchant declined to authorize",
-    "settlement failed on retry"
+    "settlement failed on retry",
+    "reimbursement ruled ineligible",
+    "attempt declined by issuer",
+    "claim rejected as ineligible",
+    "your seller refused the return",
+    "payment could not be completed",
+    "the merchant turned us down",
+    "my credit could not be delivered",
+    "refund decision negative",
+    "payout was not successful",
+    "the requested payment did not succeed"
   ],
   "Reversed": [
     "reversed",
@@ -522,7 +562,17 @@
     "payment reverted to source",
     "credit revoked after approval",
     "credit removed from my account",
-    "funds went back to merchant account"
+    "funds went back to merchant account",
+    "the issuer took back a credit",
+    "withdrawal of a granted refund",
+    "payout rescinded by merchant",
+    "funds removed from my balance",
+    "the transfer has been unwound",
+    "reimbursement undone",
+    "early credit retracted",
+    "account debited to reverse payment",
+    "payment recall was completed",
+    "settled amount taken out again"
   ],
   "Unclear": [
     "refund request",
@@ -627,6 +677,16 @@
     "refund unavailable in this view",
     "our records disagree",
     "refund estimate on request",
-    "if this credit is reversed"
+    "if this credit is reversed",
+    "hold onto this sales receipt",
+    "reference only",
+    "no settlement details available",
+    "possible changes to the fee",
+    "who is handling the claim?",
+    "not enough information",
+    "settlement to be confirmed",
+    "how do i check my credit?",
+    "check for a credit later",
+    "save a copy of this slip"
   ]
 }

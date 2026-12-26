@@ -21,8 +21,10 @@ export function local(path: string, limit: number) {
 }
 
 export async function openImage(page: Page, path: string) {
-  const ext = extname(path)
-  const buffer = local(path, 4194304)
+  await openBuffer(page, local(path, 4194304), extname(path))
+}
+export async function openBuffer(page: Page, buffer: Buffer, ext: string) {
+  if (!['.png', '.jpg', '.jpeg'].includes(ext.toLowerCase())) throw Error('Unsupported image')
   header(Uint8Array.from(buffer).buffer)
   await page.getByTestId('receipt-input').setInputFiles({
     name: 'receipt' + ext,

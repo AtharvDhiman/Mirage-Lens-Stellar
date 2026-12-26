@@ -2,13 +2,45 @@
 // Character fragments tolerate a single missing, split or misread glyph in a scan.
 export const terms = ['refund', 'change', 'paid'] as const
 export type Term = (typeof terms)[number]
+// OCR can substitute one glyph in a short thermal-print heading. Recover a
+// keyword only near a policy phrase or a checkout amount. The canonical form
+// feeds the feature vector. It never reaches the printed claim or order parser.
+function nearbyGlyphs(raw: string, term: Term) {
+  if (term === 'refund') {
+    return raw.replace(
+      /\b(?:[A-Z0-9]EFUND|R[A-Z0-9]FUND|RE[A-Z0-9]UND|REF[A-Z0-9]ND|REFU[A-Z0-9]D|REFUN[A-Z0-9])[A-Z]{0,6}\b/g,
+      (word: string, i: number) => {
+        if (word.startsWith('REFUND') || /^(?:DEFUND|REFIND|REFUNNEL)/.test(word)) return word
+        const surrounding = raw.slice(Math.max(0, i - 60), i + word.length + 60)
+        return /\b(?:NON|RETURN\w*|EXCHANGE\w*|GOODS|ITEMS|SOLD|STRICTLY|POLICY|CASH|NO|PURCHASE)\b/.test(
+          surrounding,
+        )
+          ? 'REFUND'
+          : word
+      },
+    )
+  }
+  if (term === 'change') {
+    return raw.replace(
+      /\b(?:[A-Z0-9]HANGE|C[A-Z0-9]ANGE|CH[A-Z0-9]NGE|CHA[A-Z0-9]GE|CHAN[A-Z0-9]E|CHANG[A-Z0-9])\b/g,
+      (word: string, i: number) => {
+        if (/^(?:CHARGE|CHANCE|CHANGE|CHANGS)$/.test(word)) return word
+        const amount = raw.slice(i + word.length, i + word.length + 25)
+        return /^[ \t:*=.-]{0,7}(?:[A-Z$]{1,3}[ \t]{0,3})?[0-9]{1,7}[.,][0-9]{2}\b/.test(amount)
+          ? 'CHANGE'
+          : word
+      },
+    )
+  }
+  return raw
+}
 export function features(input: string, term: Term) {
-  const raw = input.slice(0, 100000).normalize('NFKC').toUpperCase()
+  const raw = nearbyGlyphs(input.slice(0, 100000).normalize('NFKC').toUpperCase(), term)
   // Exclude whole words where the same substring would change the meaning.
   const text =
     term === 'change'
       ? raw.replace(
-          /\b(?:exchanges?|exchangeable|changed|unchanged|orang(?:es?)?|ranges?|strange|arrange(?:ment)?s?)\b/gi,
+          /\b(?:exchanges?|exchangeable|chances?|changes|changs|changed|unchanged|orang(?:es?)?|ranges?|strange|arrange(?:ment)?s?)\b/gi,
           ' ',
         )
       : term === 'paid'

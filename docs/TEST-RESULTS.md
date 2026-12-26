@@ -1,6 +1,13 @@
 # Test results
 
-## 26 December 2026
+## 26 December 2026 · Activity reader follow-up
+
+- 423 unit tests across 30 files passed, including [file validation and cancellation](IMAGE-HANDLING.md), status direction checks and clipped payment lists.
+- The [new public sample](ACTIVITY-EVALUATION.md) matched 32/33 available images in each view, or 32/40 selected pages. [Retail keyword matches](RETAIL-CHECK.md) stayed at 343/361. [New synthetic notifications](GENERALIZATION.md) improved from 105/120 to 108/120 assisted compared with d8bd470. Review the limitations with each result.
+- [4,096 interleaved lookups](REPLAY-LOAD.md) matched expected totals, withheld results and cancellation using four archived orders. This measured offline verification.
+- Read-only Testnet checks verified the 17 earlier transaction hashes at ledgers 6452949 through 6452951 and the four extension hashes at ledger 6452955. Both buy and installment simulations at ledger 6452957 were unsigned. The deployed contract code was unchanged.
+
+## 26 December 2026 · Earlier run
 
 - Build checks passed on Windows with 382 tests in 27 files. The static allowlist accepted 46 files. npm audit reported zero known issues at the time of the run. The [internal wallet review](INTERNAL-REVIEW.md) and [independent review handoff](EXTERNAL-REVIEW.md) describe the scope.
 - [Compiled contract](SCALE.md) passed the 14 default tests and the separate 1,024-order exercise. Release Wasm and the public contract address were unchanged.

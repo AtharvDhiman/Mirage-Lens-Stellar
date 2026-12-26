@@ -1,0 +1,482 @@
+[
+  [
+    "We're processing your refund of 0.95 XLM.",
+    "Initiated"
+  ],
+  [
+    "Refund underway for USDC 61.08.",
+    "Initiated"
+  ],
+  [
+    "Your 9.95 USDC refund has the seller's approval.",
+    "Approved"
+  ],
+  [
+    "The return slip lists a value of 2 XLM.",
+    "Unclear"
+  ],
+  [
+    "We undid the USDC 25.40 refund.",
+    "Reversed"
+  ],
+  [
+    "XLM 57 was deducted to undo the refund.",
+    "Reversed"
+  ],
+  [
+    "We've approved your claim for 13.75 XLM.",
+    "Approved"
+  ],
+  [
+    "The customer withdrew the claim for 95.15 XLM.",
+    "Reversed"
+  ],
+  [
+    "Refund attempt for XLM 27.05 was unsuccessful.",
+    "Failed"
+  ],
+  [
+    "The store rejected the 5.80 XLM return claim.",
+    "Failed"
+  ],
+  [
+    "We couldn't deliver your refund of XLM 9.45.",
+    "Failed"
+  ],
+  [
+    "Merchant sign-off received for the 68 USDC return credit.",
+    "Approved"
+  ],
+  [
+    "There's no update available for 27 USDC.",
+    "Unclear"
+  ],
+  [
+    "We credited XLM 92.40 to your balance.",
+    "Paid"
+  ],
+  [
+    "Your wallet rejected the 20.49 USDC credit.",
+    "Failed"
+  ],
+  [
+    "Is USDC 76 the right amount for this return?",
+    "Unclear"
+  ],
+  [
+    "Your return qualifies for a refund of 4.25 XLM, the merchant confirmed.",
+    "Approved"
+  ],
+  [
+    "Your request for USDC 43.60 was declined.",
+    "Failed"
+  ],
+  [
+    "Please quote 5.50 USDC when you contact the returns desk.",
+    "Unclear"
+  ],
+  [
+    "The claim for 40.50 XLM has been denied.",
+    "Failed"
+  ],
+  [
+    "XLM 70.25 is on its way back to you.",
+    "Initiated"
+  ],
+  [
+    "Receipt total comes to XLM 15.20.",
+    "Unclear"
+  ],
+  [
+    "Your 2.35 USDC is due back shortly.",
+    "Initiated"
+  ],
+  [
+    "The merchant said no to returning 11.35 USDC.",
+    "Failed"
+  ],
+  [
+    "Your wallet shows a settled credit of USDC 75.00.",
+    "Paid"
+  ],
+  [
+    "Refund of 54.20 USDC waiting for confirmation.",
+    "Initiated"
+  ],
+  [
+    "Any news about my 48 XLM?",
+    "Unclear"
+  ],
+  [
+    "The shop voided the 112 USDC payout.",
+    "Reversed"
+  ],
+  [
+    "The credit for 41.10 USDC was taken out of my wallet again.",
+    "Reversed"
+  ],
+  [
+    "I have a question about a 13.40 USDC credit.",
+    "Unclear"
+  ],
+  [
+    "The shop accepted the refund request for XLM 90.",
+    "Approved"
+  ],
+  [
+    "The shop refused to pay back 78.90 USDC.",
+    "Failed"
+  ],
+  [
+    "The return desk has logged a refund request for 79 USDC.",
+    "Initiated"
+  ],
+  [
+    "The 63.65 USDC refund claim was ruled ineligible.",
+    "Failed"
+  ],
+  [
+    "I canceled my request for 88 XLM back.",
+    "Reversed"
+  ],
+  [
+    "The shop paid you back 3.99 USDC.",
+    "Paid"
+  ],
+  [
+    "Your 23 XLM refund has been reversed.",
+    "Reversed"
+  ],
+  [
+    "The shop turned down a request for 31 XLM back.",
+    "Failed"
+  ],
+  [
+    "Your 84 XLM reimbursement is in the queue.",
+    "Initiated"
+  ],
+  [
+    "The 24.99 USDC credit is being processed.",
+    "Initiated"
+  ],
+  [
+    "The store rescinded the refund of USDC 83.",
+    "Reversed"
+  ],
+  [
+    "The amount next to the refund field is XLM 11.",
+    "Unclear"
+  ],
+  [
+    "Refund request filed for XLM 51.30.",
+    "Initiated"
+  ],
+  [
+    "The shop has started the 34.5 XLM refund.",
+    "Initiated"
+  ],
+  [
+    "Delivery failed on the 4 USDC refund.",
+    "Failed"
+  ],
+  [
+    "USDC 44.18 has cleared into your wallet.",
+    "Paid"
+  ],
+  [
+    "Your refund for 8.10 XLM is awaiting seller review.",
+    "Initiated"
+  ],
+  [
+    "The payout of 36 USDC could not be completed.",
+    "Failed"
+  ],
+  [
+    "We're reviewing your request to return 17 XLM.",
+    "Initiated"
+  ],
+  [
+    "Refund complete. Your balance went up by 6.50 USDC.",
+    "Paid"
+  ],
+  [
+    "The seller recalled your 2.5 XLM payout.",
+    "Reversed"
+  ],
+  [
+    "I just asked for my 22 XLM back.",
+    "Initiated"
+  ],
+  [
+    "You requested a partial refund of USDC 38.70.",
+    "Initiated"
+  ],
+  [
+    "The 7.99 USDC credit was clawed back.",
+    "Reversed"
+  ],
+  [
+    "You got your 42 XLM back today.",
+    "Paid"
+  ],
+  [
+    "The buyer confirmed receipt of USDC 120.",
+    "Paid"
+  ],
+  [
+    "USDC 42.95 is the amount on my receipt.",
+    "Unclear"
+  ],
+  [
+    "XLM 81 has been paid back to you.",
+    "Paid"
+  ],
+  [
+    "Refund of XLM 23.02 authorized by the vendor.",
+    "Approved"
+  ],
+  [
+    "The shop granted your request for 1.79 USDC back.",
+    "Approved"
+  ],
+  [
+    "Refund settled in full for 0.85 XLM.",
+    "Paid"
+  ],
+  [
+    "The seller gave permission to refund 21.90 USDC.",
+    "Approved"
+  ],
+  [
+    "Return summary — item value 8 USDC.",
+    "Unclear"
+  ],
+  [
+    "We were unable to issue a refund for USDC 97.",
+    "Failed"
+  ],
+  [
+    "We received your request for a 93 USDC refund.",
+    "Initiated"
+  ],
+  [
+    "We've returned 16.75 USDC to your wallet.",
+    "Paid"
+  ],
+  [
+    "Refund denied for USDC 52.75 under store policy.",
+    "Failed"
+  ],
+  [
+    "You withdrew your request to get USDC 53.25 back.",
+    "Reversed"
+  ],
+  [
+    "Refund decision for 5 USDC — approved by the store.",
+    "Approved"
+  ],
+  [
+    "Does the 18.60 USDC refund show up anywhere?",
+    "Unclear"
+  ],
+  [
+    "You received a partial refund of 29 USDC.",
+    "Paid"
+  ],
+  [
+    "The merchant agreed to give you 58 XLM back.",
+    "Approved"
+  ],
+  [
+    "Keep this receipt for your 30.80 XLM purchase.",
+    "Unclear"
+  ],
+  [
+    "The 6 USDC payout ended in an error.",
+    "Failed"
+  ],
+  [
+    "The 11.80 USDC is back in your available balance.",
+    "Paid"
+  ],
+  [
+    "The merchant declined to reimburse XLM 85.99.",
+    "Failed"
+  ],
+  [
+    "Unable to credit 3 XLM to your wallet.",
+    "Failed"
+  ],
+  [
+    "I can't find the status of the XLM 67 refund.",
+    "Unclear"
+  ],
+  [
+    "The merchant took back the XLM 10.50 credit.",
+    "Reversed"
+  ],
+  [
+    "Could the shop tell me what happened to my 56.70 XLM?",
+    "Unclear"
+  ],
+  [
+    "The retailer has cleared a refund of 28.80 XLM for payment.",
+    "Approved"
+  ],
+  [
+    "Can you check the entry for USDC 35.90?",
+    "Unclear"
+  ],
+  [
+    "The refund of 39.95 USDC has been rolled back.",
+    "Reversed"
+  ],
+  [
+    "Refund voided for 16.35 XLM.",
+    "Reversed"
+  ],
+  [
+    "Refund reversal complete for USDC 14.",
+    "Reversed"
+  ],
+  [
+    "The customer has received XLM 14.60.",
+    "Paid"
+  ],
+  [
+    "Refund details for 24.35 XLM.",
+    "Unclear"
+  ],
+  [
+    "Your refund came through for 26.08 XLM.",
+    "Paid"
+  ],
+  [
+    "The merchant said yes to a refund of USDC 33.",
+    "Approved"
+  ],
+  [
+    "Shop approval granted for XLM 37.50.",
+    "Approved"
+  ],
+  [
+    "All 8.45 USDC arrived safely in my wallet.",
+    "Paid"
+  ],
+  [
+    "The store signed off on refunding 100 XLM.",
+    "Approved"
+  ],
+  [
+    "Store management okayed the 47 USDC refund.",
+    "Approved"
+  ],
+  [
+    "Seller consent recorded for a 6.6 XLM reimbursement.",
+    "Approved"
+  ],
+  [
+    "The receipt mentions 96.05 USDC without any details.",
+    "Unclear"
+  ],
+  [
+    "The seller is preparing to send back USDC 101.",
+    "Initiated"
+  ],
+  [
+    "Refund status unavailable for 62 USDC.",
+    "Unclear"
+  ],
+  [
+    "The seller called off your 12 USDC reimbursement.",
+    "Reversed"
+  ],
+  [
+    "A refund of XLM 12.64 is still pending.",
+    "Initiated"
+  ],
+  [
+    "Your 18.25 XLM refund landed in your wallet.",
+    "Paid"
+  ],
+  [
+    "A claim for 15 USDC is open with the merchant.",
+    "Initiated"
+  ],
+  [
+    "Your 66.20 XLM payout failed.",
+    "Failed"
+  ],
+  [
+    "The seller gave the go-ahead for a 19 XLM refund.",
+    "Approved"
+  ],
+  [
+    "Your refund request for 60 USDC was cancelled.",
+    "Reversed"
+  ],
+  [
+    "The customer submitted a claim for 46 XLM.",
+    "Initiated"
+  ],
+  [
+    "The vendor has agreed to reimburse USDC 110.50.",
+    "Approved"
+  ],
+  [
+    "The seller refused my 18 XLM refund.",
+    "Failed"
+  ],
+  [
+    "We've authorized a partial refund of 72.15 USDC.",
+    "Approved"
+  ],
+  [
+    "Return reimbursement delivered to you in full, 65 USDC.",
+    "Paid"
+  ],
+  [
+    "A refund credit of XLM 77.02 was removed from your balance.",
+    "Reversed"
+  ],
+  [
+    "Still waiting for the 30 USDC refund to clear.",
+    "Initiated"
+  ],
+  [
+    "Does the 36.75 XLM include the refund?",
+    "Unclear"
+  ],
+  [
+    "A credit of 103.5 XLM is now in your wallet.",
+    "Paid"
+  ],
+  [
+    "Your claim was accepted for the full USDC 82.40.",
+    "Approved"
+  ],
+  [
+    "Wallet receipt for a completed refund of 55.32 XLM.",
+    "Paid"
+  ],
+  [
+    "Your refund of 125 XLM didn't go through.",
+    "Failed"
+  ],
+  [
+    "We've cancelled the reimbursement of 32.90 XLM.",
+    "Reversed"
+  ],
+  [
+    "Where can I check on 86 XLM?",
+    "Unclear"
+  ],
+  [
+    "The shop pulled the 45 XLM refund back.",
+    "Reversed"
+  ],
+  [
+    "Received 7 XLM back for the return.",
+    "Paid"
+  ]
+]

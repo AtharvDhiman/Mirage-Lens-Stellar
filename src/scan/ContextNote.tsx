@@ -32,7 +32,9 @@ export function ContextNote({ signals }: { signals: Context }) {
     return (
       <div className="context-note" data-testid="context-note" data-history={signals.history}>
         <div>
-          <strong>Contribution history</strong>
+          <strong>
+            {signals.activity?.cropped ? 'Transaction list · header missing' : 'Contribution history'}
+          </strong>
           <span>{signals.history}</span>
         </div>
         <p>
@@ -42,6 +44,8 @@ export function ContextNote({ signals }: { signals: Context }) {
               ? 'The visible rows show payments. An older refund may be outside the screenshot.'
               : 'Refund wording is visible but the activity is incomplete. Check a wider capture.'}{' '}
           The payment method and order status cannot establish a wallet credit.
+          {signals.activity?.cropped &&
+            ' Include the header and the original charge when checking who this belongs to.'}
         </p>
       </div>
     )

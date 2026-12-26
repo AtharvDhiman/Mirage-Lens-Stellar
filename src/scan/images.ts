@@ -16,6 +16,7 @@ function validateSize(w: number, h: number) {
 
 // Reject oversized images before decoding, including progressive JPEGs.
 export function header(data: ArrayBuffer) {
+  if (data.byteLength > 4 * MiB) throw Error('Each image must be 4 MiB or smaller.')
   const bytes = new Uint8Array(data)
   const view = new DataView(data)
   if (
@@ -25,22 +26,50 @@ export function header(data: ArrayBuffer) {
     view.getUint32(8) === 13 &&
     view.getUint32(12) === 0x49484452
   ) {
-    for (let p = 33; p + 12 <= data.byteLength; p += view.getUint32(p) + 12) {
+    const dimensions = validateSize(view.getUint32(16), view.getUint32(20))
+    let imageData = false
+    for (let p = 33; p + 12 <= data.byteLength;) {
+      const size = view.getUint32(p)
       const type = view.getUint32(p + 4)
-      if (type === 0x6163544c) throw Error('Use a still image.')
-      if (type === 0x49444154) return validateSize(view.getUint32(16), view.getUint32(20))
+      if (p + size + 12 > data.byteLength || type === 0x49484452) break
+      if ([0x6163544c, 0x6663544c, 0x66644154].includes(type)) throw Error('Use a still image.')
+      if (type === 0x49444154 && size) imageData = true
+      if (type === 0x49454e44) {
+        if (imageData && size === 0) return dimensions
+        break
+      }
+      p += size + 12
     }
   }
   if (bytes[0] === 255 && bytes[1] === 216) {
+    // Skip each length-delimited segment, including EXIF thumbnails. During a
+    // scan, FF 00 escapes a data byte and restart markers carry no length.
+    let dimensions: ReturnType<typeof validateSize> | undefined
+    let scan = false
     let p = 2
-    while (p + 8 < bytes.length && bytes[p] === 255) {
+    while (p < bytes.length) {
+      if (scan) {
+        p = bytes.indexOf(255, p)
+        if (p === -1) break
+      }
+      if (bytes[p] !== 255) break
       while (bytes[p] === 255) p++
       const marker = bytes[p++]
-      if (p + 7 > bytes.length || marker === 0xda || marker === 0xd9) break
+      if (scan && (marker === 0 || (marker >= 0xd0 && marker <= 0xd7))) continue
+      if (marker === 0xd9) {
+        if (dimensions && scan) return dimensions
+        break
+      }
+      if (p + 2 > bytes.length) break
       const size = view.getUint16(p)
       if (size < 2 || size + p > bytes.length) break
-      if ([0xc0, 0xc1, 0xc2].includes(marker) && size >= 8) {
-        return validateSize(view.getUint16(p + 5), view.getUint16(p + 3))
+      if ([0xc0, 0xc1, 0xc2].includes(marker)) {
+        if (dimensions || size < 8 || size !== 8 + 3 * bytes[p + 7]) break
+        dimensions = validateSize(view.getUint16(p + 5), view.getUint16(p + 3))
+      }
+      if (marker === 0xda) {
+        if (!dimensions || size < 6 || size !== 6 + 2 * bytes[p + 2]) break
+        scan = true
       }
       p += size
     }
@@ -49,6 +78,7 @@ export function header(data: ArrayBuffer) {
 }
 
 export async function decode(file: File, rotation: number) {
+  validateBatch([], [file])
   const expected = header(await file.arrayBuffer())
   let source: ImageBitmap
   try {
@@ -63,7 +93,8 @@ export async function decode(file: File, rotation: number) {
     const canvas = document.createElement('canvas')
     canvas.width = rotation % 2 === 0 ? w : h
     canvas.height = rotation % 2 === 0 ? h : w
-    const ctx = canvas.getContext('2d')!
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw Error('Cannot open the image here. Try a smaller PNG or JPEG.')
     ctx.fillStyle = 'white'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.translate(canvas.width / 2, canvas.height / 2)
@@ -75,9 +106,20 @@ export async function decode(file: File, rotation: number) {
   }
 }
 
-export async function pixels(canvas: HTMLCanvasElement) {
-  const data = await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(Error('Image could not be opened.'))), 'image/png'),
-  )
-  return new Uint8Array(await data.arrayBuffer())
+export async function pixels(canvas: HTMLCanvasElement, signal?: AbortSignal) {
+  signal?.throwIfAborted()
+  let stop: (() => void) | undefined
+  try {
+    return await new Promise<Uint8Array>((resolve, reject) => {
+      stop = () => reject(signal?.reason)
+      signal?.addEventListener('abort', stop, { once: true })
+      canvas.toBlob((b) => {
+        if (signal?.aborted) return
+        if (!b) return reject(Error('Image could not be opened.'))
+        void b.arrayBuffer().then((data) => resolve(new Uint8Array(data)), reject)
+      }, 'image/png')
+    })
+  } finally {
+    if (stop) signal?.removeEventListener('abort', stop)
+  }
 }

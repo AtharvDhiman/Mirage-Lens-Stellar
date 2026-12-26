@@ -1,3 +1,4 @@
+import { movementWording } from './movement-wording'
 import type { Bbox, Page } from 'tesseract.js'
 
 export const statuses = [
@@ -141,7 +142,18 @@ function workflow(line: string): Status | undefined {
     )
   )
     return 'Reversed'
-  if (!refund) return
+  if (!refund) {
+    // A request for funds back describes the start of a process, without any
+    // statement of payment. Require the currency on these compact claims.
+    if (
+      /\b(?:xlm|usdc)\b/.test(line) &&
+      /^(?:(?:the )?(?:buyer|customer|shopper|purchaser) (?:has )?|(?:i|you|we) (?:have )?)(?:filed|submitted|lodged|opened) (?:a |the )?(?:claim|request) (?:for|to get) (?:(?:their|my|our|your) )?(?:(?:money|funds) )?back[.! ]*$/.test(
+        phrase,
+      )
+    )
+      return 'Initiated'
+    return
+  }
   if (
     /\b(?:receipts?|notice|copy|attachment|document|email|history|details|invoice|reminder|policy|update|instructions|message|statement|options|advice|request form|review form)\b/.test(
       phrase,
@@ -156,7 +168,7 @@ function workflow(line: string): Status | undefined {
     return 'Reversed'
   if (
     /\b(?:request|application|case|claim|ticket|filing)\b/.test(phrase) &&
-    /\b(?:submitted|filed|registered|lodged|logged|opened|received|handling|reviewing|processing|acknowledged)\b/.test(
+    /\b(?:submitted|filed|registered|lodged|logged|opened|received|handling|reviewing|assessing|examining|evaluating|checking|processing|acknowledged)\b/.test(
       phrase,
     ) &&
     !/\b(?:consent|permission|approved|approval|authori[sz]ed|accepted|granted|rejected|refused|successful|closed|signed off|cancel|withdraw|reverse|to file)\b/.test(
@@ -178,12 +190,14 @@ function workflow(line: string): Status | undefined {
 function recipientCredit(line: string) {
   if (!/\b(?:xlm|usdc|funds|money|credit|refund|payment|reimbursement|payout)\b/.test(line)) return false
   const phrase = wording(line)
+    .replace(/\b(refund|reimbursement|payout|credit) of (?=(?:has )?(?:hit|reached|landed in) )/g, '$1 ')
     .replace(/[,! ]+(?:thank you|thanks|cheers)[!. ]*$/, '')
     .replace(/[.! ]+$/, '')
     .replace(/\b(?:my|your) (?:wallet|account|balance)\b/g, 'recipient account')
     .replace(/\b(?:the |a |my |your |our )?(?:refund|reimbursement|payout|credit)\b/g, 'credit')
   return [
     /^(?:i|you) (?:got|have got|received) (?:my |our |your )?(?:money |funds |payment |credit )?back$/,
+    /^(?:the )?(?:customer|buyer|purchaser|shopper|recipient) (?:got|received|has received|has got) (?:their |the )?(?:money |funds |payment |credit )?back$/,
     /^recipient account (?:now )?(?:includes|reflects|shows) credit$/,
     /^credit (?:has )?(?:hit|reached|landed in) recipient account$/,
     /^(?:i|you) (?:can )?see credit in recipient account$/,
@@ -225,7 +239,7 @@ function classify(raw: string): Status {
   if (/^(?:paid|received) by\b/.test(line) && !/\b(?:refund|payout|reimbursement)\b/.test(line))
     return 'Unclear'
   if (/\b(fee|fees|costs?)\b/.test(line)) return 'Fee'
-  const event = workflow(line)
+  const event = movementWording(line) ?? workflow(line)
   if (event) return event
   if (
     /\b(purchase|bought|sale)\b/.test(line) &&
@@ -309,7 +323,7 @@ function classify(raw: string): Status {
   )
     return 'Unclear'
   const approved =
-    /\b(approved|approval|authori[sz]ed|authori[sz]ation|signed off|cleared for (?:a |the )?(?:refund|payment|release|payout|disbursement|processing)|received (?:the |your )?(?:merchant |seller )?(?:consent|permission)|(?:consent|permission) (?:was |has been )?(?:given|received|granted|confirmed)|(?:ok|authori[sz]ed) to (?:send|issue|release|refund)|granted (?:your |the )?(?:refund|request|claim)|(?:request|claim|refund) (?:was |has been )?granted|agreed to refund|(?:return|refund|claim) (?:request )?accepted)\b/.test(
+    /\b(approved|approval|authori[sz]ed|authori[sz]ation|signed off|sign off (?:was |has been )?(?:received|given|granted|obtained)|cleared for (?:a |the )?(?:refund|payment|release|payout|disbursement|processing)|received (?:the |your )?(?:merchant |seller )?(?:consent|permission)|(?:consent|permission) (?:was |has been )?(?:given|received|granted|confirmed)|(?:ok|authori[sz]ed) to (?:send|issue|release|refund)|granted (?:your |the )?(?:refund|request|claim)|(?:request|claim|refund) (?:was |has been )?granted|agreed to refund|(?:return|refund|claim) (?:request )?accepted)\b/.test(
       line,
     )
   if (
