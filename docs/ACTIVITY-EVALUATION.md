@@ -34,3 +34,9 @@ The labels, account routing data and source pixels are excluded from publication
 
 - Full view · `ed2b0969fcd9be0c70886e7ec127124bb5cc6c752d3d4ace0e4d53a43fb95b83`
 - Detail · `6aee79945216fccc6a29653e8086d348ab741c89e02e3e8b67c3fc233953acf0`
+
+## Scroll boundary follow-up
+
+A later Chromium regression run on the [earlier public sample](PUBLIC-RECORDS.md) returned 114 of 116 instead of 115. One additional record went to review. The capture ended immediately after a refund caption, following multiple complete refund rows. Requiring a direction after every caption hid the complete earlier rows.
+
+The reader now preserves the earlier evidence and warns about the cutoff. A trailing caption alone still requires review. A failed, disputed or conflicting row cannot use the cutoff rule. The [browser check](../tests/activity.spec.ts) verifies the warning, source navigation and unchanged Stellar amount. The [unit checks](../tests/payment-language.test.ts) cover a lone cutoff, an unfinished middle row and a failed caption. The known example passed with its earlier entries and the new warning. It is now a regression case.

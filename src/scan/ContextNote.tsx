@@ -44,6 +44,9 @@ export function ContextNote({ signals }: { signals: Context }) {
               ? 'The visible rows show payments. An older refund may be outside the screenshot.'
               : 'Refund wording is visible but the activity is incomplete. Check a wider capture.'}{' '}
           The payment method and order status cannot establish a wallet credit.
+          {signals.history === 'Refund entry' &&
+            signals.activity?.trailingCaption &&
+            ' The last refund row is incomplete. Only earlier rows matched. Check the next part of the list before comparing amounts.'}
           {signals.activity?.cropped &&
             ' Include the header and the original charge when checking who this belongs to.'}
         </p>

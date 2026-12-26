@@ -36,10 +36,17 @@ export function activityDetails(text: string, refundClue: boolean) {
   }
   let paired = 0
   let unclear = false
+  let trailingCaption = false
   for (const [i, line] of lines.entries()) {
     if (!caption.test(line)) continue
     if (blocker.test(line)) {
       unclear = true
+      continue
+    }
+    // A scroll capture can end just after the next caption. Keep earlier
+    // complete rows, but never assign a payment role to the truncated row.
+    if (i === lines.length - 1) {
+      trailingCaption = true
       continue
     }
     let linked = false
@@ -67,7 +74,7 @@ export function activityDetails(text: string, refundClue: boolean) {
       : refundClue || uncertainty.test(body) || unclear
         ? ('Review' as const)
         : ('No refund visible' as const)
-  return { history, cropped: !heading, movements, paired }
+  return { history, cropped: !heading, movements, paired, trailingCaption }
 }
 
 export function contributionHistory(text: string, refundClue: boolean) {

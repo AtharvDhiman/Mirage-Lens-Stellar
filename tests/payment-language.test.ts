@@ -60,3 +60,26 @@ it('does not transfer a heading across rows, fees, currencies or screenshots', (
   expect(activityDetails('Refund of product\nPaid by store', true)).toBeUndefined()
   expect(activityDetails('Received by donor\nPaid by store', false)).toBeUndefined()
 })
+
+it('retains earlier matched rows when a screenshot ends at the next caption', () => {
+  const first = 'Refund of the original payment\nPaid by the seller on Monday\n'
+  expect(activityDetails(first + context + '\nRefund of another payment', true)).toMatchObject({
+    history: 'Refund entry',
+    paired: 1,
+    trailingCaption: true,
+  })
+  expect(activityDetails(context + '\nRefund of another payment', true)).toMatchObject({
+    history: 'Review',
+    paired: 0,
+    trailingCaption: true,
+  })
+})
+it('keeps negative qualifiers and unpaired middle rows under review', () => {
+  const first = 'Refund of the original payment\nPaid by the seller on Monday\n'
+  expect(activityDetails(first + context + '\nRefund of another payment failed', true)?.history).toBe(
+    'Review',
+  )
+  expect(activityDetails(first + 'Refund of the second payment\n' + context, true)?.history).toBe(
+    'Review',
+  )
+})
