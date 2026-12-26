@@ -198,3 +198,24 @@ test('scanner exercise separates the receipt claim from the checked return witho
   await page.getByRole('button', { name: 'Discard and clear' }).tap()
   await expect(page.locator('.study pre')).toHaveCount(0)
 })
+
+test('the anchor exercise deep link preselects only the task and keeps consent optional', async ({
+  page,
+}) => {
+  await page.goto('#/study/anchor')
+  await expect(page.getByLabel('Which task will you try?')).toHaveValue('anchor')
+  await expect(page.getByRole('checkbox')).not.toBeChecked()
+  await page.getByLabel('Which device are you using?').selectOption('phone')
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Start task' }).tap()
+  await openExample(page, '#/scan')
+  await page.getByLabel('How much matches').selectOption('xlm25')
+  await page.getByLabel('What would you do with the outside payment?').selectOption('check')
+  await page.getByLabel('How much of the fee').selectOption('none')
+  await page.getByRole('button', { name: 'Record answers' }).tap()
+  expect(await review(page, 'independent', 'none')).toMatchObject({
+    schema: 'mirage-study-v2',
+    task: 'anchor',
+    answers: { matched: 'xlm25', action: 'check', fees: 'none' },
+  })
+})

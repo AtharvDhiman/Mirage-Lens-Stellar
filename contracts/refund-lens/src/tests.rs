@@ -666,3 +666,189 @@ fn archive_restore_keeps_the_counter_and_both_replay_guards() {
     c.pay_part(&id, &t.key(9), &LAST);
     assert_eq!(c.get_order(&id).paid, CAP);
 }
+
+// This module stays inside tests.rs so the isolated Windows build copies it
+// with the rest of the contract tests. No external accounts or RPC calls.
+mod scale {
+    use super::*;
+
+    const MERCHANTS: usize = 8;
+
+    fn funded(t: &Case, tag: u8, credit: bool) -> Address {
+        let id = x::AccountId(x::PublicKey::PublicKeyTypeEd25519(x::Uint256([tag; 32])));
+        let who = account(&t.env, id, (10 * PRICE) as i64);
+        if credit {
+            line(&t.env, &who, (10 * PRICE) as i64, i64::MAX, 1);
+        }
+        who
+    }
+
+    // Each buyer buys from every merchant with the same nonce. The order key
+    // must distinguish both parties. Their installment IDs also deliberately overlap.
+    fn cohort(credit: bool, buyers: usize) {
+        let t = Case::new(credit, true);
+        let e = &t.env;
+        let c = t.client();
+        let token = TokenClient::new(e, &t.asset);
+        let parties: std::vec::Vec<_> = (0..buyers + MERCHANTS)
+            .map(|n| funded(&t, 10 + n as u8, credit))
+            .collect();
+        let mut expected = std::vec![10 * PRICE; buyers + MERCHANTS];
+        let nonce = t.key(if credit { 2 } else { 1 });
+        let transfer = |from: &Address, to: &Address, value: i128| MockAuthInvoke {
+            contract: &t.asset,
+            fn_name: "transfer",
+            args: (from, to, value).into_val(e),
+            sub_invokes: &[],
+        };
+        let mut orders = std::vec::Vec::new();
+        let mut ids = std::collections::BTreeSet::new();
+        let check = |balances: &[i128]| {
+            for (p, want) in parties.iter().zip(balances) {
+                assert_eq!(token.balance(p), *want);
+            }
+            assert_eq!(
+                balances.iter().sum::<i128>(),
+                (buyers + MERCHANTS) as i128 * 10 * PRICE
+            );
+        };
+        // Reset to normal host limits between cases. The ledger remains intact.
+        for b in 0..buyers {
+            for m in buyers..buyers + MERCHANTS {
+                e.cost_estimate().budget().reset_default();
+                let buyer = &parties[b];
+                let shop = &parties[m];
+                let amount = PRICE + orders.len() as i128;
+                let args = || (buyer, shop, &nonce, &t.asset, amount).into_val(e);
+                let authorize =
+                    || t.authorize(buyer, "buy", args(), &[transfer(buyer, shop, amount)]);
+                authorize();
+                let id = c.buy(buyer, shop, &nonce, &t.asset, &amount);
+                assert!(ids.insert(id.to_array()));
+                expected[b] -= amount;
+                expected[m] += amount;
+                authorize();
+                assert_eq!(
+                    c.try_buy(buyer, shop, &nonce, &t.asset, &amount),
+                    Err(Ok(Error::DuplicateOrder))
+                );
+                let cap = if (b + m) % 2 == 0 {
+                    amount
+                } else {
+                    amount * 2 / 5
+                };
+                orders.push((id, b, m, amount, cap));
+            }
+        }
+        assert_eq!(ids.len(), buyers * MERCHANTS);
+        check(&expected);
+
+        e.ledger().set_sequence_number(101);
+        for (id, _, m, _, cap) in orders.iter().rev() {
+            e.cost_estimate().budget().reset_default();
+            let other = buyers + (*m - buyers + 1) % MERCHANTS;
+            let authorize = |idx: usize| {
+                t.authorize(&parties[idx], "approve_refund", (id, *cap).into_val(e), &[])
+            };
+            authorize(other);
+            assert!(matches!(c.try_approve_refund(id, cap), Err(Err(_))));
+            assert_eq!(c.get_order(id).approved, 0);
+            authorize(*m);
+            c.approve_refund(id, cap);
+            authorize(*m);
+            assert_eq!(
+                c.try_approve_refund(id, cap),
+                Err(Ok(Error::AlreadyApproved))
+            );
+        }
+        check(&expected);
+        // Finish every first installment before closing any order.
+        for phase in 0..2u32 {
+            let ledger = 102 + phase;
+            e.ledger().set_sequence_number(ledger);
+            for (id, b, m, amount, cap) in &orders {
+                e.cost_estimate().budget().reset_default();
+                let buyer = &parties[*b];
+                let shop = &parties[*m];
+                let part = t.key(1 + phase as u8);
+                let first = cap / 3;
+                let value = if phase == 0 { first } else { cap - first };
+                let paid = if phase == 0 { first } else { *cap };
+                let authorize = |v: i128| {
+                    t.authorize(
+                        shop,
+                        "pay_part",
+                        (id, &part, v).into_val(e),
+                        &[transfer(shop, buyer, v)],
+                    )
+                };
+                if phase == 1 {
+                    authorize(value + 1);
+                    assert_eq!(
+                        c.try_pay_part(id, &part, &(value + 1)),
+                        Err(Ok(Error::Overpay))
+                    );
+                    assert_eq!(
+                        c.try_get_installment(id, &phase),
+                        Err(Ok(Error::MissingPart))
+                    );
+                    assert_eq!(c.get_order(id).paid, first);
+                }
+                authorize(value);
+                c.pay_part(id, &part, &value);
+                expected[*b] += value;
+                expected[*m] -= value;
+                authorize(value);
+                assert_eq!(
+                    c.try_pay_part(id, &part, &value),
+                    Err(Ok(Error::DuplicatePart))
+                );
+                assert_eq!(
+                    c.get_order(id),
+                    Order {
+                        buyer: buyer.clone(),
+                        merchant: shop.clone(),
+                        asset: t.asset.clone(),
+                        amount: *amount,
+                        approved: *cap,
+                        paid,
+                        count: phase + 1,
+                        ledger: 100,
+                        approval_ledger: 101
+                    }
+                );
+                assert_eq!(
+                    c.get_installment(id, &phase),
+                    Installment {
+                        id: part,
+                        amount: value,
+                        paid,
+                        ledger
+                    }
+                );
+                assert_eq!(token.balance(buyer), expected[*b]);
+                assert_eq!(token.balance(shop), expected[*m]);
+            }
+            check(&expected);
+        }
+        for (id, _, _, _, cap) in &orders {
+            e.cost_estimate().budget().reset_default();
+            assert_eq!(c.get_installment(id, &0).paid, cap / 3);
+            assert_eq!(c.get_order(id).paid, *cap);
+        }
+    }
+
+    #[test]
+    fn compiled_batches_smoke() {
+        cohort(false, 4);
+        cohort(true, 4);
+    }
+
+    #[test]
+    #[ignore = "run npm run test:contracts -- --scale for the 1,024-order matrix"]
+    fn compiled_batches_reconcile_native_and_credit_orders() {
+        cohort(false, 64);
+        cohort(true, 64);
+        std::println!("Reconciled 1,024 orders across two hosts, 10,240 attempted writes.");
+    }
+}

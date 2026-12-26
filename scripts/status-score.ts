@@ -3,6 +3,7 @@ import { classifyText, normalizeStatus, reviewText } from '../src/scan/status-mo
 import training from '../src/scan/status-examples.json'
 import { readFileSync } from 'node:fs'
 const suites = {
+  december: 'frozen-dec26',
   fresh: 'novel96',
   transfer: 'transfer72',
   development: 'holdout',
@@ -19,13 +20,15 @@ export const holdout: [string, string][] = JSON.parse(
   readFileSync('fixtures/status/' + file + '.json', 'utf8'),
 )
 console.log(
-  file === 'novel96'
-    ? '96 synthetic examples written after the parser update'
-    : file === 'transfer72'
-      ? '72 synthetic examples written after the model was frozen'
-      : file === 'locked120'
-        ? '120 synthetic regression examples'
-        : 'Reviewed development set · ' + file,
+  file === 'frozen-dec26'
+    ? '120 independently written synthetic cases · 26 December'
+    : file === 'novel96'
+      ? '96 synthetic examples written after the parser update'
+      : file === 'transfer72'
+        ? '72 synthetic examples written after the model was frozen'
+        : file === 'locked120'
+          ? '120 synthetic regression examples'
+          : 'Reviewed development set · ' + file,
 )
 
 export function score(lines: string[]) {

@@ -31,3 +31,14 @@ With dependencies and Playwright browsers installed, run `npm run build` followe
 - Scan the fictional receipt, inspect its full source, edit the amount and rotate to 640 × 320 and 926 × 428. Check the scrollable pane dimensions, pan to the far corner, verify the edited amount survived and undo the edit. The checked returned total remains 25 XLM.
 
 For a follow-up on hardware, use the [volunteer protocol](../submission/USABILITY.md). Verify real swipe gestures, screen reader focus after selecting an exclusion, large system text, rotation while the viewer is open and a masked file export. Record device and browser versions with permission. Keep actual findings separate from automated results.
+
+## Hardware check · 26 December 2026
+
+Open the [device check](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/device) on the device under test. It requires no wallet, personal receipt, permissions or developer mode.
+
+1. Choose **Start device check**. The reader loads the fictional image and looks for a 40 XLM Paid claim. The sample describes a claim, independent of any payment.
+2. Switch between portrait and landscape. The check measures document overflow and the device panel controls against a 44 × 44 CSS pixel target. Touch **Tap or activate**.
+3. Select **Save test file** and then **Open test file**. Choose only the just-saved `mirage-check.json`. The contents must match the sample exactly.
+4. Inspect all five results. **Save device report** writes `mirage-device.json` locally. Sharing it is optional. **Clear and restart** resets this tab. Downloads remain on the device.
+
+The report has a schema marker, portrait and landscape fit, sample OCR, input method and file status. It contains no device identifier, wallet, image or URL. The app has no upload endpoint for this report. A browser emulator can generate the same outcomes. Treat submitted results as self-reports unless observed on hardware. The automated [browser tests](../tests/validation.spec.ts) exercise both success and rejection of an unrelated file.

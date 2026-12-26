@@ -1,0 +1,84 @@
+.scan .provider {
+  background: var(--card);
+  padding: 0 clamp(14px, 3cqi, 26px);
+  border: 1px solid var(--hair);
+  border-radius: 18px;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+.scan .provider summary {
+  min-height: 54px;
+  padding: 14px 0;
+  cursor: pointer;
+  font-weight: 560;
+}
+.scan .provider summary span {
+  color: var(--green);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.scan .provider[open] {
+  padding-bottom: 16px;
+}
+.scan .provider label {
+  display: block;
+  margin-top: 16px;
+}
+.scan .provider .provider-confirm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+.scan .provider-confirm input {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.scan .provider textarea {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: var(--scan-inset);
+  border: 1px solid var(--scan-outline);
+  color: var(--ink);
+  font: 16px/1.45 monospace;
+  resize: vertical;
+  margin: 8px 0;
+  border-radius: 10px;
+}
+.scan .provider button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.scan .provider section {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--scan-inset);
+}
+.scan .provider section strong {
+  color: var(--gold);
+}
+.scan .provider ol {
+  padding-left: 20px;
+  max-height: 38vh;
+  overflow: auto;
+  line-height: 1.65;
+}
+.scan .provider dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 6px 0;
+}
+.scan .provider dd {
+  margin: 0;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.scan .provider summary:focus-visible,
+.scan .provider textarea:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}

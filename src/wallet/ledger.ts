@@ -69,26 +69,44 @@ export function fundsOf(account: xdr.AccountEntry, base: bigint, line?: xdr.Trus
 }
 
 // Use the same RPC as the verifier. A missing ledger row differs from an RPC failure.
-export async function loadFunds(address: string, base: bigint): Promise<Funds> {
+export async function loadFunds(address: string, base: bigint, minimumLedger = 0): Promise<Funds> {
   requireAccount(address)
   const accountId = Keypair.fromPublicKey(address).xdrAccountId()
   const acc = xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId }))
   const tl = xdr.LedgerKey.trustline(
     new xdr.LedgerKeyTrustLine({ accountId, asset: usd.toTrustLineXdrObject() }),
   )
-  const { entries } = await server.getLedgerEntries(acc, tl)
-  const a = entries.find((e) => e.key.toXdr('hex') === acc.toXdr('hex'))?.val
-  const t = entries.find((e) => e.key.toXdr('hex') === tl.toXdr('hex'))?.val
+  const { entries, latestLedger } = await server.getLedgerEntries(acc, tl)
+  if (!Number.isSafeInteger(latestLedger) || latestLedger <= 0 || latestLedger < minimumLedger)
+    throw Error('Balance data is stale. Refresh the account and review again.')
+  const keys = [acc.toXdr('hex'), tl.toXdr('hex')]
+  const found = new Map<string, xdr.LedgerEntryData>()
+  for (const entry of entries) {
+    const key = entry.key.toXdr('hex')
+    if (!keys.includes(key) || found.has(key)) throw Error('Unexpected or repeated balance entry.')
+    found.set(key, entry.val)
+  }
+  const a = found.get(keys[0])
+  const t = found.get(keys[1])
   if (a?.type !== 'account')
     throw Error('Account unavailable. Both parties need funded Testnet accounts.')
-  if (t && t.type !== 'trustline') throw Error('Unexpected USDC ledger response.')
+  // Match the contents to the requested owner and issued asset as well as the lookup key.
+  const owner = accountId.toXdr('hex')
+  if (a.value.accountId.toXdr('hex') !== owner) throw Error('Unexpected balance owner.')
+  if (
+    t &&
+    (t.type !== 'trustline' ||
+      t.value.accountId.toXdr('hex') !== owner ||
+      t.value.asset.toXdr('hex') !== usd.toTrustLineXdrObject().toXdr('hex'))
+  )
+    throw Error('Unexpected USDC ledger response.')
   return fundsOf(a.value, base, t?.value)
 }
 
 export async function available(address: string) {
   await network()
-  const { headerXdr } = await server.getLatestLedger()
-  return loadFunds(address, BigInt(headerXdr.baseReserve))
+  const { headerXdr, sequence } = await server.getLatestLedger()
+  return loadFunds(address, BigInt(headerXdr.baseReserve), sequence)
 }
 
 export type Action = 'buy' | 'approve_refund' | 'pay_part' | 'trust'

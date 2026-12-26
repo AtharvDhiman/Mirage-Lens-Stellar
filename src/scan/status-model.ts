@@ -40,6 +40,32 @@ function encode(line: string, train = false): Vector {
     const index = vocabulary.get(feature)
     if (index !== undefined) values.set(index, weight)
   }
+  // Keep payer and beneficiary roles that would be lost by stop-word removal.
+  // No account, amount or reference participates in the features.
+  const sentence = line
+    .slice(0, 500)
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/\b(?:\d+(?:\.\d+)?\s+)?(?:xlm|usdc)(?:\s+\d+(?:\.\d+)?)?\b/g, ' ')
+    .replace(/\s+/g, ' ')
+  const person =
+    /\b(?:customer|shopper|purchaser|recipient|buyer|beneficiary|cardholder|member|client)s?\b/
+  const retailer = /\b(?:store|vendor|supplier|merchant|retailer|seller|shop|originator|sender)\b/
+  const role = (name: string, match: boolean) => {
+    if (match) put('role:' + name, 0.9)
+  }
+  const destination = sentence.match(/\b(?:into|to|in|with|on) (?:(?:the|original) )?(\w+)/)?.[1] ?? ''
+  role('recipient', person.test(destination) || /^(?:you|your|me|my)$/.test(destination))
+  role('retailer', retailer.test(destination))
+  role('person', person.test(sentence))
+  role('seller', retailer.test(sentence))
+  role(
+    'incoming',
+    /\b(?:received|got|see|shows?|reflects?|includes?|back|hit|landed|arrived)\b/.test(sentence) &&
+      /\b(?:my|your|buyer|client|customer|recipient|account|wallet|balance|you|i)\b/.test(sentence),
+  )
+  role('conditional', /\b(?:if|could|would|might|whether|should|maybe|possibly)\b/.test(sentence))
   const words = normalizeStatus(line).split(' ').filter(Boolean)
   for (const [i, word] of words.entries()) {
     put('w:' + word, 1)
@@ -123,7 +149,7 @@ export function reviewText(raw: string) {
     uncertain ||
     prediction === 'Paid' ||
     prediction === 'Unclear' ||
-    /[?]|\b(?:not|never|no|unless|if|either|or|unpaid|unconfirmed|may|might|could|will|isn['’]?t|wasn['’]?t|hasn['’]?t|pending\s+or|cancel\s+request)\b/i.test(
+    /[?]|\b(?:not|never|no|unless|if|either|or|whether|estimated|expected|promised|possible|possibly|supposed|would|should|promises|unable to verify|unpaid|unconfirmed|may|might|could|will|isn['’]?t|wasn['’]?t|hasn['’]?t|pending\s+or|cancel\s+request)\b/i.test(
       raw,
     )
   )

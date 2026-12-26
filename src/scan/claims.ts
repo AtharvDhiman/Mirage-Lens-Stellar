@@ -53,6 +53,13 @@ export function mixedStatus(raw: string) {
   const reversal = /\b(reversed|cancelled|canceled|voided|withdrawn)\b/.test(line)
   return (
     (paid && pending) ||
+    (paid &&
+      /\b(?:declined|failed|rejected|denied|unsuccessful)\b/.test(line) &&
+      !/\b(?:failed to|unable to|could not|cannot|did not)\b/.test(line)) ||
+    (paid &&
+      /\b(?:not|never|no|hasnt|has not|isnt|wasnt)(?: yet)? (?:been )?(?:paid|credited|sent|received|completed|settled|posted|refunded)\b/.test(
+        line,
+      )) ||
     (reversal &&
       /\b(paid|settled|credited|sent|refunded)\b/.test(line) &&
       !/\b(then|later|subsequently|now|but|since|afterwards)\b/.test(line)) ||
@@ -64,6 +71,124 @@ export function reviewableWording(raw: string) {
   return /\b(?:xlm|usdc|refund|payout|payment|credit|reimbursement|sent|paid|received|credited)\b/i.test(
     raw,
   )
+}
+
+// Classify refund workflow events before interpreting words such as
+// "received" or "sent". Never feed normalized amounts back into the claim.
+function wording(line: string) {
+  return line
+    .replace(/\b(?:\d+(?:\.\d+)? (?:xlm|usdc)|(?:xlm|usdc) \d+(?:\.\d+)?)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+function workflow(line: string): Status | undefined {
+  const phrase = wording(line)
+  const refund = /\b(?:refund|payout|reimbursement|repayment|credit)\b/.test(phrase)
+  if (
+    /\?|\b(?:whether|if|possibly|estimated|unknown|expected|would|should|might|may|or|unless|promised|eligible|before|until|supposed|guaranteed|projected|potential|estimate|expect|once|when|assuming|provided|could be)\b/.test(
+      phrase,
+    )
+  )
+    return
+  const negative =
+    /\b(?:not|no|without|never|isnt|wasnt|hasnt|wont|cant|cannot|havent|didnt|unable|unconfirmed|missing|yet|will|could|awaiting)\b/.test(
+      phrase,
+    )
+  const success = /\b(?:completed|credited|paid|successful|settled|posted|deposited)\b/.test(phrase)
+  const issue =
+    /\b(?:failed|declined|rejected|denied|refused|cancelled|canceled|reversed|revoked|voided)\b/.test(
+      phrase,
+    )
+  if (
+    refund &&
+    /\b(?:no (?:refund|credit|reimbursement) (?:granted|approved)|(?:refund|credit|request|claim|application) (?:was |is |has been )?not granted)\b/.test(
+      phrase,
+    )
+  ) {
+    if (
+      success ||
+      /\b(?:yet|pending|until|terms|policy|usually|will|unless|but|except|after|before|returns|days|items|goods|never|isnt|wasnt|hasnt|wont|dont|didnt)\b/.test(
+        phrase,
+      )
+    )
+      return 'Unclear'
+    return 'Failed'
+  }
+  // A sender-side debit or a store's incoming payment is not a customer credit.
+  if (
+    !negative &&
+    !issue &&
+    !/\b(?:approval|permission|authorization|consent|request|application|form|documents?|email|notice)\b/.test(
+      phrase,
+    ) &&
+    (/\b(?:seller|merchant|retailer|store|vendor|shop) (?:has |had )?(?:received|collected|was paid)\b/.test(
+      phrase,
+    ) ||
+      (/\b(?:i|you|buyer|customer|shopper|purchaser) (?:have |has |had )?(?:paid|sent|transferred)\b/.test(
+        phrase,
+      ) &&
+        !/\b(?:sent|transferred) (?:back )?to (?:the )?(?:merchant|seller|store|originator)\b/.test(
+          phrase,
+        )))
+  )
+    return refund ? 'Unclear' : 'Purchase'
+  if (negative || issue || success || mixedStatus(phrase)) return
+  // An outgoing transfer that came back to its sender cannot be a refund
+  // received from another party. Require matching origin and destination perspectives.
+  if (
+    /^(your|my) (?:outgoing )?(?:payment|transfer|transaction) (?:was |has been )?returned (?:back )?to \1 (?:account|wallet|balance)[.! ]*$/.test(
+      phrase,
+    )
+  )
+    return 'Reversed'
+  if (!refund) return
+  if (
+    /\b(?:receipts?|notice|copy|attachment|document|email|history|details|invoice|reminder|policy|update|instructions|message|statement|options|advice|request form|review form)\b/.test(
+      phrase,
+    )
+  )
+    return
+  if (
+    /\b(?:removed|deducted|withdrew|took|pulled|taken|withdrawn)\b.{0,38}\b(?:refund|payment|payout|reimbursement|credit)\b.{0,18}\b(?:back|from (?:your |my |the )?(?:wallet|balance|account))\b/.test(
+      phrase,
+    )
+  )
+    return 'Reversed'
+  if (
+    /\b(?:request|application|case|claim|ticket|filing)\b/.test(phrase) &&
+    /\b(?:submitted|filed|registered|lodged|logged|opened|received|handling|reviewing|processing|acknowledged)\b/.test(
+      phrase,
+    ) &&
+    !/\b(?:consent|permission|approved|approval|authori[sz]ed|accepted|granted|rejected|refused|successful|closed|signed off|cancel|withdraw|reverse|to file)\b/.test(
+      phrase,
+    )
+  )
+    return 'Initiated'
+  if (/\b(?:filed|applied|registered) for (?:a |the )?(?:refund|credit|reimbursement)\b/.test(phrase))
+    return 'Initiated'
+  if (
+    /\b(?:okayed|okd|gave (?:the |its )?(?:go ahead|green light)|authorized release|granted permission|agreed to reimburse)\b/.test(
+      phrase,
+    )
+  )
+    return 'Approved'
+}
+// Match compact first-person descriptions only when the whole clause
+// describes a credit and identifies the recipient or their account.
+function recipientCredit(line: string) {
+  if (!/\b(?:xlm|usdc|funds|money|credit|refund|payment|reimbursement|payout)\b/.test(line)) return false
+  const phrase = wording(line)
+    .replace(/[,! ]+(?:thank you|thanks|cheers)[!. ]*$/, '')
+    .replace(/[.! ]+$/, '')
+    .replace(/\b(?:my|your) (?:wallet|account|balance)\b/g, 'recipient account')
+    .replace(/\b(?:the |a |my |your |our )?(?:refund|reimbursement|payout|credit)\b/g, 'credit')
+  return [
+    /^(?:i|you) (?:got|have got|received) (?:my |our |your )?(?:money |funds |payment |credit )?back$/,
+    /^recipient account (?:now )?(?:includes|reflects|shows) credit$/,
+    /^credit (?:has )?(?:hit|reached|landed in) recipient account$/,
+    /^(?:i|you) (?:can )?see credit in recipient account$/,
+    /^(?:the )?(?:shopper|recipient|purchaser|beneficiary|client|buyer|customer) confirm(?:ed|s) receipt of credit$/,
+  ].some((pattern) => pattern.test(phrase))
 }
 
 function classify(raw: string): Status {
@@ -100,6 +225,8 @@ function classify(raw: string): Status {
   if (/^(?:paid|received) by\b/.test(line) && !/\b(?:refund|payout|reimbursement)\b/.test(line))
     return 'Unclear'
   if (/\b(fee|fees|costs?)\b/.test(line)) return 'Fee'
+  const event = workflow(line)
+  if (event) return event
   if (
     /\b(purchase|bought|sale)\b/.test(line) &&
     !/\b(?:unable to|could not|couldnt|cannot|failed to) refund\b/.test(line)
@@ -202,6 +329,7 @@ function classify(raw: string): Status {
   if (failed && (approved || /\b(?:paid|successful|completed)\b/.test(line))) return 'Unclear'
   if (failed) return 'Failed'
   if (/\bdebit\b/.test(line)) return 'Purchase'
+  if (!approved && recipientCredit(line)) return 'Paid'
   if (
     /\b(?:confirming|waiting for confirmation|sent for processing|started returning|begun returning)\b/.test(
       line,
@@ -243,7 +371,7 @@ function classify(raw: string): Status {
   )
     return 'Initiated'
   if (
-    /\b(no|never|not|isnt|wasnt|werent|wont|cant|couldnt|could|didnt|hasnt|havent|unpaid|unconfirmed|due|will|yet to|to be|without|missing|request|claim|quote|target|proposed|wanted|promised|please|planned|potential|unsettled|has yet|yet|can|expect|allowed|cannot|has not|no longer|awaited|inquire|unsure|confirm whether|possible|to receive|to make|to return|promotional|future|eligible|once|when|notified|before|until|await)\b/.test(
+    /\b(no|never|not|isnt|wasnt|werent|wont|cant|couldnt|could|didnt|hasnt|havent|unpaid|unconfirmed|due|will|yet to|to be|without|missing|request|claim|quote|target|proposed|wanted|promised|please|planned|potential|unsettled|has yet|yet|can|expect|allowed|cannot|has not|no longer|awaited|inquire|unsure|confirm whether|possible|to receive|to make|to return|promotional|future|eligible|once|when|notified|before|until|await|provisional|temporarily|temporary|projection|tentative|how|promise|guaranteed|supposedly|alleged|assumed|anticipate|confirmation needed)\b/.test(
       line,
     )
   )

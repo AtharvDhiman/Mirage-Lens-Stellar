@@ -67,12 +67,10 @@ test('two identical USDC amounts require references and edits are never added to
   await page.getByLabel('Order ID', { exact: true }).fill(config.usdc)
   const buyer = (
     await page
-      .locator('#scanner details')
-      .filter({ hasText: 'Original buyer' })
-      .locator('p')
-      .nth(1)
+      .locator('#scanner details p')
+      .filter({ hasText: /Original buyer · G[A-Z2-7]{55}/ })
       .textContent()
-  )?.match(/G[A-Z2-7]{55}/)?.[0]
+  )?.match(/Original buyer · (G[A-Z2-7]{55})/)?.[1]
   expect(buyer).toBeTruthy()
   await page.getByLabel('Recipient', { exact: true }).fill(buyer!)
   await page.getByRole('button', { name: 'Apply correction' }).click()

@@ -57,6 +57,7 @@ import './style.css'
 import './mobile.css'
 
 const Scan = lazy(() => import('./scan/Scan')),
+  Device = lazy(() => import('./study/Device')),
   Study = lazy(() => import('./study/Study')),
   Desk = lazy(() => import('./wallet/Desk'))
 function scanInfo(report: Report): Ledger {
@@ -145,7 +146,9 @@ function App() {
     return () => window.removeEventListener('hashchange', change)
   }, [])
   const [, page, arg] = route.split('/')
-  const active = ['customer', 'merchant', 'verify', 'scan', 'study'].includes(page) ? page : 'demo'
+  const active = ['customer', 'merchant', 'verify', 'scan', 'study', 'device'].includes(page)
+    ? page
+    : 'demo'
   return (
     <>
       <header className="site">
@@ -192,8 +195,10 @@ function App() {
       </header>
       <main className="frame" key={route}>
         <Suspense fallback={<p role="status">Opening tools…</p>}>
-          {active === 'study' ? (
-            <Study />
+          {active === 'device' ? (
+            <Device />
+          ) : active === 'study' ? (
+            <Study initial={arg} />
           ) : active === 'customer' || active === 'merchant' ? (
             <Desk
               mode={active}

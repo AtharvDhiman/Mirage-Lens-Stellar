@@ -9,6 +9,20 @@ const steps = [['stellar', 'contract', 'build', '--locked']]
 if (mode === 'test') {
   steps.unshift(['cargo', 'fmt', '--all', '--', '--check'])
   steps.push(['cargo', 'test', '--workspace', '--locked'])
+  if (process.argv.includes('--scale')) {
+    // Keep the WSL command static. Run only this explicitly selected ignored test.
+    steps.push([
+      'cargo',
+      'test',
+      '--workspace',
+      '--locked',
+      'tests::scale::compiled_batches_reconcile_native_and_credit_orders',
+      '--',
+      '--ignored',
+      '--exact',
+      '--nocapture',
+    ])
+  }
 }
 function run(executable, args) {
   const { error, status } = spawnSync(executable, args, {

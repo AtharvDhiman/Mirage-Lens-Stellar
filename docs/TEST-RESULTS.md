@@ -1,4 +1,14 @@
-# Test results · 25 December 2026
+# Test results
+
+## 26 December 2026
+
+- Build checks passed on Windows with 382 tests in 27 files. The static allowlist accepted 46 files. npm audit reported zero known issues at the time of the run. The [internal wallet review](INTERNAL-REVIEW.md) and [independent review handoff](EXTERNAL-REVIEW.md) describe the scope.
+- [Compiled contract](SCALE.md) passed the 14 default tests and the separate 1,024-order exercise. Release Wasm and the public contract address were unchanged.
+- The Testnet verifier checked 17 transaction hashes across three orders at ledgers 6452427 through 6452429. Live verification of four earlier extension transactions at ledger 6452433 confirmed the 100 XLM purchase, approval and two payouts of 25 and 75 XLM. New buy and installment simulations at 6452425 and 6452426 were unsigned.
+- [Synthetic challenge](GENERALIZATION.md) matched 114/120 assisted, or 109/115 excluding training wording. The updated Chromium build also matched 115/116 masked [public histories](PUBLIC-RECORDS.md) with four additional pages unavailable. The latter check detects a refund entry in the displayed history. Neither benchmark verifies customer bank settlement.
+- The initial browser run found that the new confirmation label also matched a paragraph selector used by the equal-USDC test. The test now reads the specifically labeled buyer address. Both engines passed the corrected case, the [mixed report](MARKET.md), [device self-check](PHONE.md) and provider study. Browser emulation does not establish physical phone performance. The local study summary had zero responses.
+
+## 25 December 2026
 
 The public orders are Testnet transactions. Synthetic mutations, browser adapter doubles and the Soroban SDK host have separate outcomes below. All transfers used disposable Testnet accounts. A separate [installed Varial extension run](../evidence/varial/) used isolated Chromium profiles. No personal wallet or Mainnet funds were used.
 

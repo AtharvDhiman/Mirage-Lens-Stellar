@@ -46,7 +46,7 @@ function parse(text: string) {
   const { task: taskId, device, barrier, outcome, answers, elapsedSeconds: seconds } = data
   const task = tasks.find((t) => t.id === taskId)
   if (!task || !code(devices, device) || !code(barriers, barrier)) return
-  if (legacy && (task.id === 'scan' || barrier === 'scan')) return
+  if (legacy && (task.id === 'scan' || task.id === 'anchor' || barrier === 'scan')) return
   if (!code(answeredOutcomes, outcome) && !code(stoppedOutcomes, outcome)) return
   const answered = code(answeredOutcomes, outcome)
   if (

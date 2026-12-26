@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Context } from './receipt-context'
+import Provider from './AnchorComparison'
 import ReceiptTrail from './ReceiptTrail'
 import { exampleSet } from './example-set'
 import { ContextNote } from './ContextNote'
@@ -534,6 +535,10 @@ export default function Scan(ledger: Ledger) {
         </details>
         {issue && <p role="alert">{issue}</p>}
       </div>
+      <Provider
+        key={ledger.orderId + '-' + ledger.returned + '-' + ledger.payouts?.map((p) => p.hash).join()}
+        ledger={ledger}
+      />
       {current && !busy && (
         <>
           <div className="scan-controls">

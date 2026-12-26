@@ -104,6 +104,10 @@ export function deriveId(i: Intent) {
 }
 
 export function validate(i: Intent) {
+  if (!['buy', 'approve_refund', 'pay_part', 'trust'].includes(i.action))
+    throw Error('Unknown wallet action. Review again.')
+  if ((i.action === 'buy' || i.action === 'trust') && i.order)
+    throw Error('A new wallet action cannot carry an existing order.')
   requireAccount(i.sender)
   unit(i.asset)
   if (i.action === 'trust') {
@@ -199,7 +203,20 @@ export function sameOrder(before: Order, now: Order) {
     before.amount !== now.amount ||
     before.approved !== now.approved ||
     before.paid !== now.paid ||
-    before.count !== now.count
+    before.count !== now.count ||
+    before.ledger !== now.ledger ||
+    before.approval_ledger !== now.approval_ledger ||
+    before.parts.length !== now.parts.length ||
+    before.parts.some((part, index) => {
+      const current = now.parts[index]
+      return (
+        !current ||
+        part.id !== current.id ||
+        part.amount !== current.amount ||
+        part.paid !== current.paid ||
+        part.ledger !== current.ledger
+      )
+    })
   )
     throw Error('Order changed. Refresh it and review the updated amount.')
 }
@@ -212,14 +229,34 @@ async function guard(api: Wallet, intent: Intent) {
   if (intent.order) sameOrder(intent.order, await readOrder(intent.order.id))
 }
 
-export async function prepare(api: Wallet, intent: Intent): Promise<Review> {
+// Only the review displayed by this tab can request its exact prepared envelope.
+// Consume it before any asynchronous work to prevent overlapping wallet prompts.
+const prepared = new WeakMap<Review, string>()
+function seal(review: Review): Review {
+  prepared.set(review, review.tx.toXdr())
+  return Object.freeze(review)
+}
+
+async function balances(intent: Intent, base: bigint, minimumLedger: number) {
+  return Promise.all([
+    loadFunds(intent.sender, base, minimumLedger),
+    intent.target ? loadFunds(intent.target, base, minimumLedger) : undefined,
+  ])
+}
+
+export async function prepare(api: Wallet, input: Intent): Promise<Review> {
+  // A form change or refreshed queue row must never update an existing review.
+  const intent = structuredClone(input)
+  if (intent.order) {
+    intent.order.parts.forEach((part) => Object.freeze(part))
+    Object.freeze(intent.order.parts)
+    Object.freeze(intent.order)
+  }
+  Object.freeze(intent)
   await guard(api, intent)
   const { headerXdr, sequence: ledger } = await server.getLatestLedger()
   const base = BigInt(headerXdr.baseReserve)
-  const [sender, receiver] = await Promise.all([
-    loadFunds(intent.sender, base),
-    intent.target ? loadFunds(intent.target, base) : undefined,
-  ])
+  const [sender, receiver] = await balances(intent, base, ledger)
   const fee = BigInt(headerXdr.baseFee)
   const { asset, amount, action } = intent
   checkFunds(action, sender, receiver, asset, amount, fee, base)
@@ -230,7 +267,7 @@ export async function prepare(api: Wallet, intent: Intent): Promise<Review> {
     .addOperation(operation(intent))
     .setTimeout(180)
     .build()
-  if (action === 'trust') return { tx, intent, sender, fee, base, ledger }
+  if (action === 'trust') return seal({ tx, intent, sender, fee, base, ledger })
   const simulation = await server.simulateTransaction(tx)
   if (rpc.Api.isSimulationRestore(simulation))
     throw Error('Archived contract data requires restoration before a new review.')
@@ -242,7 +279,7 @@ export async function prepare(api: Wallet, intent: Intent): Promise<Review> {
     throw Error('Simulated order ID differs from the purchase reference.')
   const ready = rpc.assembleTransaction(tx, simulation).build()
   checkFunds(action, sender, receiver, asset, amount, BigInt(ready.fee), base)
-  return { tx: ready, intent, id, sender, receiver, fee: BigInt(ready.fee), base, ledger }
+  return seal({ tx: ready, intent, id, sender, receiver, fee: BigInt(ready.fee), base, ledger })
 }
 
 export function verifySignature(expected: Transaction, signedXdr: string, signer: string) {
@@ -265,25 +302,47 @@ export function verifySignature(expected: Transaction, signedXdr: string, signer
 async function current(api: Wallet, review: Review) {
   const { intent, tx } = review
   await guard(api, intent)
-  const now = await server.getAccount(intent.sender)
+  // A trustline, issuer authorization, liability or receiving limit can
+  // change independently of the sender's sequence while the wallet is open.
+  const [now, head, [sender, receiver]] = await Promise.all([
+    server.getAccount(intent.sender),
+    server.getLatestLedger(),
+    balances(intent, review.base, review.ledger),
+  ])
+  const expiry = Number(tx.timeBounds?.maxTime)
   if (
     BigInt(now.sequenceNumber()) + 1n !== BigInt(tx.sequence) ||
-    Number(tx.timeBounds?.maxTime) <= Math.floor(Date.now() / 1000) + 2
+    sender.seq + 1n !== BigInt(tx.sequence) ||
+    !Number.isSafeInteger(expiry) ||
+    expiry <= Math.floor(Date.now() / 1000) + 2
   )
     throw Error('Sequence changed or review expired. Refresh and review again.')
+  if (
+    !Number.isSafeInteger(head.sequence) ||
+    head.sequence < review.ledger ||
+    BigInt(head.headerXdr.baseReserve) !== review.base
+  )
+    throw Error('Testnet ledger or reserve changed. Refresh and review again.')
+  checkFunds(intent.action, sender, receiver, intent.asset, intent.amount, review.fee, review.base)
 }
 
 export async function authorize(api: Wallet, review: Review, active: () => boolean) {
+  const envelope = prepared.get(review)
+  if (!envelope || !prepared.delete(review) || !active())
+    throw Error('Review closed. Prepare a new review.')
   await current(api, review)
   if (!active()) throw Error('Review closed.')
+  if (review.tx.toXdr() !== envelope) throw Error('Transaction changed. Review again.')
   const address = review.intent.sender
   const response = await bounded(
-    api.signTransaction(review.tx.toXdr(), { address, networkPassphrase: NETWORK }),
+    api.signTransaction(envelope, { address, networkPassphrase: NETWORK }),
     100,
   )
   if (response.error || !response.signedTxXdr)
     throw Error('Signature declined or cancelled. Nothing submitted.')
   if (response.signerAddress !== address) throw Error('Unexpected signing account. Nothing submitted.')
+  if (!active() || review.tx.toXdr() !== envelope)
+    throw Error('Review closed or changed. Nothing submitted.')
   const signed = verifySignature(review.tx, response.signedTxXdr, address)
   await current(api, review)
   if (!active()) throw Error('Review closed. Nothing submitted.')
@@ -305,11 +364,13 @@ export async function submit(tx: Transaction): Promise<'submitted' | 'rejected' 
 
 // A timeout or missing result never becomes an automatic retry.
 export async function confirm(pending: Pending, active: () => boolean, attempts = 12): Promise<Outcome> {
+  if (!active()) return 'unresolved'
   await network()
   for (let n = 0; n < attempts && active(); n++) {
     if (n) await new Promise((resolve) => setTimeout(resolve, 1800))
     if (!active()) break
     const result = await server.getTransaction(pending.hash)
+    if (!active()) return 'unresolved'
     if (result.status === 'NOT_FOUND') {
       if (
         result.latestLedgerCloseTime > pending.expiry + 10 &&

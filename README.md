@@ -10,7 +10,11 @@ The first order shows **25 XLM returned and 15 outstanding**. Open the included 
 
 **Try a duplicate refund case.** Open [the scanner](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/scan) and select **Try 3 receipts**. Review the approval, a payment claim and a second copy. Receipt trail pairs each image with at most one checked payout and flags incomplete references. Download a masked comparison for support.
 
-The [cross-platform check](docs/PLATFORMS.md) covers 16 published excerpts across seven platforms, eight provider and email examples and 16 sales controls. The [local model evaluation](docs/STATUS-EVALUATION.md) reports 80/96 correct on a new synthetic challenge after debugging, with no false Paid labels. It does not establish 95% accuracy on customer refunds.
+The [cross-platform check](docs/PLATFORMS.md) covers 16 published excerpts across seven platforms, eight provider and email examples and 16 sales controls. On a [new synthetic challenge](docs/GENERALIZATION.md), opt-in assistance matched 114 of 120 labels. Excluding normalized training matches gives 109/115. The [original scores](docs/STATUS-EVALUATION.md) remain available. Accuracy on customer refund outcomes is unverified.
+
+**Try a provider report.** Open [the scanner](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/scan), expand **Compare an anchor refund report** and choose **Try a mixed refund**. Compare Stellar and external references, fees and missing payouts without uploading the report. [Supported SEP-24 subset and related products](docs/MARKET.md).
+
+[Check this phone](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/device) · [Volunteer exercise](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/study/anchor) · [1,024 local orders](docs/SCALE.md) · [Wallet safeguards](docs/INTERNAL-REVIEW.md) · [Independent review scope](docs/EXTERNAL-REVIEW.md)
 
 [Contract](https://stellar.expert/explorer/testnet/contract/CAS35GAJGNVMCLHMC6VJJRQ6L2YSKT54WQGCJDLRCITVYBLVSQ3RX63B) · [25 XLM payout](https://stellar.expert/explorer/testnet/tx/3d672fd7584b101edf0bd86bd5c312aa594acc8e49ce960f1307fc4cf94cb409) · [Final 15 on the second order](https://stellar.expert/explorer/testnet/tx/e13f486cc9fce399d1e4e75f316f819ce610a36f6a2c2323abde127d7a68dd1e) · [All hashes and ledgers](evidence/testnet/README.md)
 

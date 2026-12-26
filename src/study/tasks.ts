@@ -179,6 +179,43 @@ export const tasks: Task[] = [
       'The two 1 USDC payments have different installment IDs. The buyer received the approved 2 USDC on a 3 USDC purchase, leaving a net cost of 1 USDC.',
   },
   {
+    id: 'anchor',
+    title: 'Support · Check a provider report',
+    href: '#/scan',
+    prompt:
+      'Open “Compare an anchor refund report” and choose “Try a mixed refund”. Use only the fictional report. Decide how to handle the payments and fees.',
+    questions: [
+      {
+        id: 'matched',
+        label: 'How much matches the checked payouts?',
+        options: { xlm25: '25 XLM', xlm40: '40 XLM', xlm15: '15 XLM' },
+        expected: 'xlm25',
+        guidance:
+          'The checked transaction matches 25 XLM. A reference outside Stellar needs a separate check.',
+      },
+      {
+        id: 'action',
+        label: 'What would you do with the outside payment?',
+        options: {
+          count: 'Count it as paid',
+          check: 'Request settlement evidence',
+          discard: 'Assume it failed',
+        },
+        expected: 'check',
+        guidance: 'Ask the provider for a destination and settlement record.',
+      },
+      {
+        id: 'fees',
+        label: 'How much of the fee counts toward the wallet refund?',
+        options: { none: 'None', fee: '0.5 XLM', all: 'The full reported amount' },
+        expected: 'none',
+        guidance: 'A processing charge is separate from the amount sent back.',
+      },
+    ],
+    debrief:
+      'One payout matches a checked transfer. The external payment needs independent evidence. Fees cannot fill the gap.',
+  },
+  {
     id: 'scan',
     title: 'Buyer · Read a scan',
     href: '#/scan',

@@ -53,14 +53,29 @@ function Choice({
   )
 }
 
-export default function Study() {
+export default function Study({ initial }: { initial?: string }) {
   const [revision, reset] = useState(0)
-  return <Session key={revision} reset={() => reset((n) => n + 1)} cleared={revision > 0} />
+  return (
+    <Session
+      initial={revision === 0 ? initial : undefined}
+      key={revision}
+      reset={() => reset((n) => n + 1)}
+      cleared={revision > 0}
+    />
+  )
 }
 
-function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
+function Session({
+  reset,
+  cleared,
+  initial,
+}: {
+  reset: () => void
+  cleared: boolean
+  initial?: string
+}) {
   const [step, setStep] = useState<Step>('welcome')
-  const [taskId, setTaskId] = useState('')
+  const [taskId, setTaskId] = useState(tasks.some((t) => t.id === initial) ? initial! : '')
   const [device, setDevice] = useState('')
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [practice, setPractice] = useState(false)
@@ -349,6 +364,11 @@ function Session({ reset, cleared }: { reset: () => void; cleared: boolean }) {
             </>
           )}
         </div>
+      )}
+      {step === 'welcome' && (
+        <a href="#/device" className="action study-clear">
+          Test this device
+        </a>
       )}
       {step !== 'welcome' && (
         <button type="button" className="study-clear" onClick={reset}>

@@ -1,0 +1,67 @@
+.device > p,
+.device .study-result p {
+  color: var(--soft);
+  line-height: 1.55;
+  margin: 0;
+}
+.device > p {
+  margin: 0 0 20px;
+}
+.device .study-result {
+  gap: 16px;
+}
+.device .study-result h2 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.device > a {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+}
+.device .device-upload {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid var(--hair);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+}
+.device-upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.device-upload:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+.device button,
+.device a,
+.device label {
+  min-width: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.device dd {
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+.device dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+}
+.device button {
+  justify-content: center;
+}
+.device .study-result small {
+  color: var(--soft);
+}

@@ -79,7 +79,7 @@ describe('offline study summary with synthetic inputs', () => {
       wrong: 0,
       unsure: 0,
     })
-    expect(report.rows.map((r) => r.correctIndependent)).toEqual([0, 1, 1, 1, 0])
+    expect(report.rows.map((r) => r.correctIndependent)).toEqual([0, 1, 1, 1, 0, 0])
     expect(formatSummary(report)).toContain('Switching tabs 1')
     expect(formatSummary(report)).not.toContain('Incorrect buyer closures')
   })
@@ -258,6 +258,13 @@ describe('offline study summary with synthetic inputs', () => {
     })
     expect(formatSummary(report)).toContain('Accepted receipt text as payment evidence · 2 of 5')
     expect(formatSummary(report)).not.toContain('Incorrect buyer closures')
+  })
+
+  it('accepts the provider exercise in v2 only and excludes device checks from volunteer counts', () => {
+    const data = { task: 'anchor', answers: { matched: 'xlm25', action: 'check', fees: 'none' } }
+    const report = summarize([current(data), file(data), JSON.stringify({ schema: 'mirage-device-v1' })])
+    expect(report).toMatchObject({ valid: 1, rejected: 2 })
+    expect(report.rows.find((r) => r.task === 'anchor')).toMatchObject({ correctIndependent: 1 })
   })
 
   it('keeps unrated correct sessions in time statistics while suppressing tiny rating groups', () => {
