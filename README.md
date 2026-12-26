@@ -8,6 +8,12 @@ The first order shows **25 XLM returned and 15 outstanding**. Open the included 
 
 [Scan a sample receipt](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/scan) with **Try sample receipt** to compare a 40 XLM claim with the 25 XLM returned. In the [merchant queue](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/merchant), choose **1 unpaid · View** to isolate the open order and export a masked CSV.
 
+**Have a Stellar Disbursement Platform export?** [Try the merchant pilot](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/pilot) before changing your payout process. Load a sanitized Payments CSV and supply the expected sender. See how two claims can compete for one transfer, even when the export says SUCCESS. The checker compares candidates and waits for evidence from the operator. It never initiates a payment.
+
+[Try three 1 XLM transfers to one pooled wallet](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/pilot/pooled) · [How to import and review](docs/SDP.md) · [Testnet compatibility](docs/COMPATIBILITY.md) · [Receipt wording safeguards](docs/FIELD32.md)
+
+![Three supported routes and one unassigned claim in the sponsored sample](submission/screenshots/pooled.png)
+
 **Support teams can start with their own payment process.** [Check six payouts in one transaction](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/settlement) or [import two sanitized CSV files](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/settlement/import). A wallet support lead can use this read-only Testnet check without changing checkout, connecting a wallet or routing funds through Mirage. Two tickets share one operation, a third falls 2 XLM short and a fourth points to a different recipient. The example combines real [classic Stellar payments](https://stellar.expert/explorer/testnet/tx/ebaf2fad6159d28b603e7327ab12ed4e56a5ee7a87012d44f6253595b7b7eb77) with fictional tickets.
 
 | If you have | Start here | What it can establish |

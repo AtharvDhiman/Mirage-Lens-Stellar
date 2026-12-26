@@ -1,3 +1,4 @@
+import { providerBlock } from './provider-status'
 import { movementWording } from './movement-wording'
 import type { Bbox, Page } from 'tesseract.js'
 
@@ -477,8 +478,9 @@ export function parse(raw: string): Claim {
   )
   const match =
     amounts.length === 1 && !/[-\d,.−]\s+\d|[-−]\s+(?:XLM|USDC)/i.test(line) ? amounts[0] : null
+  const status = classify(line)
   return {
-    status: classify(line),
+    status: status === 'Paid' && providerBlock(line) ? 'Unclear' : status,
     amount: match?.[2] ?? match?.[3] ?? '',
     asset: (match?.[1] ?? match?.[4] ?? '').toUpperCase(),
     date:

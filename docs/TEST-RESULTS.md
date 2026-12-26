@@ -1,5 +1,12 @@
 # Test results
 
+## 26 December 2026 · Merchant export pilot
+
+- The [Payments CSV pilot](SDP.md) uses nine fictional records and six captured Testnet operations. The [pooled case](FEE-BUMP.md) separates two routing IDs from a base-account payout under a fee sponsor. The recipient's underlying balance grew by 3 XLM. A claim on a third routing ID remained unmatched.
+- The [public feed check](COMPATIBILITY.md) decoded 142 of 150 direct payments. All 32 sponsored operations and seven muxed recipients passed in the bounded sample. The remaining eight were six self-payments and two returns to issuers. An alternate lookup reproduced four of four sampled transaction results. Neither feed activity nor project tests establish independent product usage.
+- The [wording review](FIELD32.md) checked hold, failure, cancellation and reversal notices. Four selected contradictory messages now ask for review. The 144-message synthetic comparison still matched 138 raw and 122 with assisted interpretation including external wording.
+- The release build passed type checking, lint, formatting, 643 unit tests across 43 files and the controlled ticket benchmark. An initial parallel browser run timed out in WebKit while the output folder was being rebuilt. The isolated case passed twice and all 92 browser tests passed on the stable local build. Live Horizon requests also reproduced both pilot examples in Chromium and WebKit. The standard contract run passed 14 cases. The optional scale test was not part of this run. The Wasm digest remained unchanged. XLM, USDC and Varial receipts were rechecked on Testnet.
+
 ## 26 December 2026 · Classic Stellar payment reconciliation
 
 - On [ledger 6,455,340](https://stellar.expert/explorer/testnet/tx/ebaf2fad6159d28b603e7327ab12ed4e56a5ee7a87012d44f6253595b7b7eb77) six classic XLM payments transferred 30 Testnet XLM. The [captured payments](../evidence/settlement/batch.json) are real Testnet operations. The [tickets](../evidence/settlement/tickets.csv) and [allocations](../evidence/settlement/payouts.csv) are fictional.

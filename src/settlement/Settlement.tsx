@@ -167,6 +167,9 @@ export default function Settlement({ demo }: { demo: boolean }) {
         Match support tickets to individual Stellar payments, even when several share one transaction. No
         wallet or Mirage contract required.
       </p>
+      <a className="batch-link" href="#/pilot">
+        Have an SDP Payments export? Check it directly <ArrowRight />
+      </a>
       {demo ? (
         <section className="batch-local">
           <div>
@@ -203,8 +206,8 @@ export default function Settlement({ demo }: { demo: boolean }) {
             </p>
             <p>
               Use a dot and at most seven decimals for expected amounts. Leave issuer blank for XLM. For
-              a credit asset supply its exact code and G issuer. No muxed accounts, path payments or fee
-              bumps.
+              a credit asset supply its exact code and G issuer. Use the confirmed outer hash for a fee
+              bump. Use a G sender and the exact G or M recipient. Path payments are unsupported.
             </p>
             <p>
               Repeat a ticket alias for installments. Enter a lowercase transaction hash and prefix each

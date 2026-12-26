@@ -1,3 +1,5 @@
+import { providerBlock } from './provider-status'
+
 // A separate reading of the printed line. No value, currency or reference
 // from this classifier is eligible for a Stellar match.
 export const externalNames = {
@@ -45,6 +47,8 @@ export function externalStage(raw: string): ExternalStage | undefined {
   if (reversed) return 'Reversed'
   if (approved) return 'Approved'
   if (moving) return 'Initiated'
+  // An explicit failure or reversal above must stay visible. Only veto a credit.
+  if (providerBlock(line)) return 'Unclear'
   // For an incoming credit insist on both a posting and its direction.
   if (
     /\b(?:merchant|seller|store|retailer|recipient bank|receiving bank|their|request|case|appeal|application|debited|debit(?! card)|purchase|spent|waiting|awaiting|pending|reversal|cancellation|being|to be)\b/.test(

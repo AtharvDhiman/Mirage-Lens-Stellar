@@ -1,3 +1,4 @@
+import { destination } from './accounts'
 import { StrKey } from '@stellar/stellar-sdk'
 import { isId, parseAmount } from '../chain'
 
@@ -47,12 +48,13 @@ export function parseBatch(ticketsFile: string, payoutsFile: string): Batch {
       if (ticket.toUpperCase() === 'PRIOR') throw Error(where + 'PRIOR is reserved for past payouts.')
       if (aliases.has(ticket)) throw Error(where + 'ticket alias repeated.')
       aliases.add(ticket)
-      if (!account(from) || !account(to) || from === to)
-        throw Error(where + 'use two different public G accounts.')
+      const base = destination(to)
+      if (!account(from) || !base || base === from)
+        throw Error(where + 'use a G sender and a different G or M recipient.')
       if (
         code === 'XLM'
           ? issuer !== ''
-          : !(/^[A-Za-z0-9]{1,12}$/.test(code) && account(issuer) && issuer !== to)
+          : !(/^[A-Za-z0-9]{1,12}$/.test(code) && account(issuer) && issuer !== base)
       )
         throw Error(
           where + 'leave issuer empty for native XLM or supply a credit code and issuer account.',

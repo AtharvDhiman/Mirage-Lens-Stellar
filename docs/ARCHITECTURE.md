@@ -63,6 +63,12 @@ On explicit lookup the [Horizon client](../src/settlement/rail.ts) checks the Te
 
 The batch check sends only operation IDs to Horizon. The optional discovery tool instead sends one transaction hash to enumerate candidate payments. Both disclose the requester’s IP to the service. Files are processed in memory. A repeated operation blocks all of its allocations in the supplied batch. Optional `PRIOR` rows reserve operations already claimed in an earlier batch without looking up those rows. There is no automatic assignment, persistence, signing, help desk mutation or credit toward a Mirage contract order.
 
+## Reading payment exports without operation IDs
+
+The [SDP pilot](SDP.md) is a separate path from ticket import. [CSV projection](../src/settlement/sdpInput.ts) drops optional personal fields. The app compares records against candidate operations by public transaction hash, independently supplied sender, full destination, asset with issuer and amount. [Cross-row checks](../src/settlement/sdp.ts) withhold ambiguous assignments and reject reused references. A shortfall or an extra candidate affects the whole group. A [fee sponsor](FEE-BUMP.md) cannot replace the source of the payment. A muxed recipient cannot be reduced to its base account.
+
+The optional operator form uses a small set of predefined fields. The browser can export a response locally or prepare a public comment for inspection. There is no submission request. Summary counts are based on voluntary files, without identity verification.
+
 ## Additional cross-checks
 
 - The [execution check](VERIFICATION.md) binds each successful host invocation to its ordered events and return value. The ledger reader checks installment IDs, ledgers and running totals before exposing an order to the wallet.

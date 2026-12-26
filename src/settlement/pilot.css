@@ -1,0 +1,138 @@
+.pilot .batch-local p {
+  max-width: 57ch;
+}
+.pilot .batch-local h3 {
+  margin: 0 0 9px;
+}
+.pilot .ticket-list {
+  max-height: 560px;
+}
+.pilot label {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+}
+.pilot .import {
+  position: relative;
+  display: inline-flex;
+}
+.pilot select,
+.pilot input:not([type='file'], [type='checkbox']) {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin: 8px 0 18px;
+  background: #18191c;
+  color: var(--ink);
+  border: 1px solid var(--hair);
+  border-radius: 9px;
+  padding: 10px;
+  font: inherit;
+  font-size: 16px;
+}
+.pilot label:has(input[type='checkbox']) {
+  margin: 18px 0;
+  cursor: pointer;
+}
+.pilot input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  accent-color: var(--green);
+  margin-right: 8px;
+}
+.pilot-dot {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.pilot-dot.blue {
+  background: var(--green);
+}
+.pilot .pilot-related {
+  color: var(--gold);
+  background: #ffca9709;
+  padding: 12px 14px;
+  border-left: 2px solid;
+}
+.pilot-op {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hair);
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pilot-op code {
+  color: var(--green);
+}
+.pilot .ticket-proof label {
+  margin-top: 15px;
+}
+.pilot-feedback {
+  margin-top: 32px;
+}
+.pilot-feedback fieldset {
+  border: 0;
+  border-top: 1px solid var(--hair);
+  margin: 20px 0 0;
+  padding: 12px 0 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 22px;
+}
+.pilot-feedback legend {
+  color: var(--gold);
+  font-size: 12px;
+  padding-right: 10px;
+}
+.pilot-feedback pre,
+.pilot-feedback textarea {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: 100%;
+  color: var(--ink);
+  background: #17171a;
+  font: inherit;
+}
+.pilot-feedback select {
+  max-width: 100%;
+}
+.pilot .batch-line a.kicker {
+  min-height: 44px;
+}
+.pilot .ticket-list button {
+  grid-template-columns: auto minmax(0, 1.35fr) minmax(0, 1fr) auto;
+}
+.pilot .ticket-list button span:nth-child(3) {
+  font-size: 14px;
+}
+@media (max-width: 680px) {
+  .pilot-feedback fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pilot .ticket-list button {
+    padding: 11px 8px;
+    gap: 6px;
+  }
+  .pilot .ticket-list small {
+    font-size: 12px;
+  }
+  .pilot-feedback .outside {
+    display: flex;
+    min-height: 44px;
+  }
+  .pilot .ticket-list {
+    max-height: 335px;
+  }
+  .pilot .batch-deck {
+    font-size: 15px;
+  }
+  .pilot .ticket-list svg {
+    width: 13px;
+  }
+}

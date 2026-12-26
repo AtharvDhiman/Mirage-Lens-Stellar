@@ -1,5 +1,6 @@
-import { StrKey, Transaction, TransactionBuilder, xdr } from '@stellar/stellar-sdk'
+import { FeeBumpTransaction, StrKey, Transaction, TransactionBuilder, xdr } from '@stellar/stellar-sdk'
 import { hex, isId, NETWORK, parseAmount, RpcBackoff } from '../chain'
+import { recipient } from './accounts'
 
 export type RailPayment = {
   hash: string
@@ -29,6 +30,44 @@ function validToken(id: unknown): id is string {
   return typeof id === 'string' && /^[1-9]\d{0,18}$/.test(id) && BigInt(id) <= 9223372036854775807n
 }
 
+// A fee sponsor pays the network fee. The inner transaction, including
+// any per-operation source, determines who sent the actual payment.
+function executed(t: Record<string, unknown>, encoded: string, result: string, hash: string) {
+  const outer = TransactionBuilder.fromXDR(encoded, NETWORK)
+  check(hex(outer.hash()) === hash)
+  const outcome = xdr.TransactionResult.fromXDR(result, 'base64').result
+  if (outer instanceof FeeBumpTransaction) {
+    check(
+      outer.toEnvelope().type === 'envelopeTypeTxFeeBump' && outcome.type === 'txFeeBumpInnerSuccess',
+    )
+    check(
+      plain(outer.feeSource) &&
+        t.fee_account === outer.feeSource &&
+        !('fee_account_muxed' in t) &&
+        !('fee_account_muxed_id' in t),
+    )
+    const tx = outer.innerTransaction,
+      execution = hex(tx.hash())
+    const inner = record(t.inner_transaction),
+      pair = outcome.innerResultPair
+    check(
+      record(t.fee_bump_transaction).hash === hash &&
+        inner.hash === execution &&
+        inner.max_fee === tx.fee &&
+        hex(pair.transactionHash.value) === execution &&
+        pair.result.result.type === 'txSuccess',
+    )
+    return { tx, execution, results: pair.result.result.results }
+  }
+  check(
+    outer instanceof Transaction &&
+      outcome.type === 'txSuccess' &&
+      !('fee_bump_transaction' in t) &&
+      !('inner_transaction' in t),
+  )
+  return { tx: outer, execution: hash, results: outcome.results }
+}
+
 // The envelope commits to the exact operation. Inclusion, ledger placement and
 // execution results still depend on the Horizon response (or archived capture).
 function envelope(input: unknown) {
@@ -45,10 +84,8 @@ function envelope(input: unknown) {
       typeof result === 'string' &&
       result.length <= 196608,
   )
-  const tx = TransactionBuilder.fromXDR(encoded, NETWORK)
-  check(
-    tx instanceof Transaction && tx.toEnvelope().type === 'envelopeTypeTx' && hex(tx.hash()) === hash,
-  )
+  const { tx, execution, results } = executed(t, encoded, result, hash)
+  check(tx instanceof Transaction && tx.toEnvelope().type === 'envelopeTypeTx')
   check(
     plain(tx.source) &&
       t.source_account === tx.source &&
@@ -66,9 +103,8 @@ function envelope(input: unknown) {
         (BigInt(at) >= BigInt(tx.timeBounds.minTime) &&
           (tx.timeBounds.maxTime === '0' || BigInt(at) <= BigInt(tx.timeBounds.maxTime)))),
   )
-  const outcome = xdr.TransactionResult.fromXDR(result, 'base64').result
-  check(outcome.type === 'txSuccess' && outcome.results.length === count)
-  return { tx, results: outcome.results, hash, ledger, start, at: t.created_at }
+  check(results.length === count)
+  return { tx, results, execution, hash, ledger, start, at: t.created_at }
 }
 
 function payment(
@@ -99,21 +135,27 @@ function payment(
   )
   const from = actual.source ?? tx.source
   const to = actual.destination
+  const target = recipient(to)
   check(
-    plain(from) &&
-      plain(to) &&
-      from !== to &&
+    target &&
+      plain(from) &&
+      from !== target.base &&
       op.source_account === from &&
       op.from === from &&
-      op.to === to,
+      op.to === target.base,
   )
-  check(!['source_account', 'from', 'to'].some((k) => k + '_muxed' in op || k + '_muxed_id' in op))
+  check(!['source_account', 'from'].some((k) => k + '_muxed' in op || k + '_muxed_id' in op))
+  if (target.id === undefined) check(!('to_muxed' in op) && !('to_muxed_id' in op))
+  else check(op.to_muxed === to && op.to_muxed_id === target.id)
   const { asset } = actual
   const issuer = asset.getIssuer() ?? ''
   const code = asset.getCode()
   check(op.asset_type === asset.getAssetType())
   if (asset.isNative()) check(!('asset_code' in op) && !('asset_issuer' in op))
-  else check(plain(issuer) && issuer !== to && op.asset_issuer === issuer && op.asset_code === code)
+  else
+    check(
+      plain(issuer) && issuer !== target.base && op.asset_issuer === issuer && op.asset_code === code,
+    )
   check(typeof op.amount === 'string' && op.amount === actual.amount)
   const amount = parseAmount(actual.amount)
   check(amount > 0n)
@@ -185,7 +227,7 @@ export async function readPayments(requests: Request[], signal: AbortSignal): Pr
   if (!pairs.size) return []
   const deadline = await network(signal)
   const rows: RailPayment[] = []
-  const starts = new Map<string, string>()
+  const starts = new Map<string, { hash: string; start: bigint }>()
   const conflicted = new Set<string>()
   const ids = Array.from(requested.keys())
   // Finish each group before starting another so backoff stops the batch.
@@ -195,11 +237,17 @@ export async function readPayments(requests: Request[], signal: AbortSignal): Pr
         try {
           const op = await get('/operations/' + operation + '?join=transactions', deadline)
           const tx = record(op.transaction)
-          const row = decodePayment(op, tx)
+          const source = envelope(tx)
+          const row = payment(op, source)
           check(operation === row.operation && requested.get(operation)?.has(row.hash))
-          const token = String(tx.paging_token)
-          if (starts.has(row.hash) && starts.get(row.hash) !== token) conflicted.add(row.hash)
-          starts.set(row.hash, token)
+          // One inner execution must never be counted via competing wrappers
+          // or a mixture of the standalone and sponsored forms.
+          const first = starts.get(source.execution)
+          if (first && (first.start !== source.start || first.hash !== row.hash)) {
+            conflicted.add(first.hash)
+            conflicted.add(row.hash)
+          }
+          if (!first) starts.set(source.execution, { hash: row.hash, start: source.start })
           return row
         } catch (error) {
           deadline.throwIfAborted()
@@ -217,7 +265,13 @@ export async function readPayments(requests: Request[], signal: AbortSignal): Pr
 
 // Discovery presents candidates only. Selecting a reference is a separate
 // action. One ascending page covers the protocol maximum of 100 operations.
-export async function discoverPayments(hash: string, signal: AbortSignal): Promise<RailPayment[]> {
+// The optional observer supplies the checked execution identity to callers
+// comparing multiple transactions, including when none of the slots qualify.
+export async function discoverPayments(
+  hash: string,
+  signal: AbortSignal,
+  onExecution?: (innerHash: string, position: bigint) => void,
+): Promise<RailPayment[]> {
   check(isId(hash), 'Expected a Testnet transaction hash.')
   const deadline = await network(signal)
   const path = '/transactions/' + hash
@@ -239,5 +293,6 @@ export async function discoverPayments(hash: string, signal: AbortSignal): Promi
     }
   }
   deadline.throwIfAborted()
+  onExecution?.(tx.execution, tx.start)
   return found
 }

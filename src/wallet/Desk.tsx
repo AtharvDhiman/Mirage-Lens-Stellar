@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronRight, RefreshCw, WalletCards } from 'lucide-react'
+import { Check, RefreshCw, WalletCards } from 'lucide-react'
 import { ISSUER, USDC, XLM, formatAmount as fmt, parseAmount, readOrder, type Order } from '../chain'
 import {
   authorize,
@@ -13,8 +13,10 @@ import {
   type Wallet,
 } from './flow'
 import { available, hex, newId, orderId, recent, unit, type Funds, type Window } from './ledger'
-import { isVarial, observed, queue, varialExample, type Seen } from './queue'
+import { isVarial, queue, varialExample, type Seen } from './queue'
 import { actionLabel, QueueSummary, Receipt, ReviewPanel } from './DeskParts'
+import OrderDetails from './OrderDetails'
+import PurchaseForm from './PurchaseForm'
 import './desk.css'
 
 type Props = {
@@ -88,9 +90,7 @@ function Workspace({ mode, orderId: initial, onOpen, examples = [] }: Props) {
   const selectedRow = visible.find(({ order }) => order.id === selected) ?? visible[0]
   const order = selectedRow?.order
   const approved = !!order?.approved
-  const limit = order ? (approved ? order.approved - order.paid : order.amount) : 0n
   const me = wallet?.account ?? ''
-  const wrong = !buying && order && me && order.merchant !== me
   const blocked = !!busy || !!pending || !!review
 
   useEffect(
@@ -429,79 +429,19 @@ function Workspace({ mode, orderId: initial, onOpen, examples = [] }: Props) {
       {!review && !pending && (
         <div className={'dw-columns' + (buying ? ' dw-buy' : '')}>
           {buying ? (
-            <>
-              <form
-                className="dw-card"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  preview()
-                }}
-              >
-                <h2>Purchase details</h2>
-                <label>
-                  Merchant account
-                  <input
-                    autoComplete="off"
-                    spellCheck={false}
-                    required
-                    disabled={blocked}
-                    value={target}
-                    placeholder="G… full Stellar address"
-                    onChange={(e) => setTarget(e.target.value)}
-                  />
-                </label>
-                <div className="dw-pair">
-                  <label>
-                    Amount
-                    <input
-                      required
-                      inputMode="decimal"
-                      disabled={blocked}
-                      value={amount}
-                      placeholder="100"
-                      onChange={(e) => setAmount(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Asset
-                    <select disabled={blocked} value={asset} onChange={(e) => setAsset(e.target.value)}>
-                      <option value={XLM}>XLM</option>
-                      <option value={USDC}>USDC · Circle</option>
-                    </select>
-                  </label>
-                </div>
-                {asset === USDC && (
-                  <p>
-                    Circle Testnet issuer<code>{ISSUER}</code>
-                  </p>
-                )}
-                <details>
-                  <summary>Generated purchase nonce</summary>
-                  <code>{nonce}</code>
-                </details>
-                {wallet ? (
-                  <button type="submit" className="dw-solid" disabled={blocked}>
-                    Review purchase <ChevronRight />
-                  </button>
-                ) : (
-                  <button type="button" onClick={link} disabled={blocked}>
-                    Connect wallet to review
-                  </button>
-                )}
-              </form>
-              <aside className="dw-card dw-notes">
-                <span className="dw-caption">Before you pay</span>
-                <h2>Keep the order receipt</h2>
-                <p>
-                  Both parties need funded Testnet accounts. A payment goes directly to the merchant.
-                </p>
-                <p>
-                  Save the order link and recipient after signing. Match them against your purchase
-                  before counting a refund.
-                </p>
-                <p>Only use a Testnet wallet. Addresses, amounts and actions will be public.</p>
-              </aside>
-            </>
+            <PurchaseForm
+              target={target}
+              setTarget={setTarget}
+              amount={amount}
+              setAmount={setAmount}
+              asset={asset}
+              setAsset={setAsset}
+              nonce={nonce}
+              connected={!!wallet}
+              blocked={blocked}
+              link={link}
+              preview={preview}
+            />
           ) : (
             <>
               <aside className="dw-card dw-list">
@@ -638,145 +578,17 @@ function Workspace({ mode, orderId: initial, onOpen, examples = [] }: Props) {
                   {!visible.length && <p>No matching orders. Try another filter or load an ID.</p>}
                 </div>
               </aside>
-              <section
-                className="dw-card dw-order"
-                ref={orderPanel}
-                tabIndex={-1}
-                aria-label="Selected order"
-              >
-                {!order ? (
-                  <h2>Select a purchase to inspect</h2>
-                ) : (
-                  <>
-                    <div className="dw-head">
-                      <span className="dw-caption">
-                        {selectedRow.at
-                          ? 'Contract read'
-                          : isVarial(order.id)
-                            ? 'Varial replay'
-                            : 'Replay'}{' '}
-                        · {observed(selectedRow) || 'Archived example'}
-                      </span>
-                      <button type="button" disabled={blocked} onClick={() => load(order.id)}>
-                        <RefreshCw /> Refresh
-                      </button>
-                    </div>
-                    {selectedRow.state === 'Needs review' ? (
-                      <p role="alert">
-                        Installment records conflict with the contract totals. Refresh this order before
-                        taking action.
-                      </p>
-                    ) : (
-                      <>
-                        <h2>
-                          {approved
-                            ? fmt(limit) + ' ' + unit(order.asset) + ' remaining'
-                            : 'Awaiting approval'}
-                        </h2>
-                        <div className="dw-numbers">
-                          {(
-                            [
-                              ['Purchase', order.amount],
-                              ['Approved', order.approved],
-                              ['Paid', order.paid],
-                            ] as const
-                          ).map(([title, value]) => (
-                            <span key={title}>
-                              {title}
-                              <strong>
-                                {fmt(value)} {unit(order.asset)}
-                              </strong>
-                            </span>
-                          ))}
-                        </div>
-                        <dl>
-                          <dt>Order ID</dt>
-                          <dd>
-                            <code>{order.id}</code>
-                          </dd>
-                          <dt>Original buyer</dt>
-                          <dd>
-                            <code>{order.buyer}</code>
-                          </dd>
-                          <dt>Merchant</dt>
-                          <dd>
-                            <code>{order.merchant}</code>
-                          </dd>
-                        </dl>
-                        <h3>Installments · {order.parts.length}</h3>
-                        {order.parts.map((part) => (
-                          <details key={part.id}>
-                            <summary>
-                              {fmt(part.amount)} {unit(order.asset)} · ledger {part.ledger}
-                            </summary>
-                            <code>{part.id}</code>
-                          </details>
-                        ))}
-                        {!order.parts.length && <p>No recorded payouts.</p>}
-                        {limit > 0n && (
-                          <div className="dw-payment">
-                            <h3>{approved ? 'Send a refund' : 'Approve an amount'}</h3>
-                            {wrong ? (
-                              <p role="alert">The connected account is not the original merchant.</p>
-                            ) : !wallet ? (
-                              <p>
-                                Only the original merchant can{' '}
-                                {approved ? 'send funds to this buyer' : 'approve a refund'}. Connect
-                                Varial to continue.
-                              </p>
-                            ) : !selectedRow.at ? (
-                              <p>Refresh this replay to read Testnet before signing.</p>
-                            ) : (
-                              <form
-                                onSubmit={(e) => {
-                                  e.preventDefault()
-                                  preview()
-                                }}
-                              >
-                                <label>
-                                  {approved ? 'Installment' : 'Approval'} in {unit(order.asset)}
-                                  <input
-                                    required
-                                    disabled={blocked}
-                                    inputMode="decimal"
-                                    placeholder={'Up to ' + fmt(limit)}
-                                    value={amount}
-                                    onChange={(e) => setAmount(e.target.value)}
-                                  />
-                                </label>
-                                <div className="dw-actions">
-                                  <button
-                                    type="button"
-                                    disabled={blocked}
-                                    onClick={() => setAmount(fmt(limit))}
-                                  >
-                                    {approved ? 'Fill remaining' : 'Full amount'}
-                                  </button>
-                                  <button type="submit" disabled={blocked} className="dw-solid">
-                                    {approved ? 'Review payout' : 'Review approval'}
-                                  </button>
-                                </div>
-                              </form>
-                            )}
-                            {!approved && (
-                              <p>
-                                Approval records a promise once. It moves no money and guarantees no
-                                funding.
-                              </p>
-                            )}
-                          </div>
-                        )}
-                      </>
-                    )}
-                    <small className="dw-scope-note">
-                      {selectedRow.at
-                        ? 'Last contract read. Inspect proof to check each transfer.'
-                        : 'Archived example. Refresh for current contract totals.'}
-                    </small>
-                    <Receipt key={order.id} id={order.id} onOpen={onOpen} />
-                  </>
-                )}
-              </section>
+              <OrderDetails
+                selectedRow={selectedRow}
+                orderPanel={orderPanel}
+                load={load}
+                blocked={blocked}
+                account={wallet?.account}
+                amount={amount}
+                setAmount={setAmount}
+                preview={preview}
+                onOpen={onOpen}
+              />
             </>
           )}
         </div>

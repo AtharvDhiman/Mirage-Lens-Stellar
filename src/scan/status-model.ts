@@ -1,6 +1,7 @@
 // Train a compact six-class softmax model locally from the bundled examples.
 // Receipt text never updates its weights or vocabulary.
 import examples from './status-examples.json'
+import { providerBlock } from './provider-status'
 import { administrativeText, mixedStatus, outboundWording } from './claims'
 
 type Label = keyof typeof examples
@@ -225,6 +226,7 @@ export function reviewText(raw: string) {
   )
     return 'Unclear'
   if (
+    providerBlock(raw) ||
     mixedStatus(raw) ||
     administrativeText(raw.slice(0, 500).toLowerCase().replace(/\s+/g, ' ')) ||
     uncertain ||

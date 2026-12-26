@@ -25,6 +25,15 @@ Open [Reconcile payout tickets](https://atharvdhiman.github.io/Mirage-Lens-Stell
 
 [Browser screenshot](screenshots/settlement.png) · [Review method](../docs/MERCHANT-RESEARCH.md) · [Command-line check](../docs/SETTLEMENT-CLI.md) · [Optional first-attempt task](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/study/batch)
 
+## See a case that a wallet balance cannot resolve
+
+Open the [fee-sponsored example](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/pilot/pooled). One [Testnet transaction](https://stellar.expert/explorer/testnet/tx/96993c5721065099e1ddfd1e36793c865d2713a45a9e4578c50bd3dee2b8e81e) paid 1 XLM three times to the same underlying account. Two payments specify routing IDs 41 and 42. The third targets the base account. A fourth claim names ID 43.
+
+1. Confirm that the first three records each have a candidate and record 5 has none. Check live to verify the same outcome while Horizon retains the transaction.
+2. Select record 4, the base account. Try operation ID `27727982445473793` from routing ID 41. The reference differs. Try `27727982445473795` instead. That operation refers to the base account.
+3. [Compare nine records](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/pilot) exported in the SDP format. Two records need one shared payment. Two others have two possible 7 XLM transfers. The checker blocks shortages and refuses to decide ambiguous assignments by row order.
+4. See the [technical compatibility check](../docs/COMPATIBILITY.md), [workflow limitations](../docs/SDP.md) and [provider receipt checks](../docs/FIELD32.md). Please use practice mode if exploring the feedback form. No feedback is needed to run any example.
+
 ## Check the public record
 
 Open [Verify on Testnet](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify) and select **Recheck partial case**, then **Recheck completed case**. These actions read the network. Allow time for RPC responses. On an individual order link below, select **Check on Testnet** to start.

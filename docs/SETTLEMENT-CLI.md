@@ -43,7 +43,7 @@ R-101,ebaf2fad6159d28b603e7327ab12ed4e56a5ee7a87012d44f6253595b7b7eb77,op_277254
 ```
 
 - Each file accepts up to 32 KiB and 100 data rows. Use the exact headers and order above. Avoid embedded commas, line breaks, notes and extra columns.
-- Use one unique, case-sensitive alias per ticket. Start with an ASCII letter and use up to 24 letters, digits, underscores or hyphens. Supply two distinct public G addresses and a positive amount with up to seven decimal places. Leave the issuer blank for XLM. Supply the exact code and issuer for credit assets.
+- Use one unique, case-sensitive alias per ticket. Start with an ASCII letter and use up to 24 letters, digits, underscores or hyphens. Supply a G sender and a G or M recipient with a different underlying account and a positive amount with up to seven decimal places. Leave the issuer blank for XLM. Supply the exact code and issuer for credit assets.
 - Each payout row must reference an existing ticket. Include a 64-character lowercase transaction hash and the full decimal Horizon operation ID. Keep the `op_` prefix in spreadsheets to prevent rounding. An order number or operation index cannot replace that ID. A ticket with no reference stays open for review.
 - Check a maximum of 30 distinct hash and operation pairs per run. Include potentially overlapping claims together. To exclude an earlier allocation, append a row with the reserved alias `PRIOR` to the payout file, for example `PRIOR,ebaf2fad6159d28b603e7327ab12ed4e56a5ee7a87012d44f6253595b7b7eb77,op_27725474184568833`. That example puts the split ticket above on hold. The list blocks reuse of the same operation ID even if a hash is mistyped. Prior entries alone never trigger a lookup. Only the supplied history is checked. This local exclusion list cannot authenticate the supplied history.
 
@@ -52,7 +52,7 @@ npm run --silent settlement -- --check tickets.csv payouts.csv
 npm run --silent settlement -- --live tickets.csv payouts.csv --fail-on-review > decisions.csv
 ```
 
-`--check` validates the two files offline, writes a status to stderr and leaves stdout empty. It makes no payment finding. `--live` checks the network and sends public operation IDs to Horizon Testnet. The service can see which operations were requested together and the requester's IP. The CLI keeps the ticket file, aliases and expected values local. It does not upload the supplied hashes. Horizon remains the source of inclusion and execution evidence. Fee-bump, muxed-account and non-payment operations are outside this check.
+`--check` validates the two files offline, writes a status to stderr and leaves stdout empty. It makes no payment finding. `--live` checks the network and sends public operation IDs to Horizon Testnet. The service can see which operations were requested together and the requester's IP. The CLI keeps the ticket file, aliases and expected values local. It does not upload the supplied hashes. Horizon remains the source of inclusion and execution evidence. Use the confirmed outer hash for a [fee-bump payment](FEE-BUMP.md). A muxed recipient needs the full M address. Muxed senders and non-payment operations are outside this check.
 
 ## Route the result
 
