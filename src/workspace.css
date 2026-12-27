@@ -435,10 +435,11 @@
     transform: scaleX(0);
   }
 }
+/* Keep hit targets still during entry. WebKit rounds fractional translations
+   of a 44px control below its touch minimum on some frames. */
 @keyframes emerge {
   from {
-    opacity: 0.25;
-    translate: 0 8px;
+    opacity: 0.55;
   }
 }
 @keyframes orbit-ticks {
