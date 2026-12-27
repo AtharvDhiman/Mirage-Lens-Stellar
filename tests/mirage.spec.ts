@@ -9,9 +9,10 @@ test('Mirage is the front door, and the replay and tools keep their own deep lin
   page.on('request', (r) => requests.push(r.url()))
   await page.goto('./')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('One refund.')
-  await expect(page.locator('.orbit-first canvas')).toBeVisible()
-  await expect(page.locator('.celestials .lumens')).toBeVisible()
-  await expect(page.locator('.celestials .prism')).toBeVisible()
+  await expect(page.locator('.orbit-first canvas.orbit-weave')).toBeVisible()
+  await expect(
+    page.locator('.orbit-first .celestials, .orbit-first .lumens, .orbit-first .prism'),
+  ).toHaveCount(0)
   await expect(page.locator('.amount')).toHaveCount(0)
   expect(
     requests.filter(
@@ -34,6 +35,39 @@ test('Mirage is the front door, and the replay and tools keep their own deep lin
   await page.locator('.orbit-bar').getByRole('link', { name: 'Scan receipt' }).click()
   await expect(page.locator('main h1')).toHaveText('Scan a receipt')
   expect(errors).toEqual([])
+})
+
+test('the story and tools share the same backdrop and primary action colors', async ({ page }) => {
+  await page.goto('#/mirage')
+  const colors = (surface: string, action: string) =>
+    page.locator(surface).evaluate(
+      (element, selector) => ({
+        backdrop: getComputedStyle(element, '::before').backgroundImage,
+        base: getComputedStyle(element).backgroundColor,
+        text: getComputedStyle(element).color,
+        button: getComputedStyle(element.querySelector(selector)!).backgroundColor,
+      }),
+      action,
+    )
+  await expect(page.locator('.orbit-first .orbit-cta')).toBeVisible()
+  const palette = await colors('.mirage-story', '.orbit-first .orbit-cta')
+  expect(palette.backdrop).toContain('radial-gradient')
+  for (const [route, action] of [
+    ['demo/partial', '.refund-link'],
+    ['verify', '.lookup .primary'],
+    ['customer', '.dw-top .dw-solid'],
+    ['merchant', '.dw-top:has(.batch-link) .dw-solid'],
+    ['scan', '.scan-drop button'],
+    ['settlement', '.settlement .primary'],
+    ['pilot', '.pilot .primary'],
+    ['study', '.study .primary'],
+    ['device', '.device .primary'],
+  ]) {
+    await page.goto('#/' + route)
+    await expect(page.locator(action).first()).toBeVisible()
+    await expect(page.locator('.workspace .orbit-grain')).toBeVisible()
+    expect(await colors('.workspace', action), route).toEqual(palette)
+  }
 })
 
 test('the mobile story works with touch, keyboard and reduced motion', async ({ page }) => {

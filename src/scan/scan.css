@@ -1,7 +1,7 @@
 .scan {
   --scan-outline: #ffffff54;
-  --scan-field: #29292d;
-  --scan-inset: #1d1e22;
+  --scan-field: var(--card);
+  --scan-inset: var(--field);
   color-scheme: dark;
   color: var(--ink);
   font:
@@ -164,24 +164,20 @@
 }
 .scan button:hover:not(:disabled) {
   border-color: var(--green);
-  background: #394551;
+  background: #39393f;
 }
 .scan .scan-drop button,
 .scan .scan-ai button:not(:disabled),
 .scan .scan-pad .scan-controls button:first-child {
-  color: #151517;
-  background: var(--green);
-  border-color: var(--green);
-}
-.scan .scan-drop button {
-  background: var(--gold);
-  border-color: var(--gold);
+  color: var(--on-pearl);
+  background: var(--pearl);
+  border-color: var(--pearl);
 }
 .scan .scan-drop button:hover:not(:disabled),
 .scan .scan-ai button:hover:not(:disabled),
 .scan .scan-pad .scan-controls button:first-child:hover:not(:disabled) {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--pearl-hover);
+  border-color: var(--pearl-hover);
 }
 .scan button:disabled {
   opacity: 0.6;

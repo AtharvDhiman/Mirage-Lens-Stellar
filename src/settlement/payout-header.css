@@ -14,7 +14,7 @@
 }
 .payout-flow {
   animation: payout-flow 4.9s ease-in-out infinite;
-  filter: drop-shadow(0 0 4px #a4e5ff);
+  filter: drop-shadow(0 0 4px #c2d8ea);
 }
 [data-busy='true'] .payout-flow {
   animation-duration: 1.85s;

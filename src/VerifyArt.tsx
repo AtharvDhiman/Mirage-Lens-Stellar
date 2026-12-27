@@ -9,36 +9,36 @@ export default function VerifyArt({ busy }: { busy: boolean }) {
     <svg aria-hidden="true" viewBox="0 0 420 156" className="verify-art" data-busy={busy}>
       <defs>
         <linearGradient id="va-foil" x1="0" y1="0" x2="1" y2=".75">
-          <stop stopColor="#ffddb0" />
-          <stop offset=".22" stopColor="#905e44" />
-          <stop offset=".44" stopColor="#252633" />
-          <stop offset=".8" stopColor="#141d2a" />
-          <stop offset="1" stopColor="#a7d4f0" />
+          <stop stopColor="#f3ddc6" />
+          <stop offset=".22" stopColor="#826655" />
+          <stop offset=".44" stopColor="#29272b" />
+          <stop offset=".8" stopColor="#1a191c" />
+          <stop offset="1" stopColor="#c2d8ea" />
         </linearGradient>
         <linearGradient id="va-edge">
-          <stop stopColor="#ffc08f" />
+          <stop stopColor="#edc8a7" />
           <stop offset=".34" stopColor="#fff" />
-          <stop offset=".75" stopColor="#90cfff" />
-          <stop offset="1" stopColor="#efffff" />
+          <stop offset=".75" stopColor="#b6cde1" />
+          <stop offset="1" stopColor="#f7f7f9" />
         </linearGradient>
         <linearGradient id="va-glass" x1="0" y1=".15" x2=".83" y2=".89">
-          <stop stopColor="#eefaff" stopOpacity=".6" />
-          <stop offset=".2" stopColor="#5d839a" stopOpacity=".27" />
-          <stop offset=".44" stopColor="#b8eaff" stopOpacity=".34" />
-          <stop offset=".45" stopColor="#386688" stopOpacity=".17" />
-          <stop offset=".88" stopColor="#85c4ec" stopOpacity=".33" />
-          <stop offset="1" stopColor="#d2eaff" stopOpacity=".7" />
+          <stop stopColor="#ededef" stopOpacity=".6" />
+          <stop offset=".2" stopColor="#78838c" stopOpacity=".27" />
+          <stop offset=".44" stopColor="#d2dfea" stopOpacity=".34" />
+          <stop offset=".45" stopColor="#535e69" stopOpacity=".17" />
+          <stop offset=".88" stopColor="#a6bdce" stopOpacity=".33" />
+          <stop offset="1" stopColor="#e6ebf0" stopOpacity=".7" />
         </linearGradient>
         <radialGradient id="va-glow">
-          <stop stopColor="#eeffff" />
-          <stop offset=".24" stopColor="#86dcff" stopOpacity=".74" />
-          <stop offset="1" stopColor="#52caff" stopOpacity="0" />
+          <stop stopColor="#fafafa" />
+          <stop offset=".24" stopColor="#c2d8ea" stopOpacity=".74" />
+          <stop offset="1" stopColor="#a9bed2" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="va-ray">
-          <stop stopColor="#7fcfff" stopOpacity="0" />
-          <stop offset=".33" stopColor="#d9fbff" />
+          <stop stopColor="#afc7dc" stopOpacity="0" />
+          <stop offset=".33" stopColor="#e8f0f6" />
           <stop offset=".66" stopColor="#fff" />
-          <stop offset="1" stopColor="#88eaff" stopOpacity="0" />
+          <stop offset="1" stopColor="#c2d8ea" stopOpacity="0" />
         </linearGradient>
       </defs>
       <g transform="translate(210 77)">
@@ -65,7 +65,7 @@ export default function VerifyArt({ busy }: { busy: boolean }) {
               <path d={slip} transform="translate(-2 1)" strokeWidth="1.25" />
               <path d={slip} fill="url(#va-glass)" strokeWidth="1" />
             </g>
-            <g stroke="#e4f5ff" fill="none">
+            <g stroke="#ededef" fill="none">
               <path d="M-37 -55h73 M-37 -52v104" strokeWidth=".6" opacity=".6" />
               <circle cx="-23" cy="-39" r="8" strokeWidth="1.4" />
               <path d="M-30 -34l14 -10 M-29 -31l14 -10" strokeWidth="1.3" />

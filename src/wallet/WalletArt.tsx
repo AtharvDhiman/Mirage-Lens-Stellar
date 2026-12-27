@@ -21,19 +21,19 @@ function ramp(id: string, colors: string, angle = 0) {
 
 function Metal({ warm }: { warm: boolean }) {
   const metal = warm ? 'bronze' : 'ice'
-  const rim = warm ? '#fff2dc' : '#edfcff'
-  const low = warm ? '#492817' : '#11263b'
+  const rim = warm ? '#fff6ed' : '#f5f7fa'
+  const low = warm ? '#3f3129' : '#23252b'
   return (
     <>
       {ramp(
         metal,
         warm
-          ? '604330 fff2d6 dca473 8a553a 442a20 916447 ffeac7 956347 42291d'
-          : '1e3046 eeffff 9bc9e5 487896 1d354d 4d7792 e3fcff 739ebf 17314d',
+          ? '625145 fff5e8 edc8a7 917059 392e28 8b705e fff0e0 987e69 42332a'
+          : '30333a f6f8fc c2d8ea 748494 323945 717b88 ededef 97aabd 2a3038',
       )}
       {ramp(
         metal + '-face',
-        warm ? '815431 ffe3b7 be8558 8e5937 ffd8ac f1be86' : '52768f e1f6ff 88bbdc 406587 c1e6f7 7399bd',
+        warm ? '836858 f6e7d9 c59f82 846655 ffe5ce edc8a7' : '69798b eaeef2 aac1d4 536272 cddfeb 8f9daf',
         42,
       )}
       <g id={'wa-' + metal + '-piece'}>
@@ -104,7 +104,7 @@ function Stacks() {
           d="M331 76C246-1 111-24 29 73"
           pathLength="100"
           strokeDasharray=".1 99.9"
-          stroke="#b1eaff"
+          stroke="#c2d8ea"
           strokeWidth="6"
           strokeLinecap="round"
           strokeOpacity=".55"
@@ -127,8 +127,8 @@ function Stacks() {
 function CustomerCard() {
   return (
     <>
-      {ramp('glass', '99adc4 334058 1b2d43 567894 273148 896f61', 37)}
-      {ramp('foil', 'a6f2ff 70bad9 938acf ffc194 fcf3d3 80cffe', -12)}
+      {ramp('glass', 'a5b2be 464851 26272d 67727f 33333b 88766b', 37)}
+      {ramp('foil', 'e6edf3 a1b9ce bcbcc6 edc8a7 fbefe2 c2d8ea', -12)}
       <clipPath id="wa-card-mask">
         <rect width="185" height="104" rx="12" />
       </clipPath>
@@ -140,7 +140,7 @@ function CustomerCard() {
             width="185"
             height="104"
             rx="12"
-            stroke="#d2e5f0"
+            stroke="#d7dce4"
             strokeWidth=".6"
             fill="url(#wa-ice)"
           />
@@ -163,7 +163,7 @@ function CustomerCard() {
                 opacity={0.38 + 0.33 * Math.sin(j * 0.37) ** 2}
               />
             ))}
-            <path d="M-13 0H107L50 114H-13Z" fill="#c9e7ff" opacity=".07" />
+            <path d="M-13 0H107L50 114H-13Z" fill="#dbe4ed" opacity=".07" />
             <rect x="-75" y="-8" width="78" height="133" fill="url(#wa-light)" className="wa-light" />
           </g>
           <rect
@@ -173,35 +173,35 @@ function CustomerCard() {
             height="98"
             rx="10"
             fill="none"
-            stroke="#e6f7ff"
+            stroke="#ededef"
             strokeWidth=".65"
             opacity=".32"
           />
           <g transform="translate(19 25)">
-            <rect width="31" height="24" rx="4.4" fill="url(#wa-bronze-face)" stroke="#fff2db" />
+            <rect width="31" height="24" rx="4.4" fill="url(#wa-bronze-face)" stroke="#fcf0e3" />
             <path
               d="M0 8H10M0 16H10M21 8H31M21 16H31M7 0L11 6V18L7 24M24 0L20 6V18L24 24M11 6H20M11 18H20"
-              stroke="#543829"
+              stroke="#513d31"
               fill="none"
               strokeWidth="1.1"
             />
           </g>
           <path
             d="M62 33q2 4 0 8M66 30q4 7 0 14M70 27q6 10 0 20"
-            stroke="#e8f1fa"
+            stroke="#ededef"
             fill="none"
             strokeLinecap="round"
             strokeWidth="1.6"
           />
           <path
             d="M134 32l9-16 6 11 6-11 9 16m-23 1 3-6 5 9 5-9 3 6"
-            stroke="#ebf6ff"
+            stroke="#f5f5f6"
             fill="none"
             strokeWidth="1.6"
           />
           <path
             d="M18 87H32M40 87H54M62 87H76"
-            stroke="#dcefff"
+            stroke="#e3e8ee"
             strokeWidth="3"
             strokeLinecap="round"
             opacity=".67"
@@ -214,7 +214,7 @@ function CustomerCard() {
           <g transform="translate(-5 0) rotate(-90) scale(1 2.81)">
             <use href="#wa-ice-piece" />
           </g>
-          <circle cx="-6" r="45" fill="url(#wa-ice-face)" stroke="#eefaff" strokeWidth="1.3" />
+          <circle cx="-6" r="45" fill="url(#wa-ice-face)" stroke="#ededef" strokeWidth="1.3" />
           <g transform="translate(-6 0)">
             <use href="#wa-ice-seal" />
             <use href="#wa-flare" x="-31" y="-32" className="wa-spark" />
@@ -237,18 +237,18 @@ export default function WalletArt({ buying, busy }: { buying: boolean; busy: boo
       <defs>
         <Metal warm={false} />
         <Metal warm />
-        {ramp('blue', '7190a8 d7fdff 9ed9ff ffffff beeeff 749fbf', 10)}
+        {ramp('blue', '89949e ededef c2d8ea ffffff dfe8ef 929eaa', 10)}
         <radialGradient id="wa-mist">
-          <stop stopColor="#8ccdfb" stopOpacity=".22" />
-          <stop offset="1" stopColor="#81c7ff" stopOpacity="0" />
+          <stop stopColor="#bac9d7" stopOpacity=".22" />
+          <stop offset="1" stopColor="#a7b7c7" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="wa-light">
-          <stop stopColor="#fcffff" stopOpacity=".44" />
+          <stop stopColor="#fbfbfc" stopOpacity=".44" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
         <g id="wa-flare">
           <circle r="14" fill="url(#wa-light)" />
-          <path d="M0-7 1-1 13 0 1 1 0 7-1 1-13 0-1-1Z" fill="#ecfcff" />
+          <path d="M0-7 1-1 13 0 1 1 0 7-1 1-13 0-1-1Z" fill="#fafafb" />
         </g>
       </defs>
       <ellipse cx="182" cy="76" rx="174" ry="70" fill="url(#wa-mist)" />
@@ -264,8 +264,8 @@ export default function WalletArt({ buying, busy }: { buying: boolean; busy: boo
           opacity=".38"
           strokeDasharray=".7 7"
         />
-        <circle cx="20" cy="59" r="2.4" fill="#ffe2be" />
-        <circle cx="337" cy="92" r="2.5" fill="#bceaff" />
+        <circle cx="20" cy="59" r="2.4" fill="#edc8a7" />
+        <circle cx="337" cy="92" r="2.5" fill="#c2d8ea" />
       </g>
       {buying ? <CustomerCard /> : <Stacks />}
     </svg>

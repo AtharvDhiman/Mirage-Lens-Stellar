@@ -104,6 +104,6 @@
   color: var(--green);
 }
 .study .primary:hover {
-  background: #d8efff;
-  color: #1b2025;
+  background: var(--pearl-hover);
+  color: var(--on-pearl);
 }

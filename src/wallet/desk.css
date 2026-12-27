@@ -1,7 +1,7 @@
 .desk {
-  --dw-field: #1d1e21;
-  --dw-edge: #ffffff40;
-  --dw-chosen: #374652;
+  --dw-field: var(--field);
+  --dw-edge: var(--field-edge);
+  --dw-chosen: #38393f;
   color-scheme: dark;
   color: var(--ink);
   margin-inline: auto;
@@ -206,13 +206,9 @@
 .desk button.dw-solid,
 .desk .dw-buy form.dw-card > button,
 .desk .dw-list button[type='submit'] {
-  color: #131923;
-  background: var(--green);
+  color: var(--on-pearl);
+  background: var(--pearl);
   border-color: transparent;
-}
-.desk .dw-top button.dw-solid {
-  color: #26170b;
-  background: var(--gold);
 }
 .desk .dw-top button,
 .desk .dw-buy form.dw-card > button {
@@ -222,11 +218,8 @@
 .desk button.dw-solid:hover:not(:disabled),
 .desk .dw-buy form.dw-card > button:hover:not(:disabled),
 .desk .dw-list button[type='submit']:hover:not(:disabled) {
-  background: #d8efff;
+  background: var(--pearl-hover);
   border-color: transparent;
-}
-.desk .dw-top button.dw-solid:hover:not(:disabled) {
-  background: #ffdbb8;
 }
 .desk :disabled {
   opacity: 0.55;

@@ -13,6 +13,7 @@ import '@fontsource-variable/manrope/wght.css'
 import '@fontsource-variable/inter/wght.css'
 import { contractLink } from './explorer'
 import { Link } from './Link'
+import { Grain } from './Grain'
 import './style.css'
 import './mobile.css'
 import './workspace.css'
@@ -192,6 +193,7 @@ function App() {
     : 'demo'
   return (
     <div className={'workspace' + (paused || reduced ? ' motion-off' : '')}>
+      <Grain />
       <header className="site">
         <div className="frame bar">
           <a href="#/mirage" className="brand" aria-label="Mirage Lens">

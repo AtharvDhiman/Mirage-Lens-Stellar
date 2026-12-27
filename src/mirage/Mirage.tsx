@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Menu, X, Pause, Play } from 'lucide-react'
 import '@fontsource-variable/exo-2/wght.css'
 import { Stack, Matrix } from './Objects'
-import { Weave, Grain } from './Weave'
+import { Weave } from './Weave'
+import { Grain } from '../Grain'
 import { Sound } from './Sound'
-import Celestials from './Celestials'
 import './mirage.css'
 
 const chapters = ['The receipt', 'Approval', 'Transfers', 'The gap']
@@ -172,7 +172,6 @@ export default function Mirage({
       </div>
       <section tabIndex={-1} ref={ref(0)} className="orbit-panel orbit-first">
         <Weave paused={still} />
-        <Celestials />
         <div className="orbit-center">
           <span className="orbit-eyebrow">Stellar Testnet replay</span>
           <h1>

@@ -19,10 +19,10 @@ function draw(ctx: CanvasRenderingContext2D, shift: number) {
   }
   function rays(intensity: number) {
     const beam = ctx.createLinearGradient(0, 0, 490, 0)
-    beam.addColorStop(0, '#ffbc7c')
-    beam.addColorStop(0.4, '#ffc789')
-    beam.addColorStop(0.63, '#d1e4fc')
-    beam.addColorStop(1, '#a5d5f4')
+    beam.addColorStop(0, '#edc8a7')
+    beam.addColorStop(0.4, '#f2dbbf')
+    beam.addColorStop(0.63, '#e4e7ef')
+    beam.addColorStop(1, '#c2d8ea')
     ctx.strokeStyle = beam
     const focalX = 366 + shift
     const focalY = 87 - shift * 0.16
@@ -40,9 +40,9 @@ function draw(ctx: CanvasRenderingContext2D, shift: number) {
     ctx.globalAlpha = 1
     // The cone brightens as the rays meet, then opens up beyond the last lens.
     const glow = ctx.createLinearGradient(190, 0, 488, 0)
-    glow.addColorStop(0, '#ffd7a900')
-    glow.addColorStop((focalX - 190) / 298, '#e3f6ff45')
-    glow.addColorStop(1, '#aad9ff00')
+    glow.addColorStop(0, '#edc8a700')
+    glow.addColorStop((focalX - 190) / 298, '#efeff145')
+    glow.addColorStop(1, '#c2d8ea00')
     ctx.fillStyle = glow
     ctx.beginPath()
     ctx.moveTo(190, 75)
@@ -60,13 +60,13 @@ function draw(ctx: CanvasRenderingContext2D, shift: number) {
     ctx.save()
     ctx.translate(origin + offset, y - offset * 0.16)
     ctx.rotate(-0.16)
-    const edge = warm ? '#ffcc9e' : '#b6e0ff'
+    const edge = warm ? '#edc8a7' : '#c2d8ea'
     const rim = ctx.createLinearGradient(-w, -h, w, h)
     for (const [stop, color] of [
       [0, edge],
       [0.13, '#ffffff'],
       [0.37, edge + '58'],
-      [0.58, '#d4ebff28'],
+      [0.58, '#dee8ef28'],
       [0.82, edge],
       [1, '#ffffff'],
     ] as const)
@@ -77,8 +77,8 @@ function draw(ctx: CanvasRenderingContext2D, shift: number) {
       ctx.scale(w * r, h * r)
       const glass = ctx.createRadialGradient(-0.43, -0.27, 0.01, -0.03, 0.01, 1.01)
       const colors = warm
-        ? ['#ffdfbf88', '#a8673a5e', '#20191cd6', '#ecaa6a92']
-        : ['#ceebff80', '#6893b66b', '#141920dd', '#98cdefb3']
+        ? ['#f9e3cd88', '#a77d5e5e', '#201c1bd6', '#deb48d92']
+        : ['#dfecf480', '#8295aa6b', '#191a1edd', '#a9c2d7b3']
       for (const [i, a] of [0, 0.46, 0.8, 1].entries()) glass.addColorStop(a, colors[i])
       ctx.globalAlpha = front ? 0.88 : 0.52
       ctx.fillStyle = glass
@@ -119,7 +119,7 @@ function draw(ctx: CanvasRenderingContext2D, shift: number) {
   })
   rays(0.16)
   ctx.lineWidth = 0.65
-  ctx.strokeStyle = '#ffdbb4ab'
+  ctx.strokeStyle = '#edc8a7ab'
   stroke(9, 145.5, 496, 66)
   for (let j = 0; j < 83; j++) {
     const x = 14 + j * 5.75
@@ -182,10 +182,10 @@ export default function OpticalStack() {
             cy="106"
             rx="236"
             ry="93"
-            stroke="#c8e6fa"
+            stroke="var(--ice)"
             strokeDasharray=".85 7"
           />
-          <path d="M14 95V117 M2 106H25 M485 95V117 M475 106H496" stroke="#d6efff" />
+          <path d="M14 95V117 M2 106H25 M485 95V117 M475 106H496" stroke="var(--pearl)" />
           <path
             className="laser"
             d="M8 106H499"
@@ -202,7 +202,7 @@ export default function OpticalStack() {
             strokeLinecap="round"
             strokeDasharray=".1 509"
           />
-          <circle className="aperture" cx="366" cy="106" r="7" fill="#e5faff" />
+          <circle className="aperture" cx="366" cy="106" r="7" fill="var(--pearl)" />
         </g>
       </svg>
     </span>

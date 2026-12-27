@@ -14,7 +14,7 @@ svg.verify-art {
 }
 .verify-art[data-busy='true'] .va-beam {
   opacity: 1;
-  filter: drop-shadow(0 0 5px #71dfff);
+  filter: drop-shadow(0 0 5px #c2d8ea);
 }
 @media (prefers-reduced-motion: no-preference) {
   .verify-art .va-beam {

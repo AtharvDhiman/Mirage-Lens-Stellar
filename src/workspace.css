@@ -1,24 +1,9 @@
-/* The workspace repeats the warm incident light and blue focus of the Lens. */
 @media screen {
   .workspace {
-    --ink: #f1f5fa;
-    --soft: #b4c2d1;
-    --hair: #b6d8f634;
-    --card: #151e2a;
-    --green: #b7e5ff;
-    --gold: #ffcb96;
-    --glass: linear-gradient(119deg, #1a2736e6, #111b28f2 47%, #101722f2);
-    --depth: 0 20px 52px -27px #000a, inset 0 1px #e6f7ff0b;
-    color: var(--ink);
+    --glass: linear-gradient(119deg, #37373cdc, #29292de6 47%, #242326ed);
+    --depth: 0 20px 52px -27px #0008, inset 0 1px #efeff10b;
     min-height: 100svh;
-    isolation: isolate;
-    position: relative;
-    background:
-      radial-gradient(ellipse 41% 364px at 79% 163px, #29537280, transparent),
-      radial-gradient(ellipse 37% 372px at 8% 100px, #99623921, transparent),
-      linear-gradient(155deg, #101722, #080f19 850px);
   }
-  .workspace::before,
   .workspace::after {
     content: '';
     position: absolute;
@@ -28,19 +13,10 @@
     height: min(610px, 100%);
     z-index: -1;
     mask-image: radial-gradient(ellipse 58% 62% at 78% 30%, black, transparent);
-  }
-  .workspace::before {
     background-image:
-      linear-gradient(#a7d9ff0f 1px, transparent 1px),
-      linear-gradient(90deg, #a7d9ff0f 1px, transparent 1px);
-    background-size: 46px 46px;
-    background-position: center 28px;
-  }
-  .workspace::after {
-    background-image:
-      radial-gradient(1.3px 1.3px at 105px 37px, #c4edff, transparent),
-      radial-gradient(1.8px 1.8px at 6px 86px, #ffcc99aa, transparent),
-      radial-gradient(1px 1px at 42px 101px, #c4edff99, transparent);
+      radial-gradient(1.3px 1.3px at 105px 37px, var(--ice), transparent),
+      radial-gradient(1.8px 1.8px at 6px 86px, #edc8a7aa, transparent),
+      radial-gradient(1px 1px at 42px 101px, #ededef99, transparent);
     background-size:
       234px 132px,
       287px 191px,
@@ -52,7 +28,7 @@
     gap: 0 clamp(12px, 2.5vw, 32px);
   }
   .workspace .brand img {
-    filter: drop-shadow(0 0 8px #aecfff42);
+    filter: drop-shadow(0 0 8px #efeff132);
   }
   .workspace nav {
     margin-inline-start: auto;
@@ -61,13 +37,20 @@
     justify-content: center;
   }
   .workspace nav [aria-current] {
-    color: var(--green);
-    text-shadow: 0 0 16px #7fcfff88;
+    color: var(--pearl);
+    text-shadow: 0 0 16px #c2d8ea66;
   }
   .workspace nav a[aria-current]::after {
     height: 2px;
-    background: linear-gradient(90deg, transparent, #a4e2ff 17% 83%, transparent);
-    box-shadow: 0 -2px 16px 2px #74c9ff50;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--ice) 17%,
+      var(--pearl) 53%,
+      var(--sand) 83%,
+      transparent
+    );
+    box-shadow: 0 -2px 16px 2px #ededef26;
     animation: calibrate 0.43s ease;
   }
   .motion-switch {
@@ -104,9 +87,6 @@
   }
   .workspace .desk {
     padding-top: 0;
-    --dw-field: #0b1420;
-    --dw-edge: #a4c9e54f;
-    --dw-chosen: #193149;
   }
   .workspace .desk .dw-top {
     align-content: center;
@@ -122,7 +102,7 @@
     font-weight: 475;
   }
   .workspace .instrument p {
-    color: #c4d1dd;
+    color: #d4d6db;
     max-width: 66ch;
     text-wrap: pretty;
   }
@@ -156,22 +136,31 @@
     overflow: visible;
   }
   .optics canvas {
-    filter: drop-shadow(0 6px 14px #060d1e96);
+    filter: drop-shadow(0 6px 14px #14131596);
   }
   .optics .calibration {
     opacity: 0.75;
     animation: orbit-ticks 46s linear infinite;
   }
   .optics .laser {
-    filter: drop-shadow(0 0 5px #93dfff);
+    filter: drop-shadow(0 0 5px var(--ice));
     animation: focus-beam 4s ease-in-out -1.5s infinite;
   }
   .optics .aperture {
-    filter: drop-shadow(0 0 7px #99cdff);
+    filter: drop-shadow(0 0 7px var(--ice));
     transform-origin: 366px 106px;
     animation: focus-glint 4s ease-in-out -1.5s infinite;
   }
-  .workspace :is(.summary, .panel:not(.timeline), .dw-feedback > .dw-card, .dw-wallet, .batch-local) {
+  .workspace
+    :is(
+      .summary,
+      .panel:not(.timeline),
+      .dw-feedback > .dw-card,
+      .dw-wallet,
+      .batch-local,
+      .study form,
+      .study-result
+    ) {
     background: var(--glass);
     box-shadow: var(--depth);
     border-color: var(--hair);
@@ -180,26 +169,26 @@
     animation: emerge 0.45s 0.08s backwards ease-out;
   }
   .workspace .source {
-    background: #060f192b;
+    background: #1414162b;
   }
   .workspace :is(.row, .toggle) {
-    background: #0d1724;
+    background: #1d1c20cc;
   }
   .workspace .row[aria-pressed='true'],
   .workspace .desk .dw-row[aria-pressed='true'],
   .workspace .toggle a[aria-current='true'] {
-    background: linear-gradient(120deg, #22507995, #172b3d);
-    border-color: #9fdbff77;
+    background: linear-gradient(120deg, #c2d8ea21, #c2d8ea0c);
+    border-color: #c2d8ea80;
     box-shadow:
-      inset 0 1px #c7e9ff20,
-      0 0 19px #74c9ff0b;
+      inset 0 1px #ededef20,
+      0 0 19px #c2d8ea0b;
   }
   .workspace .ledger .track div,
   .refund-meter span {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(105deg, #588dd7, #8bdbff 76%, #dbf6ff);
+    background: linear-gradient(105deg, #97abbc, var(--ice) 76%, var(--pearl));
     transform-origin: left;
     animation: calibrate 0.75s cubic-bezier(0.2, 0.75, 0.27, 1);
     transition: width 0.54s ease;
@@ -207,15 +196,15 @@
   .refund-meter {
     height: 5px;
     border-radius: 5px;
-    background: #ffbc7b42;
+    background: #edc8a742;
     box-shadow: 0 1px #ffffff0a;
   }
   .workspace .desk .dw-numbers > span {
-    background: #091421b8;
+    background: #1a191cb8;
     border-color: var(--hair);
   }
   .workspace .desk .dw-numbers > span:last-child {
-    background: #21436277;
+    background: #c2d8ea14;
   }
   .workspace .dw-row {
     transition:
@@ -230,29 +219,24 @@
       box-shadow 0.2s;
   }
   .workspace :is(input:not([type='checkbox']), select, textarea) {
-    background-color: #0b1420;
-    border-color: #a4c9e54f;
+    background-color: var(--field);
+    border-color: var(--field-edge);
     color: var(--ink);
   }
   .workspace :is(input, select, textarea):focus-visible {
     box-shadow:
-      0 0 0 6px #91d1ff14,
-      0 0 16px #91d1ff1c;
+      0 0 0 6px #c2d8ea14,
+      0 0 16px #c2d8ea1c;
   }
   .workspace input::placeholder,
   .workspace textarea::placeholder {
-    color: #97aabd;
+    color: #b0b0b6;
   }
   .workspace :is(.refund-link, button.primary, .desk button.dw-solid, .upload) {
-    background-image: linear-gradient(118deg, #fff3, transparent 60%, #fff2);
-    box-shadow:
-      inset 0 1px #fffa,
-      0 5px 24px -5px #85cfff33;
+    box-shadow: 0 5px 24px #0002;
   }
   .workspace :is(.refund-link, button.primary, .desk button.dw-solid, .upload):hover:not(:disabled) {
-    box-shadow:
-      inset 0 1px #fff,
-      0 4px 26px -2px #aaddff55;
+    box-shadow: 0 4px 26px -2px #c2d8ea30;
   }
   .workspace :is(.refund-link, .primary, .action) svg {
     transition: transform 0.26s;
