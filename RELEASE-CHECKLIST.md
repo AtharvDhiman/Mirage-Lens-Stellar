@@ -14,7 +14,7 @@
 - [x] [Refund entries and reimbursement labels](docs/PUBLIC-RECORDS.md) have separate offline scoring. Added checks for conflicting transaction references, impossible record dates, phone rotation and feedback duplicates.
 - [ ] Independent customer refund status accuracy remains unmeasured. A 95% keyword score cannot establish settlement accuracy.
 - [ ] Human participant feedback and an independent external audit remain outstanding.
-- [ ] Physical phone testing remains unverified. Browser tests used emulated viewports.
+- [x] Reviewed the [saved Android report](docs/PHONE.md#android-evidence) for portrait fit, receipt recognition, touch input and file handling. [Emulated tests](docs/PHONE.md#browser-emulation) are recorded separately.
 - [ ] Owner reviews the [event rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules), countdown and all eligibility requirements, then handles registration, acceptance of terms and submission. The event site returned a human check. The supplied brief lists 29 December 2026 at 20:00 UTC. The organizer's countdown controls.
 
 This is a public Testnet build. No DoraHacks submission or claim of event compliance has been made.

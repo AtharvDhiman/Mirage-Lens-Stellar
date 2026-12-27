@@ -1,5 +1,11 @@
 # Test results
 
+## 27 December 2026 · Phone verification
+
+The [Android evidence](PHONE.md#android-evidence) and [emulated checks](PHONE.md#browser-emulation) have separate records. The saved 26 December report covers portrait fit, touch input, local receipt recognition and a JSON round trip. It records landscape as `Not tried`.
+
+Six separate [browser checks](../tests/app.spec.ts) passed on the public site in Chromium and WebKit. Each engine checked the XLM orders and transaction lookup, replayed USDC, and verified the Circle and Varial examples against Testnet. These runs did not use an Android handset.
+
 ## 26 December 2026 · Equal totals and recipient discrepancies
 
 - [Payment coverage](COVERAGE.md) agreed with exhaustive assignment on 64 controlled routing lists. Both Chromium and WebKit reproduced the 3 XLM pooled case and the six-operation 30 XLM batch against live Horizon and RPC from a local build. Altering the simulated RPC transaction position withheld results.
@@ -48,7 +54,7 @@ The public orders are Testnet transactions. Synthetic mutations, browser adapter
 | Testnet reads | At ledgers 6438631, 6438632 and 6438633, the verifier confirmed 25/15 and 40/0 XLM and 2/0 USDC returned/remaining. It matched 17 transaction hashes. Net buyer transfers excluding fees were −75 XLM, −60 XLM and −1 USDC. Live Varial verification at ledger 6438636 confirmed another four hashes and 100/0 XLM. |
 | Testnet simulation | Duplicate installment and overpayment returned contract errors 8 and 9. Read-back stayed at 25. These failures were simulated. [Captured observations](../evidence/testnet/bundle.json). |
 | Release pipeline | [Check and publish](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/actions/workflows/release.yml) uses a clean checkout, locked install, web checks, browser tests and compiled contract tests before Pages deployment. |
-| Browser suite | 58 deterministic tests plus six opt-in live checks passed on the production preview. Chromium 161.0.8219.4 and WebKit 27.2 ran in new contexts. Emulated widths included 320, 360, 390, 768, 860, 1024 and 1440 pixels. Physical phones remain untested. |
+| Browser suite | 58 deterministic tests plus six opt-in live checks passed on the production preview. Chromium 161.0.8219.4 and WebKit 27.2 ran in new contexts. Emulated widths included 320, 360, 390, 768, 860, 1024 and 1440 pixels. This run used emulation. See the [Android record](PHONE.md#android-evidence) for separate hardware coverage. |
 | Public links | Stellar Expert rendered the expected Testnet contract and all 21 transaction summaries with successful status. The downloaded sample PNG matched the repository file byte for byte. Local OCR found its 40 XLM claim and a 15 XLM discrepancy. |
 
 The [cross-platform check](PLATFORMS.md) covers provider messages, retail controls and separate email examples. The [receipt trail tests](../tests/trail.spec.ts) cover repeated images, equal payouts, user corrections, withheld references and masked exports. The [classifier evaluation](STATUS-EVALUATION.md) distinguishes reviewed examples from first readings of new synthetic cases.
