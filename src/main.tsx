@@ -1,5 +1,6 @@
 import {
   Component,
+  lazy,
   type ReactElement,
   Suspense,
   useEffect,
@@ -18,6 +19,7 @@ import './mobile.css'
 // resolves only after every included transaction passes local verification.
 const xlm = () => import('./xlmReplay')
 const usdc = () => import('./usdcReplay')
+const Mirage = lazy(() => import('./mirage/Mirage'))
 
 const verifyOrder = (id: string) => {
   location.hash = '/verify/' + id
@@ -138,6 +140,21 @@ function App() {
     return () => window.removeEventListener('hashchange', change)
   }, [])
   const [, page, arg] = route.split('/')
+  if (!page || page === 'mirage') {
+    return (
+      <RouteBoundary key={route}>
+        <Suspense
+          fallback={
+            <p className="frame" role="status">
+              Opening Mirage…
+            </p>
+          }
+        >
+          <Mirage />
+        </Suspense>
+      </RouteBoundary>
+    )
+  }
   const active = [
     'customer',
     'merchant',
@@ -154,7 +171,7 @@ function App() {
     <>
       <header className="site">
         <div className="frame bar">
-          <a href="#/demo/partial" className="brand" aria-label="Mirage Lens">
+          <a href="#/mirage" className="brand" aria-label="Mirage Lens">
             <img src="./lens.svg" alt="" />
             Mirage
           </a>

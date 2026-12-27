@@ -5,8 +5,8 @@ const archive: typeof import('../evidence/varial/archive.json') = JSON.parse(
 )
 const config = JSON.parse(readFileSync('deployments/testnet.json', 'utf8'))
 const live = !!process.env.LENS_LIVE
-test('homepage separates refund lookup, payout review and the approval replay', async ({ page }) => {
-  await page.goto('./')
+test('investigator separates refund lookup, payout review and the approval replay', async ({ page }) => {
+  await page.goto('#/demo/partial')
   const refund = page.getByRole('link', { name: 'Check a refund', exact: true })
   await expect(refund).toBeInViewport()
   await refund.focus()
@@ -31,7 +31,7 @@ test('no-wallet walkthrough, exclusions, masked pack, deep links, import and res
   page.on('pageerror', (e) => errors.push(e.message))
   const requests: string[] = []
   page.on('request', (r) => requests.push(r.url()))
-  await page.goto('./')
+  await page.goto('#/demo/partial')
   await expect(page.getByRole('heading', { name: '15 XLM still outstanding' })).toBeVisible()
   await expect(page.locator('.amount b')).toHaveText(['40', '25', '15'])
   await expect(page.locator('#detail')).toContainText('Event 0 · 25 XLM')
@@ -226,7 +226,7 @@ test('investigator layout, keyboard zoom, receipt download and mobile result sho
 if (live)
   test('fresh RPC from public origin, both orders and hash lookup', async ({ page }) => {
     test.setTimeout(180000)
-    await page.goto('./')
+    await page.goto('#/demo/partial')
     await page.getByRole('button', { name: 'Check on Testnet' }).click()
     await expect(page.locator('.livebar')).toBeVisible({ timeout: 60000 })
     await expect(page.locator('.amount b')).toHaveText(['40', '25', '15'])

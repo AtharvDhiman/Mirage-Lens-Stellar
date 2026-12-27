@@ -2,7 +2,7 @@
 
 **“The store says it refunded 40 XLM. How much reached my wallet?”**
 
-[Open the no-wallet replay](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/partial) · [Completed order](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/complete) · [Verify on Testnet](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify)
+[Explore the homepage](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/mirage) · [Open the no-wallet replay](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/partial) · [Completed order](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/complete) · [Verify on Testnet](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify)
 
 The first order shows **25 XLM returned and 15 outstanding**. Open the included installment, then the unrelated 15 XLM transfer. **Check on Testnet** reads the current order and checks each movement. A merchant's approval moves no money. A screenshot can flag a discrepancy without changing a payment.
 
