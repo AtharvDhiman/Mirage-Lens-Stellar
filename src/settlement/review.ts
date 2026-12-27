@@ -1,3 +1,4 @@
+import { groups } from './groups'
 import { formatAmount } from '../chain'
 import type { Allocation, Batch, Ticket } from './input'
 import type { RailPayment } from './rail'
@@ -32,32 +33,34 @@ export type Decision = {
 // A bad row cannot leave the first row silently credited. Hashes may repeat freely.
 export function review(batch: Batch, payments: RailPayment[]): Decision[] {
   const { links, tickets } = batch
+  const positions = new Map(tickets.map((t, i) => [t.ticket, i + 2]))
+  const byTicket = groups(links, (l) => l.ticket)
+  const claims = groups(links, (l) => l.operation)
+  const observed = groups(payments, (p) => p.operation)
   return tickets.map((ticket, i) => {
-    const findings = links
-      .filter((link) => link.ticket === ticket.ticket)
-      .map((link): Finding => {
-        const siblings = links.filter((other) => other.operation === link.operation)
-        const related = siblings
-          .filter((other) => other !== link)
-          .map((other) => tickets.findIndex((t) => t.ticket === other.ticket) + 2)
-        const candidates = payments.filter((p) => p.operation === link.operation)
-        const payment =
-          candidates.length === 1 && candidates[0].hash === link.hash ? candidates[0] : undefined
-        const problem = batch.prior?.has(link.operation)
-          ? 'Already allocated'
-          : siblings.length > 1
-            ? 'Shared operation'
-            : !payment || payment.amount <= 0n
-              ? 'Unverified'
-              : payment.from !== ticket.from
-                ? 'Wrong sender'
-                : payment.to !== ticket.to
-                  ? 'Wrong recipient'
-                  : payment.code !== ticket.code || payment.issuer !== ticket.issuer
-                    ? 'Wrong asset'
-                    : undefined
-        return { link, payment, problem, related }
-      })
+    const findings = (byTicket.get(ticket.ticket) ?? []).map((link): Finding => {
+      const siblings = claims.get(link.operation)!
+      const related = siblings
+        .filter((other) => other !== link)
+        .map((other) => positions.get(other.ticket)!)
+      const candidates = observed.get(link.operation) ?? []
+      const payment =
+        candidates.length === 1 && candidates[0].hash === link.hash ? candidates[0] : undefined
+      const problem = batch.prior?.has(link.operation)
+        ? 'Already allocated'
+        : siblings.length > 1
+          ? 'Shared operation'
+          : !payment || payment.amount <= 0n
+            ? 'Unverified'
+            : payment.from !== ticket.from
+              ? 'Wrong sender'
+              : payment.to !== ticket.to
+                ? 'Wrong recipient'
+                : payment.code !== ticket.code || payment.issuer !== ticket.issuer
+                  ? 'Wrong asset'
+                  : undefined
+      return { link, payment, problem, related }
+    })
     const counted = findings.reduce((sum, f) => sum + (f.problem ? 0n : f.payment!.amount), 0n)
     const problems = findings.flatMap((f) => (f.problem ? [f.problem] : []))
     // Stable priority for tickets with multiple conflicting references.

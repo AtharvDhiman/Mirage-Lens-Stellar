@@ -1,4 +1,4 @@
-.scan .provider {
+.scan :is(.provider, .revisions) {
   background: var(--card);
   padding: 0 clamp(14px, 3cqi, 26px);
   border: 1px solid var(--hair);
@@ -6,25 +6,25 @@
   margin: 16px 0;
   overflow-wrap: anywhere;
 }
-.scan .provider summary {
+.scan :is(.provider, .revisions) summary {
   min-height: 54px;
   padding: 14px 0;
   cursor: pointer;
   font-weight: 560;
 }
-.scan .provider summary span {
+.scan :is(.provider, .revisions) summary span {
   color: var(--green);
   font-size: 13px;
   white-space: nowrap;
 }
-.scan .provider[open] {
+.scan :is(.provider, .revisions)[open] {
   padding-bottom: 16px;
 }
-.scan .provider label {
+.scan :is(.provider, .revisions) label {
   display: block;
   margin-top: 16px;
 }
-.scan .provider .provider-confirm {
+.scan :is(.provider, .revisions) .provider-confirm {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -35,7 +35,7 @@
   height: 22px;
   flex-shrink: 0;
 }
-.scan .provider textarea {
+.scan :is(.provider, .revisions) textarea {
   display: block;
   width: 100%;
   padding: 14px;
@@ -47,38 +47,81 @@
   margin: 8px 0;
   border-radius: 10px;
 }
-.scan .provider button:disabled {
+.scan :is(.provider, .revisions) button:disabled {
   opacity: 0.55;
   cursor: default;
 }
-.scan .provider section {
+.scan :is(.provider, .revisions) section {
   padding: 16px;
   border-radius: 14px;
   background: var(--scan-inset);
 }
-.scan .provider section strong {
+.scan :is(.provider, .revisions) section strong {
   color: var(--gold);
 }
-.scan .provider ol {
+.scan :is(.provider, .revisions) ol {
   padding-left: 20px;
   max-height: 38vh;
   overflow: auto;
   line-height: 1.65;
 }
-.scan .provider dl div {
+.scan :is(.provider, .revisions) dl div {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 12px;
   padding: 6px 0;
 }
-.scan .provider dd {
+.scan :is(.provider, .revisions) dd {
   margin: 0;
   color: var(--green);
   font-variant-numeric: tabular-nums;
 }
-.scan .provider summary:focus-visible,
-.scan .provider textarea:focus-visible {
+.scan :is(.provider, .revisions) summary:focus-visible,
+.scan :is(.provider, .revisions) textarea:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 2px;
+}
+
+.scan .revision-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.scan .revisions table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  margin: 14px 0;
+}
+.scan .revisions th,
+.scan .revisions td {
+  border-bottom: 1px solid var(--hair);
+  padding: 8px 2px;
+  text-align: right;
+  vertical-align: top;
+}
+.scan .revisions th {
+  font-weight: 500;
+}
+.scan .revisions th:first-child {
+  width: 44%;
+  text-align: left;
+  color: var(--soft);
+}
+.scan .revisions td {
+  color: var(--green);
+}
+.scan .revisions li + li {
+  margin-top: 10px;
+}
+@container (max-width: 600px) {
+  .scan .revision-inputs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .scan .revisions table {
+    font-size: 13px;
+  }
 }

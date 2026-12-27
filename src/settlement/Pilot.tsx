@@ -328,6 +328,9 @@ export default function Pilot({ pooled, balanced = false }: { pooled: boolean; b
           Disbursement Platform (SDP) export and where a second record claims the same transfer.
         </p>
       </PayoutHeader>
+      <a className="batch-link" href="#/pilot/retry">
+        Check for payments before a retry <ChevronRight />
+      </a>
       {sample ? (
         <section className="batch-local">
           <div>

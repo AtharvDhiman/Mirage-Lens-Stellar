@@ -48,12 +48,13 @@ function read(raw: string) {
     const value = amount(r.amount)
     if (!value) throw Error()
     total += value
-    fees += amount(r.fee)
+    const fee = amount(r.fee)
+    fees += fee
     list.push({
       id: r.id_type === 'stellar' ? r.id.toLowerCase() : r.id,
       id_type: r.id_type,
-      amount: r.amount,
-      fee: r.fee,
+      amount: formatAmount(value),
+      fee: formatAmount(fee),
     })
   }
   const reported = amount(data.amount_refunded),
@@ -61,7 +62,10 @@ function read(raw: string) {
   return { list, total, fees, reported, charged }
 }
 export function providerReport(raw: string, ledger: Ledger) {
-  const { list, total, fees, reported, charged } = read(raw)
+  return check(read(raw), ledger)
+}
+function check(report: ReturnType<typeof read>, ledger: Ledger) {
+  const { list, total, fees, reported, charged } = report
   const paid = ledger.payouts ?? []
   const returned = amount(ledger.returned)
   if (
@@ -122,4 +126,78 @@ export function exampleReport(ledger: Ledger) {
     null,
     2,
   )
+}
+
+type Line = {
+  row: number
+  amount: string
+  fee: string
+  rail: Row['id_type']
+  support: string
+}
+type Snapshot = {
+  refs: Map<string, Line>
+  totals: { claimed: string; fees: string; linked: string; unlinked: string }
+}
+
+// Keep identifiers inside the join. Neither errors nor the returned comparison
+// should retain pasted IDs, including when the two inputs change payment rails.
+function snapshot(raw: string, ledger: Ledger): Snapshot | string {
+  let report
+  try {
+    report = read(raw)
+  } catch {
+    return 'Check the refunds object, decimal strings and complete payment references.'
+  }
+  if (report.reported !== report.total || report.charged !== report.fees)
+    return 'Totals disagree. Check the amounts and fees against all payment rows.'
+  let review
+  try {
+    review = check(report, ledger)
+  } catch {
+    return 'Recheck this order. Its payout evidence is incomplete or inconsistent.'
+  }
+  const refs = new Map<string, Line>()
+  for (const [i, r] of report.list.entries()) {
+    const key = r.id_type + ':' + r.id
+    const previous = refs.get(key)
+    if (previous)
+      return `Duplicate reference in rows ${previous.row} and ${i + 1}. Ask for a complete report with distinct references.`
+    refs.set(key, {
+      row: i + 1,
+      rail: r.id_type,
+      amount: r.amount,
+      fee: r.fee,
+      support: review.rows[i].reason,
+    })
+  }
+  const { claimed, fees, linked, unlinked } = review
+  return { refs, totals: { claimed, fees, linked, unlinked } }
+}
+
+export function compareVersions(before: string, after: string, ledger: Ledger) {
+  const earlier = snapshot(before, ledger)
+  if (typeof earlier === 'string') return { ok: false as const, error: 'Earlier version · ' + earlier }
+  const later = snapshot(after, ledger)
+  if (typeof later === 'string') return { ok: false as const, error: 'Later version · ' + later }
+  const changes: { kind: string; from?: Line; to?: Line }[] = []
+  let unchanged = 0
+  for (const [key, from] of earlier.refs) {
+    const to = later.refs.get(key)
+    if (!to) changes.push({ kind: 'Reference removed', from })
+    else if (from.amount !== to.amount)
+      changes.push({ kind: from.fee === to.fee ? 'Amount changed' : 'Amount and fee changed', from, to })
+    else if (from.fee !== to.fee) changes.push({ kind: 'Fee changed', from, to })
+    else unchanged++
+  }
+  for (const [key, to] of later.refs)
+    if (!earlier.refs.has(key)) changes.push({ kind: 'Reference added', to })
+  return {
+    ok: true as const,
+    earlier: earlier.totals,
+    later: later.totals,
+    repeated: changes.length === 0,
+    unchanged,
+    changes,
+  }
 }

@@ -1,6 +1,7 @@
 import { refundControls } from './refund-controls'
-import { providerBlock } from './provider-status'
+import { providerBlock, providerCode } from './provider-status'
 import { externalCredit, externalCurrency } from './external-credit'
+import { disputedCredit, refundEvent, returningMoney } from './refund-events'
 
 const namedRail = /\b(?:bank|card|upi|ach|wire)\b/
 
@@ -24,6 +25,7 @@ export type ExternalStage = keyof typeof externalNames
 
 export function externalStage(raw: string): ExternalStage | undefined {
   const stage = readExternal(raw)
+  if (stage === 'Paid' && disputedCredit(raw)) return 'Unclear'
   return stage === 'Review wording' ? 'Unclear' : stage
 }
 
@@ -36,15 +38,35 @@ export function canReviewExternal(raw: string) {
 function readExternal(raw: string): ExternalStage | 'Review wording' | undefined {
   if (raw.length > 500 || /[\r\n]/.test(raw)) return
   const line = raw.normalize('NFKC').toLowerCase().replace(/[’']/g, '').replace(/\s+/g, ' ').trim()
+  if (!externalInstrument(line)) return
+  // Only accept a stand-alone status field. A provider code alongside a
+  // credit claim still blocks that claim and cannot resolve the conflict.
+  const field = line.match(
+    /^(?:refund )?status(?: (?:changed|updated|set) to| is)?[ :]+([a-z]+)(?: for .+)?[.!]?$/,
+  )
   if (
-    !externalInstrument(line) ||
-    !/\b(?:refund(?:ed|s)?|reimbursement|reimbursed|money back|return credit)\b/.test(line)
+    field &&
+    !/\?|\b(?:if|will|or|not|never|credited|received|posted|paid|pending|failed|approved|reversed|xlm|usdc|stellar)\b/.test(
+      line,
+    )
+  ) {
+    const status = providerCode(field[1])
+    if (status === 'Declined') return 'Failed'
+    if (status === 'Processing') return 'Initiated'
+    if (status === 'Approved' || status === 'Reversed') return status
+    if (status === 'Review') return 'Unclear'
+  }
+  if (
+    !/\b(?:refund(?:ed|s)?|reimbursement|reimbursed|money back|return credit)\b/.test(line) &&
+    !returningMoney(line)
   )
     return
-  if (refundControls(line)) return 'Unclear'
   const requireArrival = !namedRail.test(line) || !/\brefund(?:ed|s)?\b/.test(line)
   const mixedRail = /\b(?:xlm|usdc|stellar|testnet)\b/.test(line)
   if (requireArrival && mixedRail) return 'Unclear'
+  const update = refundEvent(raw)
+  if (update) return update === 'Paid' && mixedRail && externalCurrency.test(line) ? 'Unclear' : update
+  if (refundControls(line)) return 'Unclear'
   if (
     /\?|\b(?:if|can|may|might|could|should|expected|scheduled|or|whether|not|no|never|unable|cannot|cant|wasnt|isnt|didnt|hasnt|havent|would|will|yet|unconfirmed|apparently|unsure|reportedly|alleged|estimate|delay|due(?! to)|eligible|policy|want|supposed|tomorrow|next week|before|until|provisional|temporary|dispute|claim form|message|notice|letter|confirmation|email|statement|instructions|receipt|chargeback|fee|fees|verify|please|check|example|hypothetical|possible|unless|when|how|why|without|but|except)\b/.test(
       line,

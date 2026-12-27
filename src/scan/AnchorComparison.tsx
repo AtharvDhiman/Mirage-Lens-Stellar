@@ -2,9 +2,19 @@ import { useState } from 'react'
 import type { Ledger } from './claims'
 import { DEMO, ISSUER } from '../chain'
 import { exampleReport, providerReport, reportLimit } from './provider'
+import RevisionComparison from './RevisionComparison'
 import './provider.css'
 
 export default function Provider({ ledger }: { ledger: Ledger }) {
+  return (
+    <>
+      <SingleReport ledger={ledger} />
+      <RevisionComparison ledger={ledger} />
+    </>
+  )
+}
+
+function SingleReport({ ledger }: { ledger: Ledger }) {
   const [source, setSource] = useState('')
   const [example, setExample] = useState(false)
   const [confirm, setConfirm] = useState(false)

@@ -1,0 +1,386 @@
+[
+  {
+    "text": "The store took back its refund of AED 67.85 after the missing parcel turned up.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Refund unsuccessful for AED 154.20 due to an error at the payment gateway.",
+    "label": "Failed"
+  },
+  {
+    "text": "Please let us know whether you would prefer a £47.95 refund or a replacement.",
+    "label": "Review"
+  },
+  {
+    "text": "We've put the £89.99 refund back into your store wallet and you can use it at checkout now.",
+    "label": "Paid"
+  },
+  {
+    "text": "42.8 XLM landed in your Stellar wallet as a refund for the unused pass.",
+    "label": "Paid"
+  },
+  {
+    "text": "The ₹2,399 refund we tried to process this morning didn't go through.",
+    "label": "Failed"
+  },
+  {
+    "text": "The $83.14 refund that posted on Tuesday has been taken back out of your account.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Your receipt lists USD 36.42 as the refundable deposit for the equipment.",
+    "label": "Review"
+  },
+  {
+    "text": "We have your request for a refund of 35.12 USDC and a support agent will review it shortly.",
+    "label": "Review"
+  },
+  {
+    "text": "Your wallet received the outstanding 81.3 XLM refund on Monday.",
+    "label": "Paid"
+  },
+  {
+    "text": "Your €82.37 refund is working its way through the bank's payment system.",
+    "label": "Initiated"
+  },
+  {
+    "text": "The refund was approved yesterday and we've just forwarded CAD 57.88 to your bank for posting.",
+    "label": "Initiated"
+  },
+  {
+    "text": "We've started returning USD 28.94 to your original payment method.",
+    "label": "Initiated"
+  },
+  {
+    "text": "We were unable to complete the CAD 66.41 refund to your prepaid card.",
+    "label": "Failed"
+  },
+  {
+    "text": "The airline has authorized a refund of CAD 243.10 for the cancelled leg of your trip.",
+    "label": "Approved"
+  },
+  {
+    "text": "Refund in transit to your Stellar wallet for 306.2 XLM.",
+    "label": "Initiated"
+  },
+  {
+    "text": "We've received the shoes you returned and will let you know our decision on the €44.31 refund by Friday.",
+    "label": "Review"
+  },
+  {
+    "text": "The review is over and your 135.6 XLM refund has been approved for payment.",
+    "label": "Approved"
+  },
+  {
+    "text": "Our billing team has agreed to a partial refund of USD 12.48 for the outage.",
+    "label": "Approved"
+  },
+  {
+    "text": "The airline turned down your claim for a refund of AUD 280.65 on the unused ticket.",
+    "label": "Failed"
+  },
+  {
+    "text": "Our records show that the refund of CAD 29.33 went through and was later reversed.",
+    "label": "Reversed"
+  },
+  {
+    "text": "The seller needs a photo of the damaged item before deciding on your ₹909 refund.",
+    "label": "Review"
+  },
+  {
+    "text": "Your refund of 47.22 USDC could not be sent because the destination wallet doesn't accept that asset.",
+    "label": "Failed"
+  },
+  {
+    "text": "Did my £88.45 refund ever make it to the bank?",
+    "label": "Review"
+  },
+  {
+    "text": "An AUD 185.95 refund may be available if you cancel before check-in.",
+    "label": "Review"
+  },
+  {
+    "text": "The seller has issued a partial refund for $15.69 to your debit card.",
+    "label": "Initiated"
+  },
+  {
+    "text": "The latest attempt to send your £63.45 refund also failed.",
+    "label": "Failed"
+  },
+  {
+    "text": "Your previous AUD 158.49 refund has been withdrawn and the original charge is back on your card.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Your $76.89 payment to West Bay Hardware was declined at the register.",
+    "label": "Review"
+  },
+  {
+    "text": "Your refund for the cancelled order is being processed for ₹1,149.",
+    "label": "Initiated"
+  },
+  {
+    "text": "The hotel refund of AED 316.75 appears as a settled credit on your statement.",
+    "label": "Paid"
+  },
+  {
+    "text": "We deducted 52.1 XLM from your custodial wallet to undo a refund posted in error.",
+    "label": "Reversed"
+  },
+  {
+    "text": "The £56.47 refund sent yesterday is back with the retailer after it recalled the payment.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Your card issuer confirms it credited the ₹849 refund for the cancelled ride to your card yesterday.",
+    "label": "Paid"
+  },
+  {
+    "text": "The pending credit on your statement is a refund of £41.17 from Riverside Pharmacy.",
+    "label": "Initiated"
+  },
+  {
+    "text": "Even though your refund was approved, the transfer of 116.9 XLM failed during submission.",
+    "label": "Failed"
+  },
+  {
+    "text": "Your £115.80 refund is approved but we still need your bank details before we can pay you.",
+    "label": "Approved"
+  },
+  {
+    "text": "The bank sent the INR 545 refund back to the merchant after it had appeared in your account.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Refund approved for 14.85 USDC, awaiting release by our payments team.",
+    "label": "Approved"
+  },
+  {
+    "text": "The refund for your missed connection is in your checking account as of this morning, £38.50 in total.",
+    "label": "Paid"
+  },
+  {
+    "text": "Your 26.48 USDC refund was credited twice and we've now removed the extra credit from your account.",
+    "label": "Reversed"
+  },
+  {
+    "text": "The seller won't be issuing a refund for USD 119.28 because the return window has closed.",
+    "label": "Failed"
+  },
+  {
+    "text": "Your bank reversed the earlier refund of €105.83 from the travel agency.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Processing stopped with an error and your €21.86 refund was never issued.",
+    "label": "Failed"
+  },
+  {
+    "text": "We've submitted the 62.45 USDC refund to the network and are waiting for confirmation.",
+    "label": "Initiated"
+  },
+  {
+    "text": "Refund received from Orchard Market, 19.75 USDC added to your wallet balance.",
+    "label": "Paid"
+  },
+  {
+    "text": "We checked the delayed return with the bank and can confirm that €124.90 has reached your account.",
+    "label": "Paid"
+  },
+  {
+    "text": "Your card was charged CAD 23.61 for the monthly plan renewal.",
+    "label": "Review"
+  },
+  {
+    "text": "Your card issuer rejected the merchant's refund for €57.10.",
+    "label": "Failed"
+  },
+  {
+    "text": "The bank applied a refund of USD 205.06 to your credit card balance on Friday.",
+    "label": "Paid"
+  },
+  {
+    "text": "Your statement shows a debit of $32.78 reversing the refund from Oak Street Deli.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Your request for a £32.91 refund was denied after the item was inspected.",
+    "label": "Failed"
+  },
+  {
+    "text": "You got 8.67 USDC back from the seller as a refund, and it's already included in your spendable balance.",
+    "label": "Paid"
+  },
+  {
+    "text": "Your debit card refund has cleared and the full CAD 71.43 is available to spend.",
+    "label": "Paid"
+  },
+  {
+    "text": "The returns team signed off on your $49.36 refund, which is waiting for the next payout run.",
+    "label": "Approved"
+  },
+  {
+    "text": "Yesterday's £14.39 refund is no longer part of your balance as the issuer has reversed the credit.",
+    "label": "Reversed"
+  },
+  {
+    "text": "We've approved your refund for the full INR 3,450 and will pay it in the next billing cycle.",
+    "label": "Approved"
+  },
+  {
+    "text": "The seller changed their decision and has now accepted your refund claim for AED 92.40.",
+    "label": "Approved"
+  },
+  {
+    "text": "Our accounts team released the AED 410.25 refund this morning, so please allow time for it to reach you.",
+    "label": "Initiated"
+  },
+  {
+    "text": "The bank declined the $93.54 refund because the receiving account is closed.",
+    "label": "Failed"
+  },
+  {
+    "text": "Our system rejected the refund of 91.7 XLM before it could be submitted to the network.",
+    "label": "Failed"
+  },
+  {
+    "text": "We recovered the duplicate refund by debiting 31.06 USDC from your exchange balance.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Your request to have 27.5 XLM refunded was granted today.",
+    "label": "Approved"
+  },
+  {
+    "text": "The ticket office clawed back the €75.64 refund it had already paid you.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Management gave us the go-ahead to refund AUD 46.15, with payment scheduled for Friday.",
+    "label": "Approved"
+  },
+  {
+    "text": "Your INR 1,625 refund request is still under review with the disputes team.",
+    "label": "Review"
+  },
+  {
+    "text": "Your bank has a refund of INR 925 pending against the card you used at checkout.",
+    "label": "Initiated"
+  },
+  {
+    "text": "$34.81 is heading back to your account as a refund for the unused part of your booking.",
+    "label": "Initiated"
+  },
+  {
+    "text": "The store handed your €59.96 refund over to its payment processor last night.",
+    "label": "Initiated"
+  },
+  {
+    "text": "A purchase of $54.23 at Pine Street Grocer has been authorized on your debit card.",
+    "label": "Review"
+  },
+  {
+    "text": "Your card provider is processing the AUD 131.60 refund from the rental desk.",
+    "label": "Initiated"
+  },
+  {
+    "text": "We tried to put $11.97 back on your card but the refund failed at checkout.",
+    "label": "Failed"
+  },
+  {
+    "text": "After a second attempt, the merchant's refund for AUD 53.20 made it back into your savings account.",
+    "label": "Paid"
+  },
+  {
+    "text": "A refund from Cedar Cinema just arrived in your account for INR 1,280.",
+    "label": "Paid"
+  },
+  {
+    "text": "Your wallet balance is now 94.6 XLM.",
+    "label": "Review"
+  },
+  {
+    "text": "We've broadcast the refund transaction for 78.4 XLM and it hasn't settled yet.",
+    "label": "Initiated"
+  },
+  {
+    "text": "We couldn't issue your refund of 18.32 USDC to the wallet you selected.",
+    "label": "Failed"
+  },
+  {
+    "text": "Your appeal was successful and we've agreed to refund £73.55 for your train ticket.",
+    "label": "Approved"
+  },
+  {
+    "text": "The claims team reviewed your appeal and upheld the rejection of your INR 775 refund.",
+    "label": "Failed"
+  },
+  {
+    "text": "Your bank statement now shows a posted refund of $64.21 from Northline Books.",
+    "label": "Paid"
+  },
+  {
+    "text": "The €16.45 refund that was pending on your card has now posted to your account.",
+    "label": "Paid"
+  },
+  {
+    "text": "Your available balance went up by $27.09 when the shoe refund posted this afternoon.",
+    "label": "Paid"
+  },
+  {
+    "text": "Your replacement refund for 22.06 USDC is on its way after the first attempt failed.",
+    "label": "Initiated"
+  },
+  {
+    "text": "If the courier confirms the loss, we'll refund €112.50 to your card.",
+    "label": "Review"
+  },
+  {
+    "text": "Your account was recharged USD 96.70 to cancel out the refund you received last week.",
+    "label": "Reversed"
+  },
+  {
+    "text": "We're still trying to find out what happened to the AED 213.80 refund you mentioned.",
+    "label": "Review"
+  },
+  {
+    "text": "Following inspection, we've cleared your €98.75 refund for release next week.",
+    "label": "Approved"
+  },
+  {
+    "text": "We accepted your request for a refund of ₹699 and will send it back to the original card tomorrow.",
+    "label": "Approved"
+  },
+  {
+    "text": "You're getting €67.29 back for the damaged item, as the seller has granted your refund request.",
+    "label": "Approved"
+  },
+  {
+    "text": "We can confirm the shop has agreed to refund $146.32 and hasn't sent the money yet.",
+    "label": "Approved"
+  },
+  {
+    "text": "We've authorized the refund to your wallet for 39.18 USDC and will submit it in the morning.",
+    "label": "Approved"
+  },
+  {
+    "text": "We sent your refund of £26.70 to the original card today and it may take a few days to show up.",
+    "label": "Initiated"
+  },
+  {
+    "text": "Your friend sent you 59.23 USDC for dinner.",
+    "label": "Review"
+  },
+  {
+    "text": "The refund credit of ₹1,799 was removed from your statement after the merchant corrected the return.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Returning the unused pass could qualify you for a refund of 12.7 XLM.",
+    "label": "Review"
+  },
+  {
+    "text": "The exchange has undone the refund posted to your trading balance for 164.3 XLM.",
+    "label": "Reversed"
+  }
+]

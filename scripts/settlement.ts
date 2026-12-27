@@ -1,4 +1,4 @@
-import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from 'node:fs'
+import { readLocal } from './read-local'
 import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { archivedPayments, example } from '../src/settlement/example'
@@ -18,26 +18,6 @@ Review commands write a masked CSV to stdout. Keep amounts private.
 Exit 0 completed, 1 unavailable or sample mismatch, 2 invalid input,
 3 review needed with --fail-on-review. See docs/SETTLEMENT-CLI.md.
 `
-
-function readLocal(path: string) {
-  const entry = lstatSync(path)
-  if (!entry.isFile() || entry.size > fileLimit) throw Error()
-  const fd = openSync(
-    path,
-    constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0),
-  )
-  try {
-    const file = fstatSync(fd)
-    if (!file.isFile() || file.dev !== entry.dev || file.ino !== entry.ino || file.size > fileLimit)
-      throw Error()
-    const bytes = Buffer.alloc(fileLimit + 1)
-    const size = readSync(fd, bytes)
-    if (size !== file.size) throw Error()
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, size))
-  } finally {
-    closeSync(fd)
-  }
-}
 
 function result(code: number, stderr: string, stdout = '') {
   return { code, stderr, stdout }
@@ -81,7 +61,7 @@ export async function settlement(args: string[], lookup = readPayments) {
   let batch: Batch
   if (files) {
     try {
-      batch = parseBatch(readLocal(tickets), readLocal(payouts))
+      batch = parseBatch(readLocal(tickets, fileLimit), readLocal(payouts, fileLimit))
     } catch (error) {
       const line =
         error instanceof Error ? /^(Tickets|Payouts) line [0-9]+/.exec(error.message)?.[0] : undefined

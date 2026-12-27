@@ -33,6 +33,10 @@ const verifyOrder = (id: string) => {
 async function openView(page: string, arg?: string) {
   switch (page) {
     case 'pilot': {
+      if (arg === 'retry') {
+        const { default: Retry } = await import('./settlement/RetryPanel')
+        return <Retry />
+      }
       const { default: Pilot } = await import('./settlement/Pilot')
       return <Pilot pooled={arg === 'pooled' || arg === 'balance'} balanced={arg === 'balance'} />
     }

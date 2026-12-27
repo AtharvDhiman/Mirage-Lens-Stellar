@@ -2,6 +2,8 @@
 
 A support lead gets two tickets about the same payout. Both have the same recipient, asset, amount and transaction hash. The quickest way to see the problem is to [open the example](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/pilot) and compare records 6 and 8. The header counts as record 1. Only one payment fits both claims. Hold both while the operator checks the original instructions.
 
+To investigate a failed status or check a proposed retry against history, use the separate [retry queue](RETRY.md). That workflow can inspect referenced transactions across statuses and keeps the decision with the operator.
+
 ## Why this workflow exists
 
 The [Stellar Disbursement Platform payments page](https://developers.stellar.org/docs/platforms/stellar-disbursement-platform/admin-guide/user-interface/payments) supports CSV exports. The [upstream export test](https://github.com/stellar/stellar-disbursement-platform-backend/blob/3388d1b50da7eb416e6f79e5d7d8bd432d641788/internal/serve/httphandler/export_handler_test.go) defines 20 Payments columns including a transaction reference and recipient address. It omits both the operation ID and the sending account. The upstream [reports service](https://github.com/stellar/stellar-disbursement-platform-backend/blob/3388d1b50da7eb416e6f79e5d7d8bd432d641788/internal/services/reports_service.go) can use operation IDs to look up individual payment records. This project works from the exported fields and the operator's independently supplied sender.

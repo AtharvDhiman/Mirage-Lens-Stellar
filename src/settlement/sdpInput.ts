@@ -94,7 +94,7 @@ export type Entry = {
   status: string
   issue?: 'Repeated ID' | 'Check fields' | 'Not successful' | 'No hash'
 }
-export function project(text: string): Entry[] {
+function paymentRows(text: string) {
   const [head, ...rows] = decode(text)
   if (
     !head ||
@@ -110,6 +110,12 @@ export function project(text: string): Entry[] {
     const id = r[head.indexOf('ID')].trim()
     ids.set(id, 1 + (ids.get(id) ?? 0))
   }
+  return { head, rows, ids }
+}
+export function project(text: string): Entry[] {
+  return entriesFor(paymentRows(text))
+}
+function entriesFor({ head, rows, ids }: ReturnType<typeof paymentRows>) {
   const entries = rows.map((r, i): Entry => {
     const value = (col: string) => r[head.indexOf(col)].trim()
     const id = value('ID'),
@@ -158,4 +164,39 @@ export function project(text: string): Entry[] {
       'Use at most 12 distinct successful transactions per check. Keep all related rows together.',
     )
   return entries
+}
+
+// The retry view uses equality of optional external IDs only inside this function.
+// Drop the identifiers immediately, retaining only record numbers. One export,
+// one distribution account. Never assume a shared identifier proves entitlement.
+export type RetryEntry = Entry & { related: number[]; invalid: boolean }
+export function retryRows(text: string): RetryEntry[] {
+  const table = paymentRows(text)
+  const { head, rows } = table
+  const entries = entriesFor(table)
+  const at = head.indexOf('ExternalPaymentID')
+  const aliases = new Map<string, number[]>()
+  if (at >= 0)
+    for (const [i, row] of rows.entries()) {
+      const alias = row[at]
+      if (!alias) continue
+      if (!/^[a-zA-Z0-9._:-]{1,128}$/.test(alias))
+        throw Error('Replace external payment IDs with consistent short codes or leave the column out.')
+      const same = aliases.get(alias) ?? []
+      same.push(i + 2)
+      aliases.set(alias, same)
+    }
+  if (new Set(entries.flatMap((e) => (e.hash ? [e.hash] : []))).size > 12)
+    throw Error('Include at most 12 distinct Testnet transaction hashes across all statuses.')
+  return entries.map((entry, i) => ({
+    ...entry,
+    related: (aliases.get(rows[i][at]) ?? []).filter((n) => n !== entry.row),
+    invalid:
+      !entry.amount ||
+      !entry.to ||
+      !entry.code ||
+      entry.issue === 'Repeated ID' ||
+      entry.issue === 'Check fields' ||
+      (!!rows[i][head.indexOf('StellarTransactionID')].trim() && !entry.hash),
+  }))
 }

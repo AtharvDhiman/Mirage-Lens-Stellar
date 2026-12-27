@@ -4,6 +4,7 @@ import examples from './status-examples.json'
 import { refundControls } from './refund-controls'
 import { providerBlock } from './provider-status'
 import { administrativeText, mixedStatus, outboundWording } from './claims'
+import { disputedCredit, refundEvent } from './refund-events'
 
 type Label = keyof typeof examples
 type Vector = [number, number][]
@@ -74,6 +75,10 @@ function encode(line: string, train = false): Vector {
   const event = (name: string, matched: boolean) => {
     if (matched) put('event:' + name, 1.6)
   }
+  // Share scoped refund events with the reader. The model learns the weight
+  // of these features from the original examples, independently of the words.
+  const scoped = refundEvent(line)
+  if (scoped) put('clause:' + scoped, 2)
   const decline =
     /\b(?:denied|rejected|refused|declined|blocked|unsuccessful|without success|couldnt refund|wouldnt accept|failed|turned down|said no|not successful|not granted|no (?:refund|credit|payment) granted)\b/.test(
       sentence,
@@ -200,6 +205,11 @@ for (let epoch = 0; epoch < 12; epoch++) {
 
 const creditVetoes = new Set(
   [
+    'clause:Initiated',
+    'clause:Approved',
+    'clause:Reversed',
+    'clause:Failed',
+    'clause:Unclear',
     'event:conflict',
     'event:question',
     'event:filing',
@@ -215,8 +225,10 @@ export function classifyText(raw: string) {
   // provider hold or payment directed back to a seller.
   const blockedCredit =
     raw.length > 500 ||
+    /[\r\n]/.test(raw) ||
     refundControls(raw) ||
     providerBlock(raw) ||
+    disputedCredit(raw) ||
     vector.some(([feature]) => creditVetoes.has(feature))
   // A false Paid suggestion is especially costly. Penalize it and require
   // separation from the next class. Scores are margins, not probabilities.
@@ -248,6 +260,9 @@ export function reviewText(raw: string) {
   if (
     providerBlock(raw) ||
     mixedStatus(raw) ||
+    refundEvent(raw) === 'Unclear' ||
+    raw.length > 500 ||
+    /[\r\n]/.test(raw) ||
     administrativeText(raw.slice(0, 500).toLowerCase().replace(/\s+/g, ' ')) ||
     uncertain ||
     prediction === 'Paid' ||

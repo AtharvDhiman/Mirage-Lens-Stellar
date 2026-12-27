@@ -34,6 +34,7 @@ In the [partial Testnet example](https://atharvdhiman.github.io/Mirage-Lens-Stel
 
 - **Customer** — A wallet-signed purchase produces an opaque order ID. The customer can check it against the original receipt, confirm the intended recipient and review a screenshot locally.
 - **Merchant** — The [refund queue](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/merchant) highlights unpaid cases, groups balances by asset and exports a masked list for follow-up. The merchant records one approval up to the purchase price and pays in installments. Each payout uses the original buyer and asset. Reusing an installment ID or exceeding the approval fails.
+- **Payout operations** — [Check a retry](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/pilot/retry) against referenced Testnet payments before acting on a failure label. In the demo, the related instructions point to two different routing IDs at one wallet. [Compare two refund versions](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/blob/main/docs/REVISIONS.md) to spot a revised amount or repeated notification. [Public operator research](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/blob/main/docs/OPERATOR-EVIDENCE.md) documents why these cases arise. Pilot demand is unconfirmed.
 - **Support** — The timeline explains every inclusion and exclusion. A printable report, masked JSON and a copyable message omit receipt images, raw OCR text and full identifiers. Full public proof requires a separate export.
 
 ## What is new and why Stellar matters

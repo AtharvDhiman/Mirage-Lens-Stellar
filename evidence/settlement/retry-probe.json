@@ -1,0 +1,55 @@
+{
+  "cursor": "27793416272216064",
+  "network": "Stellar Testnet",
+  "scope": "Observed payments with synthetic export states and references",
+  "startedAt": "2026-12-27T13:52:29.726Z",
+  "finishedAt": "2026-12-27T13:52:35.567Z",
+  "pages": 4,
+  "examined": 730,
+  "nonPayment": 580,
+  "fixture": 0,
+  "candidates": 150,
+  "transactions": 122,
+  "accepted": 137,
+  "acceptedTransactions": 109,
+  "acceptedAssets": {
+    "native": 27,
+    "credit": 110
+  },
+  "totals": {
+    "classic": {
+      "candidates": 111,
+      "accepted": 99,
+      "rejected": 12
+    },
+    "feeBump": {
+      "candidates": 39,
+      "accepted": 38,
+      "rejected": 1
+    }
+  },
+  "muxedRows": {
+    "destinationOnly": 7,
+    "sourceOrSponsorOnly": 0,
+    "both": 0
+  },
+  "observedRejectionFeatures": {
+    "muxed": 0,
+    "selfPayment": 7,
+    "issuerDestination": 6,
+    "other": 0
+  },
+  "retryProbe": {
+    "singleOperations": 100,
+    "supported": 89,
+    "statusConflict": 89,
+    "linkedByCode": 89,
+    "oneStroopApart": 89,
+    "wrongSender": 89
+  },
+  "crossCheck": {
+    "transactions": 4,
+    "compared": 6,
+    "matching": 6
+  }
+}

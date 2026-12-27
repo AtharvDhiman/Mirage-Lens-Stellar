@@ -81,12 +81,17 @@ npm run verify:varial
 
 Expect returned amounts of **25, 0, 25 and 40 XLM** followed by **0, 1 and 2 USDC**. The Varial command checks the separate **100 XLM** settlement. For live checks run `npm run verify:testnet` and `npm run verify:varial -- --live`. Both read public data and sign nothing. If RPC history has expired or Testnet has reset, **Needs review** means the evidence is incomplete. The archive records past observations and cannot establish current state.
 
+## Two decisions to try in support
+
+1. Open [Before you retry a payout](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/pilot/retry). Inspect record 3, then 5. The proposed routing ID is 43. The referenced operation used 42. Choose **Check on Testnet** for two-source verification. The history uses a real transaction and fictional business states. [Method and CLI](../docs/RETRY.md).
+2. Open [Scan](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/scan) and expand **Compare two refund versions**. Try a correction and a repeat. Both examples retain the one 25 XLM credit. The [operator study](../docs/OPERATOR-EVIDENCE.md) maps these checks to public implementation issues and funded project plans. Operator adoption remains unverified.
+
 ## Judging criteria
 
 | Criterion | Inspect in the product | Code or reproducible evidence |
 | --- | --- | --- |
 | Working product · 30 | Move from the missing 15 XLM to the matching transfer, then verify all four orders. | [Testnet evidence](../evidence/testnet/) · [Browser walkthrough](../tests/app.spec.ts) |
-| Innovation · 25 | Inspect how the same successful operation connects a Soroban installment, a token movement and an indexed receipt. | [Contract](../contracts/refund-lens/src/lib.rs) · [XDR inspection and reconciliation](../src/verify.ts) |
+| Innovation · 25 | Trace a status conflict to the original route and distinguish a corrected report from another transfer. | [Retry review](../src/settlement/retry.ts) · [Version comparison](../docs/REVISIONS.md) · [XDR checks](../src/verify.ts) |
 | Market fit · 25 | A customer checks a receipt, support receives a masked report and a merchant sees the unpaid balance. | [Local reader](../src/scan/Scan.tsx) · [Report](../src/pack.ts) · [Merchant desk](../src/wallet/Desk.tsx) · [Study protocol](USABILITY.md) |
 | Code quality · 20 | Reproduce duplicate handling, wrong-issuer rejection, exact amounts and incomplete-history behavior. | [Balance and event checks](../docs/VERIFICATION.md) · [Verifier tests](../tests/verify.test.ts) · [Wallet tests](../tests/wallet.test.ts) · [Contract tests](../contracts/refund-lens/src/tests.rs) |
 

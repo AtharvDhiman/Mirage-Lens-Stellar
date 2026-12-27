@@ -2,6 +2,7 @@ import { providerBlock } from './provider-status'
 import { movementWording } from './movement-wording'
 import { refundControls } from './refund-controls'
 import { externalInstrument } from './external-stage'
+import { disputedCredit, paidPurchase, refundEvent } from './refund-events'
 import type { Bbox, Page } from 'tesseract.js'
 
 export const statuses = [
@@ -259,6 +260,11 @@ function classify(raw: string): Status {
   if (/^(?:cash )?change(?: due| returned)?\s*(?::|[0-9]|rm\b|xlm\b|usdc\b)/.test(line))
     return 'Cash change'
   if (externalInstrument(line)) return 'Other rail'
+  if (paidPurchase(line)) return 'Purchase'
+  // Slash-separated status lists carry no reliable chronology.
+  if (/[|/]/.test(line) && mixedStatus(line)) return 'Unclear'
+  const update = refundEvent(raw)
+  if (update) return update
   if (/\b(?:paid (?:with|using)|payment method|financial contribution to)\b/.test(line))
     return /\b(?:refund|payout|reimbursement)\b/.test(line) ? 'Unclear' : 'Purchase'
   if (/^submitted by\b/.test(line)) return 'Unclear'
@@ -482,8 +488,12 @@ export function parse(raw: string): Claim {
   const match =
     amounts.length === 1 && !/[-\d,.−]\s+\d|[-−]\s+(?:XLM|USDC)/i.test(line) ? amounts[0] : null
   const status = classify(line)
+  const truncated = raw.trim().length > 500 || /[\r\n]/.test(line)
   return {
-    status: status === 'Paid' && providerBlock(line) ? 'Unclear' : status,
+    status:
+      status === 'Paid' && (truncated || providerBlock(line) || disputedCredit(line))
+        ? 'Unclear'
+        : status,
     amount: match?.[2] ?? match?.[3] ?? '',
     asset: (match?.[1] ?? match?.[4] ?? '').toUpperCase(),
     date:

@@ -1,3 +1,4 @@
+import { groups } from './groups'
 import { RpcBackoff } from '../chain'
 import { plainAccount, type Entry } from './sdpInput'
 import { discoverPayments, type RailPayment } from './rail'
@@ -75,14 +76,23 @@ export const signature = (row: Entry | RailPayment) =>
 
 export function compare(entries: Entry[], sender: string, data: LedgerData, notes: Notes = {}) {
   if (!plainAccount(sender)) throw Error('Provide the distribution account.')
+  const sameFields = groups(entries, signature)
+  const byPayment = new Map<string, RailPayment[]>()
+  for (const [hash, items] of data) {
+    for (const [key, group] of groups(
+      items.filter((p) => p.hash === hash && p.from === sender && p.to !== sender),
+      signature,
+    ))
+      byPayment.set(key, group)
+  }
+  const reference = (e: Entry) => notes[e.row]?.trim().replace(/^op_/, '') ?? ''
+  const references = groups(entries, reference)
   return entries.map((entry) => {
-    const peers = entries.filter((r) => signature(entry) === signature(r))
+    const k = signature(entry)
+    const peers = sameFields.get(k)!
     const observations = data.get(entry.hash)
-    const options =
-      observations?.filter(
-        (p) => !entry.issue && p.from === sender && p.to !== p.from && signature(p) === signature(entry),
-      ) ?? []
-    const ref = notes[entry.row]?.trim().replace(/^op_/, '')
+    const options = entry.issue ? [] : (byPayment.get(k) ?? [])
+    const ref = reference(entry)
     function decide(): Choice {
       if (entry.issue) return entry.issue
       if (!observations) return 'No evidence'
@@ -92,8 +102,7 @@ export function compare(entries: Entry[], sender: string, data: LedgerData, note
       if (options.length > peers.length) return 'Extra candidates'
       if (ref) {
         if (!options.some((o) => o.operation === ref)) return 'Reference differs'
-        if (entries.some((r) => r !== entry && notes[r.row]?.trim().replace(/^op_/, '') === ref))
-          return 'Reference reused'
+        if (references.get(ref)!.length > 1) return 'Reference reused'
         return 'Reference agrees'
       }
       return options.length === 1 ? 'One candidate' : 'Several candidates'

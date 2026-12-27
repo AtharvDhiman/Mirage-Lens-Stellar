@@ -1,0 +1,395 @@
+{
+  "scope": "Synthetic English messages. Assisted results use all eligible non-credit suggestions. No payment is verified by text.",
+  "baselineCommit": "bf58d355c4363a89385aa79387d5d5d87d40eda4",
+  "cases": {
+    "baseline": {
+      "sha256": "c81543f3f8c92d405e64629544a0e33aab8137663fbde7fcd96c747445d863d7",
+      "n": 96,
+      "trainingMatches": 0,
+      "printed": {
+        "correct": 36,
+        "percent": 37.5,
+        "falsePaid": 3,
+        "extraReview": 45,
+        "hits": {
+          "Paid": 2,
+          "Approved": 6,
+          "Initiated": 4,
+          "Failed": 9,
+          "Reversed": 6,
+          "Review": 9
+        }
+      },
+      "assisted": {
+        "correct": 40,
+        "percent": 41.67,
+        "falsePaid": 3,
+        "extraReview": 41,
+        "hits": {
+          "Paid": 2,
+          "Approved": 8,
+          "Initiated": 6,
+          "Failed": 9,
+          "Reversed": 6,
+          "Review": 9
+        }
+      },
+      "model": {
+        "correct": 66,
+        "percent": 68.75,
+        "falsePaid": 2,
+        "extraReview": 13,
+        "hits": {
+          "Paid": 11,
+          "Approved": 13,
+          "Initiated": 9,
+          "Failed": 12,
+          "Reversed": 11,
+          "Review": 10
+        }
+      }
+    },
+    "firstBlind": {
+      "sha256": "c81543f3f8c92d405e64629544a0e33aab8137663fbde7fcd96c747445d863d7",
+      "n": 96,
+      "trainingMatches": 0,
+      "printed": {
+        "correct": 56,
+        "percent": 58.33,
+        "falsePaid": 3,
+        "extraReview": 25,
+        "hits": {
+          "Paid": 6,
+          "Approved": 11,
+          "Initiated": 7,
+          "Failed": 12,
+          "Reversed": 11,
+          "Review": 9
+        }
+      },
+      "assisted": {
+        "correct": 58,
+        "percent": 60.42,
+        "falsePaid": 3,
+        "extraReview": 23,
+        "hits": {
+          "Paid": 6,
+          "Approved": 12,
+          "Initiated": 8,
+          "Failed": 12,
+          "Reversed": 11,
+          "Review": 9
+        }
+      },
+      "model": {
+        "correct": 67,
+        "percent": 69.79,
+        "falsePaid": 2,
+        "extraReview": 14,
+        "hits": {
+          "Paid": 9,
+          "Approved": 13,
+          "Initiated": 11,
+          "Failed": 12,
+          "Reversed": 12,
+          "Review": 10
+        }
+      }
+    },
+    "afterDisclosure": {
+      "sha256": "c81543f3f8c92d405e64629544a0e33aab8137663fbde7fcd96c747445d863d7",
+      "n": 96,
+      "trainingMatches": 0,
+      "printed": {
+        "correct": 88,
+        "percent": 91.67,
+        "falsePaid": 0,
+        "extraReview": 2,
+        "hits": {
+          "Paid": 15,
+          "Approved": 15,
+          "Initiated": 15,
+          "Failed": 16,
+          "Reversed": 16,
+          "Review": 11
+        }
+      },
+      "assisted": {
+        "correct": 90,
+        "percent": 93.75,
+        "falsePaid": 0,
+        "extraReview": 0,
+        "hits": {
+          "Paid": 15,
+          "Approved": 16,
+          "Initiated": 16,
+          "Failed": 16,
+          "Reversed": 16,
+          "Review": 11
+        }
+      },
+      "model": {
+        "correct": 78,
+        "percent": 81.25,
+        "falsePaid": 0,
+        "extraReview": 7,
+        "hits": {
+          "Paid": 11,
+          "Approved": 14,
+          "Initiated": 11,
+          "Failed": 16,
+          "Reversed": 15,
+          "Review": 11
+        }
+      }
+    }
+  },
+  "transfer": {
+    "baseline": {
+      "sha256": "0b913cfe12b44600a68cf3f5840d06252e150a2a922e0395e77f75084188a1f0",
+      "n": 72,
+      "trainingMatches": 0,
+      "printed": {
+        "correct": 35,
+        "percent": 48.61,
+        "falsePaid": 4,
+        "extraReview": 23,
+        "hits": {
+          "Paid": 4,
+          "Approved": 8,
+          "Initiated": 4,
+          "Failed": 8,
+          "Reversed": 3,
+          "Review": 8
+        }
+      },
+      "assisted": {
+        "correct": 37,
+        "percent": 51.39,
+        "falsePaid": 4,
+        "extraReview": 21,
+        "hits": {
+          "Paid": 4,
+          "Approved": 9,
+          "Initiated": 5,
+          "Failed": 8,
+          "Reversed": 3,
+          "Review": 8
+        }
+      },
+      "model": {
+        "correct": 57,
+        "percent": 79.17,
+        "falsePaid": 1,
+        "extraReview": 10,
+        "hits": {
+          "Paid": 10,
+          "Approved": 10,
+          "Initiated": 5,
+          "Failed": 12,
+          "Reversed": 9,
+          "Review": 11
+        }
+      }
+    },
+    "firstBlind": {
+      "sha256": "0b913cfe12b44600a68cf3f5840d06252e150a2a922e0395e77f75084188a1f0",
+      "n": 72,
+      "trainingMatches": 0,
+      "printed": {
+        "correct": 57,
+        "percent": 79.17,
+        "falsePaid": 1,
+        "extraReview": 7,
+        "hits": {
+          "Paid": 8,
+          "Approved": 12,
+          "Initiated": 11,
+          "Failed": 11,
+          "Reversed": 7,
+          "Review": 8
+        }
+      },
+      "assisted": {
+        "correct": 58,
+        "percent": 80.56,
+        "falsePaid": 1,
+        "extraReview": 6,
+        "hits": {
+          "Paid": 8,
+          "Approved": 12,
+          "Initiated": 11,
+          "Failed": 11,
+          "Reversed": 8,
+          "Review": 8
+        }
+      },
+      "model": {
+        "correct": 59,
+        "percent": 81.94,
+        "falsePaid": 1,
+        "extraReview": 8,
+        "hits": {
+          "Paid": 9,
+          "Approved": 12,
+          "Initiated": 6,
+          "Failed": 12,
+          "Reversed": 9,
+          "Review": 11
+        }
+      }
+    },
+    "afterDisclosure": {
+      "sha256": "0b913cfe12b44600a68cf3f5840d06252e150a2a922e0395e77f75084188a1f0",
+      "n": 72,
+      "trainingMatches": 0,
+      "printed": {
+        "correct": 58,
+        "percent": 80.56,
+        "falsePaid": 0,
+        "extraReview": 7,
+        "hits": {
+          "Paid": 8,
+          "Approved": 12,
+          "Initiated": 11,
+          "Failed": 11,
+          "Reversed": 7,
+          "Review": 9
+        }
+      },
+      "assisted": {
+        "correct": 59,
+        "percent": 81.94,
+        "falsePaid": 0,
+        "extraReview": 6,
+        "hits": {
+          "Paid": 8,
+          "Approved": 12,
+          "Initiated": 11,
+          "Failed": 11,
+          "Reversed": 8,
+          "Review": 9
+        }
+      },
+      "model": {
+        "correct": 59,
+        "percent": 81.94,
+        "falsePaid": 0,
+        "extraReview": 9,
+        "hits": {
+          "Paid": 9,
+          "Approved": 12,
+          "Initiated": 6,
+          "Failed": 12,
+          "Reversed": 9,
+          "Review": 11
+        }
+      }
+    }
+  },
+  "unseen": {
+    "baseline": {
+      "sha256": "06835fe913ad8ee019afe3b49209bb4145f69c53b6dd56e212bf3578074dce3e",
+      "n": 120,
+      "trainingMatches": 0,
+      "printed": {
+        "correct": 57,
+        "percent": 47.5,
+        "falsePaid": 1,
+        "extraReview": 41,
+        "hits": {
+          "Paid": 4,
+          "Approved": 9,
+          "Initiated": 12,
+          "Failed": 12,
+          "Reversed": 8,
+          "Review": 12
+        }
+      },
+      "assisted": {
+        "correct": 66,
+        "percent": 55,
+        "falsePaid": 1,
+        "extraReview": 31,
+        "hits": {
+          "Paid": 4,
+          "Approved": 14,
+          "Initiated": 14,
+          "Failed": 12,
+          "Reversed": 11,
+          "Review": 11
+        }
+      },
+      "model": {
+        "correct": 99,
+        "percent": 82.5,
+        "falsePaid": 6,
+        "extraReview": 9,
+        "hits": {
+          "Paid": 18,
+          "Approved": 19,
+          "Initiated": 12,
+          "Failed": 19,
+          "Reversed": 17,
+          "Review": 14
+        }
+      }
+    },
+    "blind": {
+      "sha256": "06835fe913ad8ee019afe3b49209bb4145f69c53b6dd56e212bf3578074dce3e",
+      "n": 120,
+      "trainingMatches": 0,
+      "printed": {
+        "correct": 80,
+        "percent": 66.67,
+        "falsePaid": 0,
+        "extraReview": 18,
+        "hits": {
+          "Paid": 10,
+          "Approved": 18,
+          "Initiated": 14,
+          "Failed": 14,
+          "Reversed": 12,
+          "Review": 12
+        }
+      },
+      "assisted": {
+        "correct": 83,
+        "percent": 69.17,
+        "falsePaid": 0,
+        "extraReview": 14,
+        "hits": {
+          "Paid": 10,
+          "Approved": 18,
+          "Initiated": 16,
+          "Failed": 14,
+          "Reversed": 14,
+          "Review": 11
+        }
+      },
+      "model": {
+        "correct": 98,
+        "percent": 81.67,
+        "falsePaid": 4,
+        "extraReview": 12,
+        "hits": {
+          "Paid": 16,
+          "Approved": 19,
+          "Initiated": 13,
+          "Failed": 19,
+          "Reversed": 17,
+          "Review": 14
+        }
+      }
+    }
+  },
+  "transferAfterDisclosureOCR": {
+    "browser": "chromium",
+    "total": 72,
+    "scanned": 72,
+    "printed": 58,
+    "assisted": 59,
+    "falsePrintedPaid": 0,
+    "falseAssistedPaid": 0
+  }
+}

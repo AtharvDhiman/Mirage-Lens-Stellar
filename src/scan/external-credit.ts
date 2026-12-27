@@ -1,13 +1,14 @@
-const currency = /(?:inr|usd|eur|usdt|btc|eth|gbp|aud|cad|jpy|cny|sgd|nzd|hkd|aed|brl)/
-const symbol = /[₹$€£¥]/
-const number = /\d+(?:\.\d+)?/
-export const externalCurrency = new RegExp('\\b' + currency.source + '\\b|' + symbol.source)
-const amount = new RegExp(
+const currency =
+  /(?:inr|usd|eur|usdt|btc|eth|gbp|aud|cad|jpy|cny|sgd|nzd|hkd|aed|brl|chf|mxn|zar|kes|ksh|pln|nok|sek|dkk|pkr|php|thb|idr|myr|ngn|krw|bhd|sar|bdt|twd|vnd|rs(?=\.? \d))/
+const symbol = /(?:\b(?:a|c|nz|hk|s|us|r)\$|[₹$€£¥₦₱₩฿])/
+const number = /(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/
+export const externalCurrency = new RegExp('\\b' + currency.source + '(?:\\b|(?=\\d))|' + symbol.source)
+export const externalAmount = new RegExp(
   '(?:' +
     symbol.source +
     ' ?|\\b' +
     currency.source +
-    ' )' +
+    ' ?)' +
     number.source +
     '\\b|\\b' +
     number.source +
@@ -25,7 +26,7 @@ export function externalCredit(line: string) {
   if (/\b(?:you|your)\b/.test(line) && /\b(?:i|my)\b/.test(line)) return false
   const compact = line
     .replace(/[.! ]+$/, '')
-    .replace(amount, (value) => (/[1-9]/.test(value) ? '¤' : value))
+    .replace(externalAmount, (value) => (/[1-9]/.test(value) ? '¤' : value))
     .replace(
       /\b(?:my|your|the buyers|the customers|the recipients) (?:available |original |personal |payment |bank |debit |credit )?(?:wallet|account|card|balance)(?: balance)?\b/g,
       '@',

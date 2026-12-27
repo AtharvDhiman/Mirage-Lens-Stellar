@@ -1,5 +1,13 @@
 # Test results
 
+## 27 December 2026 · Payout retries, corrections and receipt language
+
+- The [operator exercise](OPERATOR-EVIDENCE.md) passed five retry decisions, five refund version pairs and a duplicate-ID ambiguity check. The [Testnet probe](RETRY.md#public-testnet-measurement) supported 137 of 150 observed payments. Each of four controlled variations matched expectations for all 89 supported single-operation examples. The statuses and case codes were invented. No merchant outcomes are inferred.
+- The [frozen reader comparison](READER-NEXT.md#second-blind-test-and-final-evaluation) improved assisted agreement from 66 to 83 of 120 new synthetic messages. Ten of 20 credit labels were recognized. No assisted false credit was observed. The [results](../evidence/reader/dec27.json) also include the raw classifier and two earlier sets disclosed during development.
+- Offline Chromium rechecked previously evaluated, masked Open Collective screenshots during development. The [expense badges](PUBLIC-RECORDS.md) matched 58 of 58 available images from 60 selected. [Contribution histories](PUBLIC-RECORDS.md) matched 115 of 116 available from 120 selected, with one missed entry. The [Europe host](ACTIVITY-EVALUATION.md) matched 33 of 33 available from 40 selected, with seven positive examples unavailable. Neither history test produced a false refund entry. These separate tasks assess visible text. They cannot establish final payment status. The earlier seven-platform excerpts were unavailable for a new run.
+- The local suite passed 806 unit tests, the ticket benchmark, type, lint and format checks, and production build inspection. The development preview passed 118 browser tests across Chromium and WebKit with live checks enabled. Two subsequent wording fixes were covered by unit and reader reruns. The phone results below predate these changes.
+
+
 ## 27 December 2026 · Phone verification
 
 On one [physical Android phone](PHONE.md#android-evidence), two automated runs passed portrait and fullscreen landscape fit, sample OCR, touch input and reopening the saved sample file. The 26 December report marked landscape as “Not tried”. See the [27 December results](../evidence/android/2026-12-27.json) and the separate [browser emulation runs](PHONE.md#browser-emulation).

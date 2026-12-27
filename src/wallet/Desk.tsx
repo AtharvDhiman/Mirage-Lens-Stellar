@@ -341,9 +341,14 @@ function Workspace({ mode, orderId: initial, onOpen, examples = [] }: Props) {
             </button>
           )}
           {!buying && !blocked && (
-            <a className="batch-link" href="#/settlement">
-              Check a payout CSV →
-            </a>
+            <>
+              <a className="batch-link" href="#/settlement">
+                Check a payout CSV →
+              </a>
+              <a className="batch-link" href="#/pilot/retry">
+                Before you retry a payout →
+              </a>
+            </>
           )}
         </div>
         <div className="art-stage">

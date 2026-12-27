@@ -1,0 +1,290 @@
+[
+  {
+    "text": "The store has signed off on your $17.45 refund. Please choose where you'd like us to send it.",
+    "label": "Approved"
+  },
+  {
+    "text": "The 52 USDC we sent as a refund has been returned to us by the receiving service.",
+    "label": "Reversed"
+  },
+  {
+    "text": "We haven't been able to trace the €69.90 refund you asked about. Could you send the receipt?",
+    "label": "Review"
+  },
+  {
+    "text": "Refund unsuccessful: AUD 19.90. Please update your bank details so we can retry.",
+    "label": "Failed"
+  },
+  {
+    "text": "We've accepted your request for a full refund of NZD 72.50. Payment will follow separately.",
+    "label": "Approved"
+  },
+  {
+    "text": "The card provider rejected your €82 refund because the original card account was closed.",
+    "label": "Failed"
+  },
+  {
+    "text": "Your 42.8 XLM refund is authorised and waiting for the cashier to release it.",
+    "label": "Approved"
+  },
+  {
+    "text": "We issued a $62.84 refund to your card today. Allow a few days for it to show up.",
+    "label": "Initiated"
+  },
+  {
+    "text": "We couldn't put the $94.36 refund back on your card. Please contact the store.",
+    "label": "Failed"
+  },
+  {
+    "text": "Your bank sent the CAD 67.99 refund back to us after we paid it out.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Wallet adjustment: 9.8 XLM removed to reverse a refund you received twice.",
+    "label": "Reversed"
+  },
+  {
+    "text": "The 310 XLM refund we transferred on Monday has since been reversed.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Decision on your refund: Approved for 15 XLM. Send date to be assigned.",
+    "label": "Approved"
+  },
+  {
+    "text": "We removed a refund credit of AUD 35.50 from your account because it was applied in error.",
+    "label": "Reversed"
+  },
+  {
+    "text": "The attempt to refund ₹2,150 to your original payment method was unsuccessful.",
+    "label": "Failed"
+  },
+  {
+    "text": "An earlier refund of €12.75 was withdrawn from your balance after the store corrected the return.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Good news, your return passed inspection and we've approved a refund of £31.99.",
+    "label": "Approved"
+  },
+  {
+    "text": "Card activity | Refund posted to your account | +$38.29",
+    "label": "Paid"
+  },
+  {
+    "text": "Your refund for the missing item is being processed now. Amount: ₹385",
+    "label": "Initiated"
+  },
+  {
+    "text": "Refund received from the seller | +122.4 XLM | Funds available",
+    "label": "Paid"
+  },
+  {
+    "text": "Your debit card refund of CAD 86.15 has cleared and is available to spend.",
+    "label": "Paid"
+  },
+  {
+    "text": "Did you receive the 9 USDC refund you were expecting? Please let support know.",
+    "label": "Review"
+  },
+  {
+    "text": "Refund accepted | 90 XLM | Awaiting release",
+    "label": "Approved"
+  },
+  {
+    "text": "Incoming refund: 7.6 USDC. Added to your available balance.",
+    "label": "Paid"
+  },
+  {
+    "text": "Statement correction | Refund reversal | $46.19 debited from your account",
+    "label": "Reversed"
+  },
+  {
+    "text": "Your bank declined the incoming refund of £47.25. Check that the account is still open.",
+    "label": "Failed"
+  },
+  {
+    "text": "Sending refund | 204 XLM | Waiting for network confirmation",
+    "label": "Initiated"
+  },
+  {
+    "text": "Refund in transit to your bank account: SGD 59.80",
+    "label": "Initiated"
+  },
+  {
+    "text": "Your refund of 11.50 USDC is on its way to your wallet.",
+    "label": "Initiated"
+  },
+  {
+    "text": "Please confirm which order your 61.5 XLM refund enquiry relates to.",
+    "label": "Review"
+  },
+  {
+    "text": "That delivery fee is back in your account. We credited you €4.50 this morning.",
+    "label": "Paid"
+  },
+  {
+    "text": "We've sent 56 XLM back to the address you paid from. Let us know if it doesn't arrive.",
+    "label": "Initiated"
+  },
+  {
+    "text": "Your wallet received 14.75 USDC back from the ticket desk.",
+    "label": "Paid"
+  },
+  {
+    "text": "Your claim for a 25 USDC refund has been approved. We're waiting for the next payout run.",
+    "label": "Approved"
+  },
+  {
+    "text": "The host agreed to your refund of 118 USDC. We'll arrange payment after checkout.",
+    "label": "Approved"
+  },
+  {
+    "text": "Your receipt for today's grocery purchase | Total paid: $53.78",
+    "label": "Review"
+  },
+  {
+    "text": "You got 32 USDC back on your last order. It's in your wallet now.",
+    "label": "Paid"
+  },
+  {
+    "text": "Return estimate: CAD 24.85. We'll confirm the amount once we've checked the parcel.",
+    "label": "Review"
+  },
+  {
+    "text": "Balance update: 8.25 XLM added to your wallet as a refund for the unused pass.",
+    "label": "Paid"
+  },
+  {
+    "text": "We're looking into your request for 88 XLM back. Expect a decision by Thursday.",
+    "label": "Review"
+  },
+  {
+    "text": "Refund of 5.45 XLM not sent. The receiving wallet declined the transfer.",
+    "label": "Failed"
+  },
+  {
+    "text": "A refund of CHF 27.30 was initiated today and should appear on your next statement.",
+    "label": "Initiated"
+  },
+  {
+    "text": "The wallet couldn't accept the refund of 64 USDC. No funds were sent.",
+    "label": "Failed"
+  },
+  {
+    "text": "The network rejected our attempt to refund 16 USDC to your wallet.",
+    "label": "Failed"
+  },
+  {
+    "text": "Cancel before check-in to get a refund of 140 XLM.",
+    "label": "Review"
+  },
+  {
+    "text": "We've agreed to refund €54.20 for the damaged frame. We'll send it back to your card tomorrow.",
+    "label": "Approved"
+  },
+  {
+    "text": "Refund transfer failed | 29 XLM | Destination account unavailable",
+    "label": "Failed"
+  },
+  {
+    "text": "You may qualify for a 20 USDC refund if the event is called off.",
+    "label": "Review"
+  },
+  {
+    "text": "To claim a refund of £14.60, please upload a photo of the damaged item.",
+    "label": "Review"
+  },
+  {
+    "text": "Our refund payment of 7.95 USDC didn't go through. We'll try again tomorrow.",
+    "label": "Failed"
+  },
+  {
+    "text": "We hit an error while issuing your CAD 142.70 refund and the payment failed.",
+    "label": "Failed"
+  },
+  {
+    "text": "We tried to send your 135.6 XLM refund, but the transaction failed.",
+    "label": "Failed"
+  },
+  {
+    "text": "We've credited £9.90 to your current account for the returned parcel.",
+    "label": "Paid"
+  },
+  {
+    "text": "The seller's 75 XLM refund was posted in error. We've deducted it from your wallet.",
+    "label": "Reversed"
+  },
+  {
+    "text": "We submitted the transfer for your 80.25 USDC refund. It's still pending on the network.",
+    "label": "Initiated"
+  },
+  {
+    "text": "The 3.7 XLM refund has left our wallet. Check yours again in a few minutes.",
+    "label": "Initiated"
+  },
+  {
+    "text": "The airline refund has landed in your account. Amount received: AUD 214.60",
+    "label": "Paid"
+  },
+  {
+    "text": "We took back the duplicate refund of 18.20 USDC that was credited to your wallet yesterday.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Wallet payment complete. You spent 33.40 USDC on a monthly pass.",
+    "label": "Review"
+  },
+  {
+    "text": "The 63 XLM refund for your cancelled booking is now in your wallet.",
+    "label": "Paid"
+  },
+  {
+    "text": "A refund of ₹749 was credited to your savings account today.",
+    "label": "Paid"
+  },
+  {
+    "text": "The refund for your rail pass was cancelled after it posted. ₹620 has been taken back.",
+    "label": "Reversed"
+  },
+  {
+    "text": "We've handed your refund of £116.70 over to the card provider for settlement.",
+    "label": "Initiated"
+  },
+  {
+    "text": "A refund of CHF 43.20 is possible if the repair isn't covered by the warranty.",
+    "label": "Review"
+  },
+  {
+    "text": "We've reversed the £28.40 refund that appeared on your card last week.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Refund request approved for INR 1,299. We'll start the transfer within two business days.",
+    "label": "Approved"
+  },
+  {
+    "text": "Yesterday's refund credit has been reversed. We debited 105 USDC from your account.",
+    "label": "Reversed"
+  },
+  {
+    "text": "Your annual membership purchase of ₹999 is complete. Thanks for joining.",
+    "label": "Review"
+  },
+  {
+    "text": "We're processing the 48 USDC refund for your cancelled ride package.",
+    "label": "Initiated"
+  },
+  {
+    "text": "We can confirm your refund has been granted. The 6.35 USDC will go out on Friday.",
+    "label": "Approved"
+  },
+  {
+    "text": "Our billing team has approved a refund of ¥3,400 to your original payment method.",
+    "label": "Approved"
+  },
+  {
+    "text": "The shop sent your €23.95 refund this afternoon. Your bank may take until Monday to post it.",
+    "label": "Initiated"
+  }
+]
