@@ -1,0 +1,98 @@
+.desk svg.wallet-art,
+svg.wallet-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke-width: 1;
+  pointer-events: none;
+  user-select: none;
+}
+.wallet-art .wa-hover {
+  animation: wa-hover 6s ease-in-out infinite;
+}
+.wallet-art .wa-pile-1 {
+  animation-delay: -1.7s;
+}
+.wallet-art .wa-pile-2 {
+  animation-delay: -3.2s;
+}
+.wallet-art .wa-track {
+  animation: wa-dash 90s linear infinite;
+}
+.wallet-art .wa-spark {
+  animation: wa-flare 4.9s ease-in-out infinite;
+}
+.wallet-art .wa-pile-2 .wa-spark {
+  animation-delay: -2.5s;
+}
+.wallet-art .wa-pile-1 .wa-spark {
+  animation-delay: -1.6s;
+}
+.wallet-art .wa-light {
+  animation: wa-light 6s ease-in-out infinite;
+}
+.wallet-art .wa-stream {
+  animation: wa-stream 5s ease-in-out infinite;
+}
+.wallet-art[data-busy='true'] :is(.wa-stream, .wa-light, .wa-spark) {
+  animation-duration: 1.85s;
+}
+@keyframes wa-hover {
+  0%,
+  100% {
+    transform: translateY(-2.5px);
+  }
+  50% {
+    transform: translateY(2.5px);
+  }
+}
+@keyframes wa-light {
+  0%,
+  40% {
+    transform: translateX(0) skewX(-20deg);
+  }
+  86%,
+  100% {
+    transform: translateX(315px) skewX(-20deg);
+  }
+}
+@keyframes wa-stream {
+  0%,
+  20% {
+    stroke-dashoffset: 9;
+    opacity: 0;
+  }
+  33%,
+  74% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    stroke-dashoffset: -91;
+    opacity: 0;
+  }
+}
+@keyframes wa-flare {
+  0%,
+  32%,
+  55%,
+  100% {
+    opacity: 0.12;
+  }
+  44% {
+    opacity: 1;
+  }
+}
+@keyframes wa-dash {
+  to {
+    stroke-dashoffset: -770;
+  }
+}
+.motion-off .wallet-art * {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wallet-art * {
+    animation: none !important;
+  }
+}

@@ -16,6 +16,7 @@ import { pilotExample } from './pilotExample'
 import { downloadCSV } from './save'
 import PilotFeedback from './PilotFeedback'
 import './settlement.css'
+import PayoutHeader from './PayoutHeader'
 import './pilot.css'
 import Coverage from './CoveragePanel'
 import { readExport } from './witness'
@@ -320,11 +321,13 @@ export default function Pilot({ pooled, balanced = false }: { pooled: boolean; b
           Give feedback
         </a>
       </div>
-      <h1>{sample && balanced ? 'Where did the third XLM go?' : 'Check a disbursement export'}</h1>
-      <p className="batch-deck">
-        One transaction can pay many recipients. See which payments fit each row of a Stellar
-        Disbursement Platform (SDP) export and where a second record claims the same transfer.
-      </p>
+      <PayoutHeader busy={!!busy}>
+        <h1>{sample && balanced ? 'Where did the third XLM go?' : 'Check a disbursement export'}</h1>
+        <p className="batch-deck">
+          One transaction can pay many recipients. See which payments fit each row of a Stellar
+          Disbursement Platform (SDP) export and where a second record claims the same transfer.
+        </p>
+      </PayoutHeader>
       {sample ? (
         <section className="batch-local">
           <div>

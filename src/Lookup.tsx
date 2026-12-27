@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Activity, ArrowRight, ScanLine } from 'lucide-react'
+import VerifyArt from './VerifyArt'
 import { isId } from './explorer'
 import config from '../deployments/testnet.json'
 import varial from '../evidence/varial/manifest.json'
@@ -59,15 +60,22 @@ export default function Lookup({ initial }: { initial?: string }) {
   }
   return (
     <>
-      <section className="panel lookup">
-        <div className="kicker">
-          <Activity /> PUBLIC LOOKUP
+      <div className="instrument">
+        <div>
+          <div className="kicker">
+            <Activity /> PUBLIC LOOKUP
+          </div>
+          <h1>Check my refund</h1>
+          <p>
+            Paste an order ID, a receipt link or a Stellar Expert Testnet transaction link. A lookup
+            sends the reviewed public reference to Stellar RPC. Images stay here.
+          </p>
         </div>
-        <h1>Check my refund</h1>
-        <p>
-          Paste an order ID, a receipt link or a Stellar Expert Testnet transaction link. A lookup sends
-          the reviewed public reference to Stellar RPC. Images stay here.
-        </p>
+        <div className="art-stage">
+          <VerifyArt busy={busy} />
+        </div>
+      </div>
+      <section className="panel lookup">
         <form
           onSubmit={(e) => {
             e.preventDefault()

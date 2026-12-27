@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, RefreshCw, WalletCards } from 'lucide-react'
+import WalletArt from './WalletArt'
 import { ISSUER, USDC, XLM, formatAmount as fmt, parseAmount, readOrder, type Order } from '../chain'
 import {
   authorize,
@@ -318,31 +319,36 @@ function Workspace({ mode, orderId: initial, onOpen, examples = [] }: Props) {
         <div>
           <span className="dw-caption">Stellar Testnet · {buying ? 'Customer' : 'Merchant'}</span>
           <h1>{buying ? 'Create a Testnet order' : 'Merchant refunds'}</h1>
+        </div>
+        <div className="dw-actions">
+          {!wallet ? (
+            <button type="button" className="dw-solid" onClick={link} disabled={!!busy}>
+              <WalletCards /> Connect Varial
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!!busy}
+              onClick={() => {
+                setWallet(undefined)
+                setFunds(undefined)
+                setPage(undefined)
+                setReview(undefined)
+                setMessage('Wallet detached here. Manage site permissions in Varial.')
+              }}
+            >
+              Detach {short(me)}
+            </button>
+          )}
           {!buying && !blocked && (
             <a className="batch-link" href="#/settlement">
               Check a payout CSV →
             </a>
           )}
         </div>
-        {!wallet ? (
-          <button type="button" className="dw-solid" onClick={link} disabled={!!busy}>
-            <WalletCards /> Connect Varial
-          </button>
-        ) : (
-          <button
-            type="button"
-            disabled={!!busy}
-            onClick={() => {
-              setWallet(undefined)
-              setFunds(undefined)
-              setPage(undefined)
-              setReview(undefined)
-              setMessage('Wallet detached here. Manage site permissions in Varial.')
-            }}
-          >
-            Detach {short(me)}
-          </button>
-        )}
+        <div className="art-stage">
+          <WalletArt buying={buying} busy={!!busy} />
+        </div>
       </div>
       {wallet && (
         <div className="dw-wallet">

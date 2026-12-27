@@ -4,6 +4,7 @@ import '@fontsource-variable/exo-2/wght.css'
 import { Stack, Matrix } from './Objects'
 import { Weave, Grain } from './Weave'
 import { Sound } from './Sound'
+import Celestials from './Celestials'
 import './mirage.css'
 
 const chapters = ['The receipt', 'Approval', 'Transfers', 'The gap']
@@ -64,6 +65,15 @@ function Chart() {
             ))}
             <path d={line} strokeWidth="11" opacity=".45" fill="none" filter="url(#transfer-glow)" />
             <path className="story-line" d={line} strokeWidth="3.5" strokeLinejoin="round" fill="none" />
+            <path
+              className="transfer-pulse"
+              d={line}
+              pathLength="100"
+              strokeWidth="4"
+              strokeLinecap="round"
+              stroke="#fff"
+              fill="none"
+            />
             {Array.from({ length: 11 }, (_, i) => (
               <circle key={i} cx={x + (i * d) / 10} cy={y - i * 4.3} r={i === 10 ? 5 : 3.2} />
             ))}
@@ -77,12 +87,18 @@ function Chart() {
   )
 }
 
-export default function Mirage() {
+export default function Mirage({
+  paused,
+  reduced,
+  toggleMotion,
+}: {
+  paused: boolean
+  reduced: boolean
+  toggleMotion: () => void
+}) {
   const sections = useRef<HTMLElement[]>([])
   const modal = useRef<HTMLDialogElement>(null)
   const [active, setActive] = useState(0)
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [paused, setPaused] = useState(false)
   const still = paused || reduced
   const ref = (i: number) => (el: HTMLElement | null) => {
     if (el) sections.current[i] = el
@@ -94,9 +110,6 @@ export default function Mirage() {
     el.scrollIntoView({ behavior: still ? 'instant' : 'smooth', block: 'start' })
   }
   useEffect(() => {
-    const media = matchMedia('(prefers-reduced-motion: reduce)')
-    const change = () => setReduced(media.matches)
-    media.addEventListener('change', change)
     function update() {
       const mid = innerHeight * 0.5
       sections.current.forEach((el, i) => {
@@ -118,7 +131,6 @@ export default function Mirage() {
     return () => {
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
-      media.removeEventListener('change', change)
     }
   }, [])
   const chapterButtons = chapters.map((label, i) => (
@@ -160,6 +172,7 @@ export default function Mirage() {
       </div>
       <section tabIndex={-1} ref={ref(0)} className="orbit-panel orbit-first">
         <Weave paused={still} />
+        <Celestials />
         <div className="orbit-center">
           <span className="orbit-eyebrow">Stellar Testnet replay</span>
           <h1>
@@ -254,10 +267,7 @@ export default function Mirage() {
       </a>
       <div className="orbit-controls">
         {!reduced && (
-          <button
-            aria-label={paused ? 'Resume motion' : 'Pause motion'}
-            onClick={() => setPaused(!paused)}
-          >
+          <button aria-label={paused ? 'Resume motion' : 'Pause motion'} onClick={toggleMotion}>
             {paused ? <Play /> : <Pause />}
           </button>
         )}

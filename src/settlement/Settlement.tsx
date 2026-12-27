@@ -8,6 +8,7 @@ import { downloadCSV } from './save'
 import Finder from './Finder'
 import Results from './Results'
 import './settlement.css'
+import PayoutHeader from './PayoutHeader'
 
 const sample = example()
 const names = ['Tickets', 'Payouts'] as const
@@ -162,11 +163,13 @@ export default function Settlement({ demo }: { demo: boolean }) {
           <ArrowRight />
         </a>
       </div>
-      <h1>Reconcile payout tickets</h1>
-      <p className="batch-deck">
-        Match support tickets to individual Stellar payments, even when several share one transaction. No
-        wallet or Mirage contract required.
-      </p>
+      <PayoutHeader busy={pending}>
+        <h1>Reconcile payout tickets</h1>
+        <p className="batch-deck">
+          Match support tickets to individual Stellar payments, even when several share one transaction.
+          No wallet or Mirage contract required.
+        </p>
+      </PayoutHeader>
       <a className="batch-link" href="#/pilot">
         Have an SDP Payments export? Check it directly <ArrowRight />
       </a>

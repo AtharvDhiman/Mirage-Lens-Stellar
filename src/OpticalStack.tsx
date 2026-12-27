@@ -133,8 +133,7 @@ export default function OpticalStack() {
     const canvas = ref.current
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
-    const hero = canvas.parentElement!
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const hero = canvas.closest<HTMLElement>('.intro')!
     let frame = 0,
       current = 0,
       target = 0
@@ -150,13 +149,14 @@ export default function OpticalStack() {
     resize.observe(canvas)
     function paint() {
       frame = 0
+      if (hero.closest('.motion-off')) return
       current += (target - current) * 0.13
       if (Math.abs(target - current) > 0.04) frame = requestAnimationFrame(paint)
       else current = target
       draw(ctx!, current)
     }
     function move(event: PointerEvent) {
-      if (event.pointerType !== 'mouse' || reduced.matches) return
+      if (event.pointerType !== 'mouse' || hero.closest('.motion-off')) return
       const bounds = hero.getBoundingClientRect()
       target =
         event.type === 'pointerleave' ? 0 : ((event.clientX - bounds.left) / bounds.width - 0.5) * 22
@@ -171,5 +171,40 @@ export default function OpticalStack() {
       hero.removeEventListener('pointerleave', move)
     }
   }, [])
-  return <canvas className="optics" width={1500} height={630} ref={ref} aria-hidden="true" />
+  return (
+    <span className="optics" aria-hidden="true">
+      <canvas width={1500} height={630} ref={ref} />
+      <svg viewBox="0 0 500 210" fill="none">
+        <g transform="rotate(-9.27 250 106)" strokeWidth=".65">
+          <ellipse
+            className="calibration"
+            cx="250"
+            cy="106"
+            rx="236"
+            ry="93"
+            stroke="#c8e6fa"
+            strokeDasharray=".85 7"
+          />
+          <path d="M14 95V117 M2 106H25 M485 95V117 M475 106H496" stroke="#d6efff" />
+          <path
+            className="laser"
+            d="M8 106H499"
+            stroke="white"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeDasharray="19 490"
+          />
+          <path
+            className="laser"
+            d="M8 106H499"
+            stroke="white"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+            strokeDasharray=".1 509"
+          />
+          <circle className="aperture" cx="366" cy="106" r="7" fill="#e5faff" />
+        </g>
+      </svg>
+    </span>
+  )
 }

@@ -1,0 +1,477 @@
+/* The workspace repeats the warm incident light and blue focus of the Lens. */
+@media screen {
+  .workspace {
+    --ink: #f1f5fa;
+    --soft: #b4c2d1;
+    --hair: #b6d8f634;
+    --card: #151e2a;
+    --green: #b7e5ff;
+    --gold: #ffcb96;
+    --glass: linear-gradient(119deg, #1a2736e6, #111b28f2 47%, #101722f2);
+    --depth: 0 20px 52px -27px #000a, inset 0 1px #e6f7ff0b;
+    color: var(--ink);
+    min-height: 100svh;
+    isolation: isolate;
+    position: relative;
+    background:
+      radial-gradient(ellipse 41% 364px at 79% 163px, #29537280, transparent),
+      radial-gradient(ellipse 37% 372px at 8% 100px, #99623921, transparent),
+      linear-gradient(155deg, #101722, #080f19 850px);
+  }
+  .workspace::before,
+  .workspace::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    top: 0;
+    inset-inline: 0;
+    height: min(610px, 100%);
+    z-index: -1;
+    mask-image: radial-gradient(ellipse 58% 62% at 78% 30%, black, transparent);
+  }
+  .workspace::before {
+    background-image:
+      linear-gradient(#a7d9ff0f 1px, transparent 1px),
+      linear-gradient(90deg, #a7d9ff0f 1px, transparent 1px);
+    background-size: 46px 46px;
+    background-position: center 28px;
+  }
+  .workspace::after {
+    background-image:
+      radial-gradient(1.3px 1.3px at 105px 37px, #c4edff, transparent),
+      radial-gradient(1.8px 1.8px at 6px 86px, #ffcc99aa, transparent),
+      radial-gradient(1px 1px at 42px 101px, #c4edff99, transparent);
+    background-size:
+      234px 132px,
+      287px 191px,
+      94px 106px;
+    animation: drifting-dust 20s ease-in-out infinite alternate;
+  }
+  .workspace .bar {
+    border-color: var(--hair);
+    gap: 0 clamp(12px, 2.5vw, 32px);
+  }
+  .workspace .brand img {
+    filter: drop-shadow(0 0 8px #aecfff42);
+  }
+  .workspace nav {
+    margin-inline-start: auto;
+  }
+  .workspace nav a {
+    justify-content: center;
+  }
+  .workspace nav [aria-current] {
+    color: var(--green);
+    text-shadow: 0 0 16px #7fcfff88;
+  }
+  .workspace nav a[aria-current]::after {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #a4e2ff 17% 83%, transparent);
+    box-shadow: 0 -2px 16px 2px #74c9ff50;
+    animation: calibrate 0.43s ease;
+  }
+  .motion-switch {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    color: var(--soft);
+    position: relative;
+  }
+  .motion-switch::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 1px solid var(--hair);
+  }
+  .motion-switch:hover::before {
+    border-color: currentColor;
+  }
+  .motion-switch svg {
+    width: 14px;
+    height: 14px;
+  }
+  .workspace .instrument,
+  .workspace .desk .dw-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 41%;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: clamp(26px, 2.3vw, 40px);
+  }
+  .workspace .desk {
+    padding-top: 0;
+    --dw-field: #0b1420;
+    --dw-edge: #a4c9e54f;
+    --dw-chosen: #193149;
+  }
+  .workspace .desk .dw-top {
+    align-content: center;
+    align-items: end;
+  }
+  .workspace .dw-top .dw-actions {
+    align-self: start;
+    gap: 8px 24px;
+  }
+  .workspace :is(.dw-top, .instrument) h1 {
+    letter-spacing: -0.055em;
+    line-height: 1.08;
+    font-weight: 475;
+  }
+  .workspace .instrument p {
+    color: #c4d1dd;
+    max-width: 66ch;
+    text-wrap: pretty;
+  }
+  .art-stage {
+    min-width: 0;
+    width: 100%;
+    aspect-ratio: 420/156;
+    grid-column: 2;
+    grid-row: 1;
+    pointer-events: none;
+  }
+  .dw-top .art-stage {
+    grid-row: 1/3;
+    aspect-ratio: 360/146;
+    align-self: center;
+  }
+  .workspace .intro,
+  .workspace .instrument,
+  .workspace .dw-top,
+  .workspace .settlement h1 {
+    animation: emerge 0.46s ease-out;
+  }
+  .optics {
+    opacity: 1;
+  }
+  .optics :is(canvas, svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .optics canvas {
+    filter: drop-shadow(0 6px 14px #060d1e96);
+  }
+  .optics .calibration {
+    opacity: 0.75;
+    animation: orbit-ticks 46s linear infinite;
+  }
+  .optics .laser {
+    filter: drop-shadow(0 0 5px #93dfff);
+    animation: focus-beam 4s ease-in-out -1.5s infinite;
+  }
+  .optics .aperture {
+    filter: drop-shadow(0 0 7px #99cdff);
+    transform-origin: 366px 106px;
+    animation: focus-glint 4s ease-in-out -1.5s infinite;
+  }
+  .workspace :is(.summary, .panel:not(.timeline), .dw-feedback > .dw-card, .dw-wallet, .batch-local) {
+    background: var(--glass);
+    box-shadow: var(--depth);
+    border-color: var(--hair);
+  }
+  .workspace :is(.summary, .lookup, .dw-columns, #scanner, .settlement .panel, .batch-summary) {
+    animation: emerge 0.45s 0.08s backwards ease-out;
+  }
+  .workspace .source {
+    background: #060f192b;
+  }
+  .workspace :is(.row, .toggle) {
+    background: #0d1724;
+  }
+  .workspace .row[aria-pressed='true'],
+  .workspace .desk .dw-row[aria-pressed='true'],
+  .workspace .toggle a[aria-current='true'] {
+    background: linear-gradient(120deg, #22507995, #172b3d);
+    border-color: #9fdbff77;
+    box-shadow:
+      inset 0 1px #c7e9ff20,
+      0 0 19px #74c9ff0b;
+  }
+  .workspace .ledger .track div,
+  .refund-meter span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(105deg, #588dd7, #8bdbff 76%, #dbf6ff);
+    transform-origin: left;
+    animation: calibrate 0.75s cubic-bezier(0.2, 0.75, 0.27, 1);
+    transition: width 0.54s ease;
+  }
+  .refund-meter {
+    height: 5px;
+    border-radius: 5px;
+    background: #ffbc7b42;
+    box-shadow: 0 1px #ffffff0a;
+  }
+  .workspace .desk .dw-numbers > span {
+    background: #091421b8;
+    border-color: var(--hair);
+  }
+  .workspace .desk .dw-numbers > span:last-child {
+    background: #21436277;
+  }
+  .workspace .dw-row {
+    transition:
+      background-color 0.25s,
+      border-color 0.25s;
+  }
+  .workspace :where(button, a, .import, input, select, textarea) {
+    transition:
+      color 0.16s,
+      border-color 0.2s,
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .workspace :is(input:not([type='checkbox']), select, textarea) {
+    background-color: #0b1420;
+    border-color: #a4c9e54f;
+    color: var(--ink);
+  }
+  .workspace :is(input, select, textarea):focus-visible {
+    box-shadow:
+      0 0 0 6px #91d1ff14,
+      0 0 16px #91d1ff1c;
+  }
+  .workspace input::placeholder,
+  .workspace textarea::placeholder {
+    color: #97aabd;
+  }
+  .workspace :is(.refund-link, button.primary, .desk button.dw-solid, .upload) {
+    background-image: linear-gradient(118deg, #fff3, transparent 60%, #fff2);
+    box-shadow:
+      inset 0 1px #fffa,
+      0 5px 24px -5px #85cfff33;
+  }
+  .workspace :is(.refund-link, button.primary, .desk button.dw-solid, .upload):hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px #fff,
+      0 4px 26px -2px #aaddff55;
+  }
+  .workspace :is(.refund-link, .primary, .action) svg {
+    transition: transform 0.26s;
+  }
+  .workspace :is(.refund-link, .primary):hover:not(:disabled) svg {
+    transform: translateX(3px);
+  }
+  .workspace .refund-link:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .workspace .lookup .line {
+    margin-top: 0;
+  }
+  .workspace .quick {
+    padding-top: 20px;
+    border-top: 1px solid var(--hair);
+  }
+  .workspace .quick button {
+    color: var(--green);
+  }
+  .workspace .import {
+    border-style: dashed;
+  }
+  .workspace .foot {
+    color: var(--soft);
+    border-color: var(--hair);
+  }
+  .workspace .foot a:hover {
+    color: var(--green);
+  }
+  .workspace.motion-off *,
+  .workspace.motion-off *::before,
+  .workspace.motion-off *::after,
+  .workspace.motion-off::after {
+    transition: none !important;
+    animation-play-state: paused !important;
+  }
+  /* A paused route must still reveal all controls and current totals. */
+  .workspace.motion-off
+    :is(
+      .intro,
+      .instrument,
+      .dw-top,
+      .settlement h1,
+      .summary,
+      .lookup,
+      .dw-columns,
+      #scanner,
+      .settlement .panel,
+      .batch-summary,
+      .ledger .track div,
+      .refund-meter span
+    ),
+  .workspace.motion-off nav [aria-current]::after {
+    animation: none;
+  }
+}
+@media screen and (min-width: 821px) {
+  .workspace .desk .dw-columns {
+    background: var(--glass);
+    box-shadow: var(--depth);
+  }
+}
+@media screen and (max-width: 820px) {
+  .workspace .desk .dw-columns > .dw-card {
+    background: var(--glass);
+    box-shadow: var(--depth);
+  }
+}
+@media screen and (max-width: 859px) {
+  .workspace .bar {
+    gap: 0 7px;
+    height: auto;
+  }
+  .workspace .instrument,
+  .workspace .desk .dw-top {
+    grid-template-columns: minmax(0, 1fr) 37%;
+    gap: 14px;
+  }
+  .workspace .instrument > div:first-child {
+    display: contents;
+  }
+  .workspace .instrument .kicker {
+    align-self: end;
+  }
+  .workspace .instrument h1 {
+    align-self: start;
+    margin: 0;
+  }
+  .workspace .instrument p {
+    grid-column: 1/-1;
+    font-size: 14px;
+  }
+  .instrument .art-stage {
+    grid-row: 1/3;
+  }
+}
+@media screen and (max-width: 605px) {
+  .workspace .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .workspace .bar {
+    width: 95%;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .workspace .bar nav {
+    margin: 0;
+    gap: 0 clamp(5px, 2vw, 10px);
+  }
+  .workspace .bar .github {
+    display: none;
+  }
+  .workspace .instrument,
+  .workspace .desk .dw-top {
+    grid-template-columns: minmax(0, 1fr) 38%;
+    gap: 11px 4px;
+    margin-bottom: 22px;
+  }
+  .workspace :is(.instrument, .dw-top) h1 {
+    font-size: clamp(29px, 7.6vw, 37px);
+    text-wrap: balance;
+  }
+  .workspace .desk .dw-top .dw-caption,
+  .workspace .instrument .kicker {
+    font-size: 10px;
+    letter-spacing: 0.055em;
+  }
+  .workspace .dw-top .dw-actions {
+    grid-column: 1/-1;
+    gap: 6px 14px;
+  }
+  .workspace .dw-top .batch-link {
+    font-size: 13px;
+  }
+  .dw-top .art-stage {
+    grid-row: 1;
+  }
+  .art-stage {
+    width: 106%;
+    justify-self: start;
+  }
+  .workspace .quick {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workspace .quick :is(button, .import) {
+    padding-inline: 8px;
+  }
+  .workspace .quick > :last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+}
+@media screen and (max-width: 359px) {
+  .workspace .bar {
+    width: 99%;
+  }
+  .workspace .bar nav {
+    gap: 0 3px;
+  }
+  .workspace .bar nav a {
+    font-size: 9px;
+  }
+  .workspace .desk .dw-top .dw-caption {
+    font-size: 9px;
+  }
+}
+@keyframes drifting-dust {
+  to {
+    background-position:
+      27px 19px,
+      -54px 0,
+      0 -14px;
+    opacity: 0.6;
+  }
+}
+@keyframes calibrate {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes emerge {
+  from {
+    opacity: 0.25;
+    translate: 0 8px;
+  }
+}
+@keyframes orbit-ticks {
+  to {
+    stroke-dashoffset: -304;
+  }
+}
+@keyframes focus-beam {
+  0%,
+  7% {
+    stroke-dashoffset: 24;
+    opacity: 0;
+  }
+  16%,
+  64% {
+    opacity: 1;
+  }
+  82%,
+  100% {
+    stroke-dashoffset: -485;
+    opacity: 0;
+  }
+}
+@keyframes focus-glint {
+  0%,
+  48%,
+  82%,
+  100% {
+    opacity: 0.14;
+    transform: scale(0.55);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}

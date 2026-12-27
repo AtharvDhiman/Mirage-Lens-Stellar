@@ -10,6 +10,8 @@ test('Mirage is the front door, and the replay and tools keep their own deep lin
   await page.goto('./')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('One refund.')
   await expect(page.locator('.orbit-first canvas')).toBeVisible()
+  await expect(page.locator('.celestials .lumens')).toBeVisible()
+  await expect(page.locator('.celestials .prism')).toBeVisible()
   await expect(page.locator('.amount')).toHaveCount(0)
   expect(
     requests.filter(
@@ -21,6 +23,9 @@ test('Mirage is the front door, and the replay and tools keep their own deep lin
   await page.getByRole('link', { name: 'Open app', exact: true }).click()
   await expect(page).toHaveURL(/#\/demo\/partial$/)
   await expect(page.locator('.amount b')).toHaveText(['40', '25', '15'])
+  await expect(page.locator('.optics .laser').first()).toHaveCSS('animation-play-state', 'paused')
+  await page.getByRole('button', { name: 'Resume motion' }).click()
+  await expect(page.locator('.optics .laser').first()).toHaveCSS('animation-play-state', 'running')
   await page.getByRole('link', { name: 'Mirage Lens', exact: true }).click()
   await expect(page).toHaveURL(/#\/mirage$/)
   await page.locator('.orbit-first').getByRole('link', { name: 'Check a refund' }).click()
@@ -63,4 +68,33 @@ test('the mobile story works with touch, keyboard and reduced motion', async ({ 
   await page.getByRole('button', { name: 'Open menu' }).click()
   await menu.getByRole('link', { name: 'Merchant', exact: true }).click()
   await expect(page.locator('main h1')).toHaveText('Merchant refunds')
+  await expect(page.locator('.wallet-art .wa-hover').first()).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.motion-switch')).toHaveCount(0)
+})
+
+test('motion controls follow tool changes without changing the selected refund', async ({ page }) => {
+  await page.goto('#/verify')
+  const beam = page.locator('.verify-art .va-beam').first()
+  await expect(beam).toHaveCSS('animation-name', 'va-scan')
+  await page.getByRole('button', { name: 'Pause motion' }).click()
+  await expect(beam).toHaveCSS('animation-play-state', 'paused')
+  const nav = page.getByRole('navigation', { name: 'Workspace' })
+  await nav.getByRole('link', { name: /Customer/ }).click()
+  await expect(page.locator('.wallet-art .wa-hover').first()).toHaveCSS('animation-play-state', 'paused')
+  await nav.getByRole('link', { name: 'Merchant' }).click()
+  const progress = page.getByRole('meter', { name: 'Paid share of approved refund' })
+  await expect(progress).toHaveAttribute('aria-valuenow', '62.5')
+  await page.getByRole('button', { name: 'Resume motion' }).click()
+  await expect(page.locator('.wallet-art .wa-stream').first()).toHaveCSS(
+    'animation-play-state',
+    'running',
+  )
+  await expect(progress).toHaveAttribute('aria-valuenow', '62.5')
+  await page.locator('.dw-row').filter({ hasText: '3 USDC' }).click()
+  await expect(progress).toHaveAttribute('aria-valuenow', '100')
+  await page.getByRole('link', { name: /Check a payout CSV/ }).click()
+  await expect(page.locator('.payout-flow').first()).toHaveCSS('animation-name', 'payout-flow')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('.payout-flow').first()).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.motion-switch')).toHaveCount(0)
 })

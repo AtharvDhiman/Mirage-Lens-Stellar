@@ -8,12 +8,14 @@ import {
   type PropsWithChildren,
 } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Pause, Play } from 'lucide-react'
 import '@fontsource-variable/manrope/wght.css'
 import '@fontsource-variable/inter/wght.css'
 import { contractLink } from './explorer'
 import { Link } from './Link'
 import './style.css'
 import './mobile.css'
+import './workspace.css'
 
 // Fetch the selected archive and the review UI concurrently. A replay module
 // resolves only after every included transaction passes local verification.
@@ -69,10 +71,22 @@ async function openView(page: string, arg?: string) {
       return <Lookup initial={arg} />
     }
     case 'scan': {
-      const [{ ReceiptScan }, { default: sample }] = await Promise.all([import('./Case'), xlm()])
+      const [{ ReceiptScan }, { default: sample }, { default: VerifyArt }] = await Promise.all([
+        import('./Case'),
+        xlm(),
+        import('./VerifyArt'),
+      ])
       return (
         <>
-          <h1>Scan a receipt</h1>
+          <div className="instrument">
+            <div>
+              <div className="kicker">Receipt analysis</div>
+              <h1>Scan a receipt</h1>
+            </div>
+            <div className="art-stage">
+              <VerifyArt busy={false} />
+            </div>
+          </div>
           <ReceiptScan report={sample.cases[0]} />
         </>
       )
@@ -131,6 +145,15 @@ class RouteBoundary extends Component<PropsWithChildren> {
 
 function App() {
   const [route, setRoute] = useState(location.hash)
+  const [paused, setPaused] = useState(false)
+  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const toggleMotion = () => setPaused(!paused)
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    const change = () => setReduced(media.matches)
+    media.addEventListener('change', change)
+    return () => media.removeEventListener('change', change)
+  }, [])
   useEffect(() => {
     const change = () => {
       setRoute(location.hash)
@@ -150,7 +173,7 @@ function App() {
             </p>
           }
         >
-          <Mirage />
+          <Mirage paused={paused} reduced={reduced} toggleMotion={toggleMotion} />
         </Suspense>
       </RouteBoundary>
     )
@@ -168,7 +191,7 @@ function App() {
     ? page
     : 'demo'
   return (
-    <>
+    <div className={'workspace' + (paused || reduced ? ' motion-off' : '')}>
       <header className="site">
         <div className="frame bar">
           <a href="#/mirage" className="brand" aria-label="Mirage Lens">
@@ -218,6 +241,17 @@ function App() {
               </svg>
             </a>
           </nav>
+          {!reduced && (
+            <button
+              type="button"
+              className="motion-switch"
+              onClick={toggleMotion}
+              aria-label={paused ? 'Resume motion' : 'Pause motion'}
+              title={paused ? 'Resume motion' : 'Pause motion'}
+            >
+              {paused ? <Play /> : <Pause />}
+            </button>
+          )}
         </div>
       </header>
       <main className="frame" key={route}>
@@ -237,7 +271,7 @@ function App() {
           Source &amp; verification guide
         </Link>
       </footer>
-    </>
+    </div>
   )
 }
 
