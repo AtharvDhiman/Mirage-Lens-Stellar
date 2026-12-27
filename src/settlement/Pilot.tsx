@@ -111,6 +111,16 @@ function Detail({
     </section>
   )
 }
+// Wait for the new record to mount, but don't move focus away from a field
+// the user has already entered in the meantime.
+function focusProofAfterSelection() {
+  const previous = document.activeElement
+  requestAnimationFrame(() => {
+    if (document.activeElement === previous || document.activeElement === document.body)
+      document.getElementById('pilot-proof')?.focus()
+  })
+}
+
 function Review({
   entries,
   sender,
@@ -159,7 +169,7 @@ function Review({
         skipped={skipped}
         choose={(row) => {
           choose(entries.findIndex((e) => e.row === row))
-          requestAnimationFrame(() => document.getElementById('pilot-proof')?.focus())
+          focusProofAfterSelection()
         }}
       />
       <div className="batch-line">
@@ -183,8 +193,7 @@ function Review({
               aria-pressed={i === selected}
               onClick={() => {
                 choose(i)
-                if (matchMedia('(max-width:780px)').matches)
-                  requestAnimationFrame(() => document.getElementById('pilot-proof')?.focus())
+                if (matchMedia('(max-width:780px)').matches) focusProofAfterSelection()
               }}
             >
               <i
