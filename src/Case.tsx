@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowRight, ChevronLeft, ScanLine, X } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ScanLine, X } from 'lucide-react'
 import { XLM, formatAmount as fmt } from './chain'
 import { live, type Report, type Bundle } from './verify'
 import { ReportPanel } from './Evidence'
@@ -60,11 +60,11 @@ export function Demo({ arg, sample }: { arg?: string; sample: ReturnType<typeof 
             Mirage <em>Lens</em>
           </h1>
           <p>
-            Did the approved refund reach your wallet? Compare a receipt with the payments on Stellar and
-            trace each amount to its transaction.
+            Did your refund reach your wallet? Compare your receipt with the payments on Stellar to see
+            what arrived and what’s still due.
           </p>
-          <a className="batch-link" href="#/settlement">
-            Check a merchant payout batch <ArrowRight />
+          <a className="refund-link" href="#/verify">
+            Check a refund <ArrowUpRight aria-hidden="true" />
           </a>
         </div>
         <OpticalStack />

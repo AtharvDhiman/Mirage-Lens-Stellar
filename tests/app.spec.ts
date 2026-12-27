@@ -5,6 +5,25 @@ const archive: typeof import('../evidence/varial/archive.json') = JSON.parse(
 )
 const config = JSON.parse(readFileSync('deployments/testnet.json', 'utf8'))
 const live = !!process.env.LENS_LIVE
+test('homepage separates refund lookup, payout review and the approval replay', async ({ page }) => {
+  await page.goto('./')
+  const refund = page.getByRole('link', { name: 'Check a refund', exact: true })
+  await expect(refund).toBeInViewport()
+  await refund.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main h1')).toHaveText('Check my refund')
+  await page.goBack()
+  await page.getByRole('link', { name: 'Check payouts', exact: true }).click()
+  await expect(page.locator('main h1')).toHaveText('Reconcile payout tickets')
+  await page.goBack()
+  await page.getByRole('link', { name: 'Approval only' }).click()
+  await expect(page.locator('.toggle [aria-current="true"]')).toHaveText('Approval only')
+  await expect(page.locator('.amount b')).toHaveText(['40', '0', '40'])
+  await page.getByRole('link', { name: '2. First payout' }).click()
+  await expect(page.locator('.amount b')).toHaveText(['40', '25', '15'])
+  await expect(page.locator('.toggle [aria-current="true"]')).toHaveText('Completed case')
+})
+
 test('no-wallet walkthrough, exclusions, masked pack, deep links, import and reset', async ({
   page,
 }) => {
@@ -54,7 +73,7 @@ test('no-wallet walkthrough, exclusions, masked pack, deep links, import and res
   await expect(page.locator('#report p').first()).toBeVisible()
   await page.emulateMedia({ media: 'screen' })
   await page.getByText('Reset investigation').click()
-  await page.getByText('Check my refund').click()
+  await page.getByRole('link', { name: 'Check a refund' }).click()
   await page.locator('.import input').setInputFiles({
     name: 'fake.json',
     mimeType: 'application/json',
@@ -258,7 +277,7 @@ test('Circle USDC replay, masked report, import and issuer comparison work offli
   const proof = page.waitForEvent('download')
   await page.getByText('Export USDC replay').click()
   const bytes = readFileSync(await (await proof).path())
-  await page.getByText('Check my refund').click()
+  await page.getByRole('link', { name: 'Check a refund' }).click()
   await page
     .locator('.import input')
     .setInputFiles({ name: 'record.json', mimeType: 'application/json', buffer: bytes })

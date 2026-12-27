@@ -7,7 +7,6 @@ import {
   Download,
   FileText,
   RefreshCw,
-  Search,
   ArrowDownLeft,
   ArrowUpRight as Purchase,
   ImageUp,
@@ -192,7 +191,10 @@ export default function Investigation({
             <a href="#/demo/partial" aria-current={step === 0}>
               Partial case
             </a>
-            <a href="#/demo/complete" aria-current={step > 0 && unit === 'XLM'}>
+            <a href="#/demo/approved" aria-current={step === 1 && unit === 'XLM'}>
+              Approval only
+            </a>
+            <a href="#/demo/complete" aria-current={step >= 2 && unit === 'XLM'}>
               Completed case
             </a>
             <a href="#/demo/usdc" aria-current={unit === 'USDC'}>
@@ -213,8 +215,8 @@ export default function Investigation({
             </a>
           )}
           {archived && (
-            <a className="action" href="#/verify">
-              <Search /> Check my refund
+            <a className="action" href="#/settlement">
+              <Layers2 aria-hidden="true" /> Check payouts
             </a>
           )}
           <button className="upload" onClick={openScan}>

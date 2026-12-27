@@ -3,11 +3,11 @@ import { useEffect, useRef } from 'react'
 // Each element has two curved surfaces. The three cool elements focus the
 // light from the warm pair onto a single point just inside the final glass.
 const elements = [
-  [125, 126, 37, 71, 6],
-  [184, 117, 42, 81, 17],
-  [251, 105, 34, 68, 5],
-  [313, 95, 43, 82, 13],
-  [375, 86, 36, 69, 5],
+  [125, 126, 36, 71, 5],
+  [184, 117, 41, 81, 18],
+  [251, 105, 33, 68, 5],
+  [313, 95, 42, 82, 14],
+  [375, 86, 35, 69, 5],
 ]
 function draw(ctx: CanvasRenderingContext2D, shift: number) {
   ctx.clearRect(0, 0, 500, 210)
@@ -25,6 +25,7 @@ function draw(ctx: CanvasRenderingContext2D, shift: number) {
     beam.addColorStop(1, '#a5d5f4')
     ctx.strokeStyle = beam
     const focalX = 366 + shift
+    const focalY = 87 - shift * 0.16
     for (let i = -10; i <= 10; i++) {
       ctx.globalAlpha = intensity * (i === 0 ? 2.5 : 1)
       ctx.lineWidth = i === 0 ? 0.95 : 0.68
@@ -32,11 +33,25 @@ function draw(ctx: CanvasRenderingContext2D, shift: number) {
       ctx.moveTo(12 + i * 0.9, 145 + i * 5.55)
       ctx.lineTo(120 + i * 0.9, 127 + i * 5.55)
       ctx.lineTo(190 + i * 0.75, 116 + i * 4.1)
-      ctx.lineTo(focalX, 87 - shift * 0.16)
+      ctx.lineTo(focalX, focalY)
       ctx.lineTo(488 + i * 0.48, 67 + i * 3)
       ctx.stroke()
     }
     ctx.globalAlpha = 1
+    // The cone brightens as the rays meet, then opens up beyond the last lens.
+    const glow = ctx.createLinearGradient(190, 0, 488, 0)
+    glow.addColorStop(0, '#ffd7a900')
+    glow.addColorStop((focalX - 190) / 298, '#e3f6ff45')
+    glow.addColorStop(1, '#aad9ff00')
+    ctx.fillStyle = glow
+    ctx.beginPath()
+    ctx.moveTo(190, 75)
+    ctx.lineTo(focalX, focalY)
+    ctx.lineTo(488, 97)
+    ctx.lineTo(488, 37)
+    ctx.lineTo(focalX, focalY)
+    ctx.lineTo(190, 157)
+    ctx.fill()
   }
   rays(0.19)
   elements.forEach(([origin, y, w, h, gap], index) => {
@@ -60,10 +75,10 @@ function draw(ctx: CanvasRenderingContext2D, shift: number) {
       ctx.save()
       ctx.translate(x, 0)
       ctx.scale(w * r, h * r)
-      const glass = ctx.createRadialGradient(-0.35, -0.3, 0.01, -0.03, 0.01, 1.01)
+      const glass = ctx.createRadialGradient(-0.43, -0.27, 0.01, -0.03, 0.01, 1.01)
       const colors = warm
-        ? ['#ffdcb995', '#b7784673', '#241e21c9', '#ecaa6a92']
-        : ['#ceebff84', '#6893b680', '#141920dd', '#98cdefb3']
+        ? ['#ffdfbf88', '#a8673a5e', '#20191cd6', '#ecaa6a92']
+        : ['#ceebff80', '#6893b66b', '#141920dd', '#98cdefb3']
       for (const [i, a] of [0, 0.46, 0.8, 1].entries()) glass.addColorStop(a, colors[i])
       ctx.globalAlpha = front ? 0.88 : 0.52
       ctx.fillStyle = glass
@@ -85,13 +100,13 @@ function draw(ctx: CanvasRenderingContext2D, shift: number) {
       ctx.ellipse(dx, 0, w - 1, h - 3, 0, 0, Math.PI * 2)
       ctx.stroke()
     }
-    ctx.strokeStyle = edge + '7a'
+    ctx.strokeStyle = edge + '99'
     if (index === 1 || index >= 3) {
       for (let tick = -32; tick <= 32; tick++) {
         const a = (tick * Math.PI) / 64,
           x = Math.cos(a),
           t = Math.sin(a)
-        const length = tick % 8 === 0 ? 9 : 4
+        const length = tick % 8 === 0 ? 10 : 5
         stroke(gap / 2 + x * (w + 1), t * (h + 1), gap / 2 + x * (w + length), t * (h + length))
       }
     }

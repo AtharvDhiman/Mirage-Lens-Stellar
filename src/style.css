@@ -195,6 +195,30 @@ nav a[aria-current]::after {
   font-size: 14px;
   font-weight: 530;
 }
+.refund-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-radius: 32px;
+  background: #c1e5f8;
+  color: #19232d;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.refund-link svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+.refund-link:hover {
+  background: #dbf2ff;
+  text-decoration: none;
+}
 .brand:hover,
 nav a:hover {
   text-decoration: none;
@@ -234,7 +258,7 @@ h2 {
   gap: 8px;
 }
 .intro .kicker {
-  font-weight: 550;
+  font-weight: 590;
   line-height: 1.4;
   letter-spacing: 0.14em;
   gap: 10px;
@@ -249,7 +273,7 @@ h2 {
 .intro h1 {
   font: 440 clamp(58px, 6.1vw, 90px)/1.09 var(--head);
   letter-spacing: -0.068em;
-  margin: 6px 0 15px;
+  margin: 7px 0 15px;
 }
 .intro em {
   color: #bdddf4;
@@ -258,7 +282,7 @@ h2 {
 }
 .intro p {
   font-size: clamp(15px, 1.25vw, 17px);
-  max-width: 57ch;
+  max-width: 54ch;
   text-wrap: pretty;
   color: #d6d6d8;
 }
@@ -310,6 +334,9 @@ h2 {
   border: 1px solid transparent;
   padding: 8px 15px;
   color: #d9d9dd;
+}
+.toggle a {
+  padding-inline: 12px;
 }
 .toggle a:hover,
 .steps a:hover,
@@ -915,10 +942,12 @@ select {
   .shortcuts a:first-child {
     padding-inline: 0;
   }
-  .toggle a,
   .shortcuts .action,
   .shortcuts .upload {
     padding-inline: 10px;
+  }
+  .toggle a {
+    padding-inline: 7px;
   }
   .order-link {
     gap: 6px;
@@ -926,6 +955,21 @@ select {
   .row {
     gap: 7px;
     padding: 11px;
+  }
+}
+@media (min-width: 860px) and (max-width: 959px) {
+  .casebar,
+  .shortcuts .action,
+  .shortcuts .upload {
+    font-size: 12px;
+  }
+  .toggle a,
+  .shortcuts .action,
+  .shortcuts .upload {
+    padding-inline: 6px;
+  }
+  .shortcuts a:first-child svg {
+    display: none;
   }
 }
 @media (max-width: 859px) {
@@ -954,7 +998,7 @@ select {
     width: 100%;
   }
   .intro h1 {
-    font-size: clamp(38px, 8.2vw, 55px);
+    font-size: clamp(39px, 8.2vw, 55px);
     font-weight: 370;
   }
   .intro em {
@@ -1061,6 +1105,13 @@ select {
   .shortcuts button,
   .shortcuts .action {
     font-size: 12px;
+  }
+  .toggle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .toggle a {
+    text-align: center;
   }
   .shortcuts {
     display: grid;
@@ -1235,11 +1286,13 @@ select {
     align-items: stretch;
   }
 }
-@media (max-width: 344px) {
+@media (max-width: 359px) {
   .brand {
     font-size: 0;
     gap: 0;
   }
+}
+@media (max-width: 344px) {
   .intro .kicker {
     font-size: 8px;
   }
