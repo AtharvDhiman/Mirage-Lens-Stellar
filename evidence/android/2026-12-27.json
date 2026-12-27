@@ -1,0 +1,144 @@
+{
+  "schema": "mirage-android-run-v1",
+  "date": "2026-12-27",
+  "testedCommit": "6ea670edb32a72e67a1532019537f60fbc53da01",
+  "site": "https://atharvdhiman.github.io/Mirage-Lens-Stellar/",
+  "environment": {
+    "physicalDevices": 1,
+    "os": "Android 15",
+    "browser": "Chrome 159",
+    "method": "USB browser automation",
+    "touch": "injected",
+    "landscape": "fullscreen orientation lock",
+    "independentUserStudy": false
+  },
+  "deviceCheck": {
+    "route": "#/device",
+    "matchingRuns": 2,
+    "panel": {
+      "Portrait": "Passed",
+      "Landscape": "Passed",
+      "Sample OCR": "Passed",
+      "Input method": "Touch",
+      "File round trip": "Passed"
+    },
+    "portraitCssPx": {
+      "width": 392,
+      "height": 760,
+      "horizontalOverflow": 0
+    },
+    "fullscreenLandscapeCssPx": {
+      "width": 832,
+      "height": 392,
+      "horizontalOverflow": 0
+    },
+    "backInPortraitCssPx": {
+      "width": 392,
+      "height": 760,
+      "horizontalOverflow": 0
+    },
+    "file": "Previously saved sample selected by browser automation",
+    "nativeFilePickerTested": false
+  },
+  "receipt": {
+    "source": "Built-in fictional example",
+    "status": "Paid",
+    "asset": "XLM",
+    "claim": "40",
+    "returned": "25",
+    "aboveReturned": "15"
+  },
+  "archivedReplays": [
+    {
+      "route": "#/demo/partial",
+      "case": "partial replay",
+      "asset": "XLM",
+      "approved": "40",
+      "returned": "25",
+      "remaining": "15"
+    },
+    {
+      "route": "#/demo/usdc",
+      "case": "USDC replay",
+      "asset": "USDC",
+      "approved": "2",
+      "returned": "2",
+      "remaining": "0"
+    }
+  ],
+  "readOnlyTestnetLookups": [
+    {
+      "route": "#/verify",
+      "case": "Recheck partial case",
+      "asset": "XLM",
+      "approved": "40",
+      "returned": "25",
+      "remaining": "15"
+    },
+    {
+      "route": "#/verify",
+      "case": "Recheck completed case",
+      "asset": "XLM",
+      "approved": "40",
+      "returned": "40",
+      "remaining": "0"
+    },
+    {
+      "route": "#/verify",
+      "case": "Circle USDC",
+      "asset": "USDC",
+      "approved": "2",
+      "returned": "2",
+      "remaining": "0"
+    },
+    {
+      "route": "#/verify",
+      "case": "Varial purchase",
+      "asset": "XLM",
+      "approved": "100",
+      "returned": "100",
+      "remaining": "0"
+    }
+  ],
+  "transactionsSignedOnPhone": 0,
+  "partialRefresh": {
+    "fromRoute": "#/mirage",
+    "control": "Open app",
+    "route": "#/demo/partial",
+    "action": "Check on Testnet",
+    "ledgerShown": 6470720,
+    "amountsUnchanged": true,
+    "viewportsCssPx": [
+      {
+        "width": 392,
+        "height": 760,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 832,
+        "height": 392,
+        "horizontalOverflow": 0
+      },
+      {
+        "width": 392,
+        "height": 816,
+        "horizontalOverflow": 0
+      }
+    ]
+  },
+  "portraitLayout": {
+    "widthCssPx": 392,
+    "horizontalOverflowCssPx": 0,
+    "routes": [
+      "#/customer",
+      "#/demo/partial",
+      "#/demo/usdc",
+      "#/device",
+      "#/merchant",
+      "#/mirage",
+      "#/pilot/balance",
+      "#/settlement",
+      "#/verify"
+    ]
+  }
+}

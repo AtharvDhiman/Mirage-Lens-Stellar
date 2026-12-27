@@ -2,7 +2,9 @@
 
 ## 27 December 2026 · Phone verification
 
-The [Android evidence](PHONE.md#android-evidence) and [emulated checks](PHONE.md#browser-emulation) have separate records. The saved 26 December report covers portrait fit, touch input, local receipt recognition and a JSON round trip. It records landscape as `Not tried`.
+On one [physical Android phone](PHONE.md#android-evidence), two automated runs passed portrait and fullscreen landscape fit, sample OCR, touch input and reopening the saved sample file. The 26 December report marked landscape as “Not tried”. See the [27 December results](../evidence/android/2026-12-27.json) and the separate [browser emulation runs](PHONE.md#browser-emulation).
+
+Chrome 159 on Android 15 rechecked four existing Testnet orders. The partial refund showed 15 XLM outstanding. The completed XLM, Circle USDC and desktop-signed Varial orders each showed zero remaining. The sample receipt comparison also flagged the 15 XLM difference. The phone signed no transactions.
 
 Six separate [browser checks](../tests/app.spec.ts) passed on the public site in Chromium and WebKit. Each engine checked the XLM orders and transaction lookup, replayed USDC, and verified the Circle and Varial examples against Testnet. These runs did not use an Android handset.
 

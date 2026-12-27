@@ -2,17 +2,35 @@
 
 ## Android evidence
 
-On 27 December 2026 we checked the `mirage-device-v1` report saved on the linked Android phone. The accompanying `mirage-check.json` matched the [device check](../src/study/Device.tsx) sample byte for byte. The original files stayed on the phone.
+On 27 December 2026 we ran the [published app](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/mirage) on one physical Android 15 phone using Chrome 159 over USB. The [run record](../evidence/android/2026-12-27.json) identifies the tested [build 6ea670e](https://github.com/AtharvDhiman/Mirage-Lens-Stellar/commit/6ea670edb32a72e67a1532019537f60fbc53da01). This was an automated hardware check. Independent usability testing remains open.
 
-| Record | Portrait | Landscape | Sample OCR | Input | File round trip |
+| Device check | Portrait | Landscape | Sample OCR | Input | File round trip |
 | --- | --- | --- | --- | --- | --- |
-| 26 Dec · saved report | Passed | Not tried | Passed | Touch | Passed |
+| 27 Dec · two matching runs on hardware | Passed | Passed | Passed | Touch | Passed |
+| 26 Dec · earlier saved report | Passed | Not tried | Passed | Touch | Passed |
 
-The date in this row is the file date. The report describes layout fit, recognition of a fictional 40 XLM receipt, input and file handling. It contains no device, browser or build identifier. It cannot verify an XLM lookup, a USDC replay or an independent user study.
+Both runs of the [device check](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/device) went from 392 × 760 CSS pixels to 832 × 392 in fullscreen landscape and back. The document fit the viewport and the device panel controls met its 44 × 44 CSS pixel minimum. The test sent touch events to Chrome and used the Screen Orientation API in fullscreen mode. The test reopened the previously saved `mirage-check.json` through the file input. A fresh download and the native file picker were outside this run.
+
+The 26 December date comes from the earlier report file. We reviewed that `mirage-device-v1` report on 27 December and confirmed that its accompanying sample matched the [device check](../src/study/Device.tsx) byte for byte. The earlier report has no build identifier or refund results. Its `Not tried` value applies only to that session.
+
+### Refund checks on the phone
+
+The four example buttons on [Check my refund](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/verify) returned these figures from Stellar Testnet. Each lookup was read-only. The [Varial order](../evidence/varial) was originally signed on desktop.
+
+| Testnet order | Asset | Approved | Returned | Remaining |
+| --- | --- | ---: | ---: | ---: |
+| Recheck partial case | XLM | 40 | 25 | 15 |
+| Recheck completed case | XLM | 40 | 40 | 0 |
+| Circle USDC | USDC | 2 | 2 | 0 |
+| Varial purchase | XLM | 100 | 100 | 0 |
+
+The archived [partial XLM](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/partial) and [USDC](https://atharvdhiman.github.io/Mirage-Lens-Stellar/#/demo/usdc) replays matched the corresponding live results. On the partial case, **Scan receipt → Try sample receipt** read the fictional 40 XLM Paid claim and flagged it as 15 XLM above the 25 XLM returned.
+
+Starting from **Open app** on the homepage, **Check on Testnet** refreshed the partial order at ledger 6,470,720. The three amounts stayed at 40, 25 and 15 XLM through fullscreen landscape and back to portrait. The homepage, customer, merchant, settlement and pilot balance pages also loaded without horizontal document overflow at 392 CSS pixels. The checks on those five pages covered layout only, apart from opening the partial order from the homepage.
 
 ## Browser emulation
 
-On 27 December 2026, all ten checks passed on the published site at `30dcaf6`. Chromium and WebKit each ran the four [phone tests](../tests/phone.spec.ts) and the [device self-check](../tests/validation.spec.ts). These checks used simulated touch input and viewport changes.
+On 27 December 2026, all ten checks passed on the published site at `30dcaf6` and again at `6ea670e`. Chromium and WebKit each ran the four [phone tests](../tests/phone.spec.ts) and the [device self-check](../tests/validation.spec.ts). These checks used simulated touch input and viewport changes.
 
 On 25 December 2026, Playwright ran eight checks on the local production preview with Chromium and WebKit. That run used emulated touch input.
 
