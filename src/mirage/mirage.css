@@ -29,7 +29,7 @@
   color: white;
   text-decoration: none;
 }
-.mirage-story :is(a, button) svg {
+.mirage-story :is(a, button) svg:not(.brand-optics) {
   width: 1em;
   height: 1em;
   stroke-width: 1.65;
@@ -502,7 +502,7 @@ body:has(.orbit-dialog[open]) {
     gap: 9px;
     letter-spacing: 0.19em;
   }
-  .orbit-brand img {
+  .orbit-brand .brand-optics {
     width: 36px;
   }
   .orbit-brand .brand-name {
@@ -631,7 +631,7 @@ body:has(.orbit-dialog[open]) {
     gap: 6px;
     font-size: 12px;
   }
-  .orbit-brand img {
+  .orbit-brand .brand-optics {
     width: 33px;
   }
   .orbit-brand .brand-name {

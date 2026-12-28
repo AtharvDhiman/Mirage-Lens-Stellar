@@ -27,7 +27,7 @@
     border-color: var(--hair);
     gap: 0 clamp(12px, 2.5vw, 32px);
   }
-  .workspace .brand img {
+  .workspace .brand .brand-optics {
     filter: drop-shadow(0 0 8px #efeff132);
   }
   .workspace nav {

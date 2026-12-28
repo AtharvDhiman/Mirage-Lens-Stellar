@@ -198,12 +198,62 @@ nav a,
   text-transform: uppercase;
   font-size: 15px;
 }
-.brand img,
-.orbit-brand img {
+.brand .brand-optics,
+.orbit-brand .brand-optics {
   display: block;
   width: 42px;
   height: auto;
   flex: none;
+}
+.brand-glint {
+  opacity: 0;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .brand-optics > g {
+    --lens-shift: -2px;
+    --lens-lag: 0s;
+  }
+  .brand-optics > g:nth-of-type(2) {
+    --lens-shift: 0px;
+    --lens-lag: 0.24s;
+  }
+  .brand-optics > g:nth-of-type(3) {
+    --lens-shift: 2px;
+    --lens-lag: 0.48s;
+  }
+  .brand-lens {
+    animation: lens-focus 7.2s ease-in-out var(--lens-lag) infinite;
+  }
+  .brand-glint {
+    animation: lens-reflection 7.2s var(--lens-lag) infinite;
+  }
+}
+@keyframes lens-focus {
+  0%,
+  100% {
+    transform: none;
+  }
+  32% {
+    transform: translateX(var(--lens-shift)) rotate(-8deg);
+  }
+  70% {
+    transform: translateX(calc(-0.65 * var(--lens-shift))) rotate(5deg);
+  }
+}
+@keyframes lens-reflection {
+  0%,
+  6% {
+    transform: translateX(-30px);
+    opacity: 0;
+  }
+  21% {
+    opacity: 0.85;
+  }
+  38%,
+  100% {
+    transform: translateX(30px);
+    opacity: 0;
+  }
 }
 .brand-name {
   white-space: nowrap;
@@ -1031,7 +1081,7 @@ select {
     font-size: 12px;
     letter-spacing: 0.13em;
   }
-  .brand img {
+  .brand .brand-optics {
     width: 36px;
   }
   nav {
