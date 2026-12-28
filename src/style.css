@@ -198,8 +198,19 @@ nav a,
   text-transform: uppercase;
   font-size: 15px;
 }
-.brand img {
-  width: 34px;
+.brand img,
+.orbit-brand img {
+  display: block;
+  width: 48px;
+  height: auto;
+  flex: none;
+}
+.brand-name {
+  white-space: nowrap;
+}
+.brand-name span {
+  color: var(--ice);
+  font-weight: 420;
 }
 nav {
   height: 100%;
@@ -1021,7 +1032,7 @@ select {
     letter-spacing: 0.13em;
   }
   .brand img {
-    width: 26px;
+    width: 38px;
   }
   nav {
     gap: clamp(10px, 2.6vw, 20px);

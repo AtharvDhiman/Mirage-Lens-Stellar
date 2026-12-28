@@ -3,6 +3,7 @@ import { ArrowUpRight, Menu, X, Pause, Play } from 'lucide-react'
 import '@fontsource-variable/exo-2/wght.css'
 import { Stack, Matrix } from './Objects'
 import { Weave } from './Weave'
+import { Brand } from '../Brand'
 import { Grain } from '../Grain'
 import { Sound } from './Sound'
 import './mirage.css'
@@ -148,8 +149,7 @@ export default function Mirage({
       <Grain />
       <header className="orbit-bar">
         <button className="orbit-brand" aria-label="Mirage home" onClick={() => go(0)}>
-          <img src="./lens.svg" alt="" />
-          Mirage
+          <Brand />
         </button>
         <span className="orbit-rule" />
         <a href="#/demo/partial">

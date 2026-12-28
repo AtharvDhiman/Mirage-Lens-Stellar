@@ -60,9 +60,6 @@
   gap: 11px;
   color: #f4f3f5;
 }
-.orbit-brand img {
-  width: 35px;
-}
 .mirage-story .orbit-scan {
   border: 1px solid #b3c9da96;
   padding: 8px 14px;
@@ -506,9 +503,19 @@ body:has(.orbit-dialog[open]) {
     letter-spacing: 0.19em;
   }
   .orbit-brand img {
-    width: 28px;
+    width: 40px;
+  }
+  .orbit-brand .brand-name {
+    font-size: 11px;
+    line-height: 1.24;
+    text-align: left;
+  }
+  .orbit-brand .brand-name span {
+    display: block;
+    letter-spacing: 0.36em;
   }
   .orbit-bar a {
+    white-space: nowrap;
     font-size: 10px;
     letter-spacing: 0.055em;
   }
@@ -599,7 +606,18 @@ body:has(.orbit-dialog[open]) {
     margin-inline: 18vw;
   }
 }
-@media (max-width: 365px) {
+@media (max-width: 410px) {
+  .orbit-bar {
+    gap: 8px;
+  }
+  .orbit-bar .orbit-scan {
+    padding-inline: 10px;
+  }
+  .orbit-bar a:not(.orbit-scan) svg {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
   .orbit-bar .orbit-menu {
     margin-left: 6px;
   }
@@ -609,15 +627,15 @@ body:has(.orbit-dialog[open]) {
   .orbit-scan svg {
     display: inline;
   }
-  .orbit-bar a {
-    white-space: nowrap;
-  }
   .orbit-bar .orbit-brand {
     gap: 6px;
     font-size: 12px;
   }
   .orbit-brand img {
-    width: 23px;
+    width: 33px;
+  }
+  .orbit-brand .brand-name {
+    font-size: 10px;
   }
   .orbit-bar .orbit-scan {
     padding-inline: 9px;

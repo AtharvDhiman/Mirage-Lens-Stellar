@@ -132,3 +132,29 @@ test('motion controls follow tool changes without changing the selected refund',
   await expect(page.locator('.payout-flow').first()).toHaveCSS('animation-name', 'none')
   await expect(page.locator('.motion-switch')).toHaveCount(0)
 })
+
+test('Mirage Lens branding fits compact headers and links back home', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 650 })
+  await page.goto('#/mirage')
+  const brand = page.getByRole('button', { name: 'Mirage home' })
+  await expect(brand).toHaveText('Mirage Lens')
+  await expect(brand).toBeInViewport()
+  const mark = brand.locator('img')
+  await mark.evaluate((image: HTMLImageElement) => image.decode())
+  const source = await mark.getAttribute('src')
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /mirage-icon\.svg$/)
+  await page.getByRole('link', { name: 'Open app', exact: true }).click()
+  const home = page.getByRole('link', { name: 'Mirage Lens', exact: true })
+  await expect(home.locator('img')).toHaveAttribute('src', source!)
+  await expect(home.locator('img')).toBeInViewport()
+  await home.click()
+  await expect(brand).toBeInViewport()
+  for (const width of [320, 375, 390, 412, 1280]) {
+    await page.setViewportSize({ width, height: 720 })
+    const right = await page
+      .locator('.orbit-menu')
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().right)
+    expect(right).toBeLessThanOrEqual(width)
+  }
+})

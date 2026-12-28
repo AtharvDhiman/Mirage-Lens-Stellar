@@ -7,7 +7,7 @@ for (const path of readdirSync('dist', { recursive: true })) {
   if (stat.isSymbolicLink()) throw Error('Unexpected symlink')
   if (stat.isDirectory()) continue
   if (
-    !/^(index\.html|NOTICES\.txt|receipt\.png|lens\.svg|assets\/[a-z0-9_.-]+\.(js|css|woff2|wasm)|ocr\/[a-z0-9_.-]+\.(txt|js|gz))$/i.test(
+    !/^(index\.html|NOTICES\.txt|receipt\.png|lens\.svg|mirage-(lens|icon)\.svg|mirage-touch\.png|assets\/[a-z0-9_.-]+\.(js|css|woff2|wasm)|ocr\/[a-z0-9_.-]+\.(txt|js|gz))$/i.test(
       f,
     )
   )

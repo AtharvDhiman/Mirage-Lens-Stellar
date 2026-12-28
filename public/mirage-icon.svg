@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Mirage Lens</title>
+  <rect width="64" height="64" rx="15" fill="#191a20"/>
+  <path fill="#c2e3ff" d="M3 50 21 12 32 33 43 12 61 50H51L43 32 32 52 21 32 13 50Z"/>
+  <path fill="#fff" d="M3 50 21 12 26 21.5 13 50ZM38 21.5 43 12 61 50H51Z"/>
+  <path fill="#ffd29f" d="M32 4Q33 12 40 13Q33 14 32 22Q31 14 24 13Q31 12 32 4Z"/>
+</svg>

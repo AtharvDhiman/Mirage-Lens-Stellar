@@ -13,6 +13,7 @@ import '@fontsource-variable/manrope/wght.css'
 import '@fontsource-variable/inter/wght.css'
 import { contractLink } from './explorer'
 import { Link } from './Link'
+import { Brand } from './Brand'
 import { Grain } from './Grain'
 import './style.css'
 import './mobile.css'
@@ -201,8 +202,7 @@ function App() {
       <header className="site">
         <div className="frame bar">
           <a href="#/mirage" className="brand" aria-label="Mirage Lens">
-            <img src="./lens.svg" alt="" />
-            Mirage
+            <Brand />
           </a>
           <nav aria-label="Workspace">
             {[
