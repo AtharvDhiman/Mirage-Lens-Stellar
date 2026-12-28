@@ -142,7 +142,7 @@ test('Mirage Lens branding fits compact headers and links back home', async ({ p
   const mark = brand.locator('img')
   await mark.evaluate((image: HTMLImageElement) => image.decode())
   const source = await mark.getAttribute('src')
-  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /mirage-icon\.svg$/)
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /mirage-tab\.svg$/)
   await page.getByRole('link', { name: 'Open app', exact: true }).click()
   const home = page.getByRole('link', { name: 'Mirage Lens', exact: true })
   await expect(home.locator('img')).toHaveAttribute('src', source!)

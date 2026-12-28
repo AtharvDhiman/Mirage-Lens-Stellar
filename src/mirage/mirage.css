@@ -503,7 +503,7 @@ body:has(.orbit-dialog[open]) {
     letter-spacing: 0.19em;
   }
   .orbit-brand img {
-    width: 40px;
+    width: 36px;
   }
   .orbit-brand .brand-name {
     font-size: 11px;
